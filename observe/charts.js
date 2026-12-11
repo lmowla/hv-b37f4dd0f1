@@ -9,11 +9,11 @@ const SIDEREAL_RATE = 1.00273790935;
 
 export const COLORS = {
   accent: 'var(--accent)', series2: 'var(--series-2)', ink2: 'var(--ink-2)', axis: 'var(--axis)',
-  dim: 'rgba(51, 140, 237, 0.45)', marginal: '#1757ac',
+  dim: 'var(--accent-dim)', marginal: 'var(--accent-soft)',
 };
-const CONFIG_RAMP = ['#1757ac', '#257de0', '#519ced', '#84b9f3', '#b6d5f8'];  // ordinal blue, validated dark
-const CONFIG_INK = ['#ffffff', '#ffffff', '#0b0b0b', '#0b0b0b', '#0b0b0b'];
-const SKY = ['#2a2a2a', '#222222', '#1a1a1a', '#131313', '#0b0b0b'];
+const CONFIG_RAMP = ['#3f7a5c', '#5a9670', '#5fa583', '#a4cfb1', '#d2e8d8'];  // sage, compact to extended  // ordinal slate, compact to extended
+const CONFIG_INK = ['#ffffff', '#ffffff', '#2e2925', '#2e2925', '#2e2925'];
+const SKY = ['#efeae0', '#e3dccf', '#ddd5c6', '#d6cebd', '#d0c7b5'];  // cream to greige  // day, twilights, night: lighter to darker
 const SKY_NAMES = ['Day', 'Civil twilight', 'Nautical twilight', 'Astronomical twilight', 'Night'];
 
 export function svg(tag, attrs = {}, parent = null, text = null) {
@@ -213,7 +213,7 @@ export function drawNight(host, o) {
   // Unreachable region below the pointing limit (azimuth-dependent along the target's track).
   const limPts = S.map((s, i) => [x(s.t.getTime()), y(Math.max(0, U.limits[i]))]);
   svg('path', {
-    d: `${pathOf(limPts)}L${r1(x(t1))},${r1(y(0))}L${r1(x(t0))},${r1(y(0))}Z`, fill: '#ffffff', 'fill-opacity': 0.05,
+    d: `${pathOf(limPts)}L${r1(x(t1))},${r1(y(0))}L${r1(x(t0))},${r1(y(0))}Z`, fill: 'var(--ink)', 'fill-opacity': 0.06,
   }, root);
   svg('path', { class: 'limit', d: pathOf(limPts) }, root);
   const limLabelAt = limPts[Math.floor(limPts.length * 0.02)];
@@ -502,7 +502,7 @@ export function drawSpace(host, o) {
       if (ib <= ia) continue;
       const xa = x(ia) + 1;
       const w = Math.max(1, x(ib) - x(ia) - 2);
-      svg('rect', { x: r1(xa), y: y0, width: r1(w), height: CYC - 2, rx: 3, fill: '#ffffff', 'fill-opacity': 0.06 }, root);
+      svg('rect', { x: r1(xa), y: y0, width: r1(w), height: CYC - 2, rx: 3, fill: 'var(--ink)', 'fill-opacity': 0.05 }, root);
       const label = p.end ? p.label : `${p.label} (end not published)`;
       if (textFits(w, label)) svg('text', { x: xa + 6, y: y0 + 11 }, root, label);
       else if (textFits(w, p.label)) svg('text', { x: xa + 6, y: y0 + 11 }, root, p.label);
@@ -522,7 +522,7 @@ export function drawSpace(host, o) {
       const xa = x(Math.max(0, wi(w.start)));
       const wpx = x(Math.min(N, wi(w.end) + 1)) - xa;
       const label = `${w.days} d`;
-      if (textFits(wpx, label)) svg('text', { x: xa + wpx / 2, y: y0 + 13, 'text-anchor': 'middle', style: 'fill:#ffffff' }, root, label);
+      if (textFits(wpx, label)) svg('text', { x: xa + wpx / 2, y: y0 + 13, 'text-anchor': 'middle', style: 'fill:var(--ink)' }, root, label);
     }
   };
 
@@ -555,7 +555,7 @@ export function drawSpace(host, o) {
   svg('text', { x: m.l, y: top + 12, class: 'ink', 'font-weight': 600 }, root, 'Sun angle (solar elongation of the target)');
   top += TITLE;
   const y = lin(0, 180, top + PLOT, top);
-  svg('rect', { x: m.l, y: r1(y(vj.elong_max_deg)), width: W - m.r - m.l, height: r1(y(vj.elong_min_deg) - y(vj.elong_max_deg)), fill: '#ffffff', 'fill-opacity': 0.06 }, root);
+  svg('rect', { x: m.l, y: r1(y(vj.elong_max_deg)), width: W - m.r - m.l, height: r1(y(vj.elong_min_deg) - y(vj.elong_max_deg)), fill: 'var(--ink)', 'fill-opacity': 0.05 }, root);
   svg('text', { x: W - m.r - 4, y: y(vj.elong_max_deg) + 12, 'text-anchor': 'end' }, root, 'JWST field of regard');
   for (const v of [0, 45, 90, 135, 180]) {
     svg('line', { class: v === 0 ? 'axis' : 'grid', x1: m.l, x2: W - m.r, y1: r1(y(v)), y2: r1(y(v)) }, root);

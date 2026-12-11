@@ -12,10 +12,10 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><a href="index.html"><strong>e-hive</strong></a><span>Observe: follow-up planner</span></div>
+  <a class="brand" href="index.html"><strong>e-hive</strong> <span>Observe</span></a>
   <form id="lookup" role="search" autocomplete="off">
     <input id="q" name="q" type="search" aria-label="Target name or coordinates"
-      placeholder="Name or coordinates: Abell 2744 · 150.1 2.2 · 10:00:28.6 +02:12:21" spellcheck="false">
+      placeholder="Name or coordinates" spellcheck="false">
     <button type="submit" class="primary">Plan</button>
   </form>
   <nav class="tabs" role="tablist" aria-label="Views">
@@ -29,82 +29,54 @@
 
   <section id="view-plan" role="tabpanel" aria-labelledby="tab-plan">
     <div id="empty" class="empty-state" hidden>
-      <h2>Plan follow-up for any position</h2>
-      <p>Type a name or coordinates above, or open this page from the hive with the Observe button. The page shows when
-        JWST, HST, Keck, Gemini and ALMA can observe the target, what data already exist, and how to propose.</p>
-      <p>Examples:
-        <a href="observe.html?ra=56.1260019252&amp;dec=-29.3338367671&amp;name=EUCL-DR1-L012622&amp;z=0.67&amp;zkind=lens&amp;mags=VIS:21.1,Y:19.8,J:19.42,H:19.05">a sparkly lens (EUCL-DR1-L012622)</a> ·
-        <a href="observe.html?ra=63&amp;dec=-48&amp;name=UMAP%20patch%20centre">the UMAP patch centre</a> ·
-        <a href="observe.html?ra=3.5875&amp;dec=-30.3972&amp;name=Abell%202744">Abell 2744</a></p>
-      <p class="small">URL contract: <span class="mono">observe.html?ra=&lt;deg&gt;&amp;dec=&lt;deg&gt;&amp;name=&amp;id=&amp;z=&amp;zkind=spec|phot|lens|none&amp;mags=band:mag,…&amp;src=</span></p>
+      <p class="headline">When can you follow up a target, and with what?</p>
+      <p class="subline">Type a name or coordinates above, or open this page from the hive with an Observe link. It shows
+        which of JWST, HST, Keck, Gemini, ALMA and Euclid already have data, and when the others can observe it.</p>
+      <ul class="examples">
+        <li><a href="observe.html?ra=56.1260019252&amp;dec=-29.3338367671&amp;name=EUCL-DR1-L012622&amp;z=0.67&amp;zkind=lens&amp;mags=VIS:21.1,Y:19.8,J:19.42,H:19.05"><b>EUCL-DR1-L012622</b><span>a sparkly lens</span></a></li>
+        <li><a href="observe.html?ra=63&amp;dec=-48&amp;name=UMAP%20patch%20centre"><b>UMAP patch centre</b><span>63°, −48°</span></a></li>
+        <li><a href="observe.html?ra=3.5875&amp;dec=-30.3972&amp;name=Abell%202744"><b>Abell 2744</b><span>a cluster field with JWST data</span></a></li>
+      </ul>
+      <p class="caveat">Coordinates can be decimal (150.1 2.2) or sexagesimal (10:00:28.6 +02:12:21). URL contract:
+        <span class="mono">observe.html?ra=&lt;deg&gt;&amp;dec=&lt;deg&gt;&amp;name=&amp;id=&amp;z=&amp;zkind=spec|phot|lens|none&amp;mags=band:mag,…&amp;src=</span></p>
     </div>
 
     <div id="plan" hidden>
       <div id="target"></div>
-      <div class="controls" role="group" aria-label="Planning settings">
-        <label class="field">Night of <input type="date" id="date"></label>
-        <label class="field">Airmass <select id="am"></select></label>
-        <span class="field" id="dark-label">Darkness</span>
-        <div class="seg" role="group" aria-labelledby="dark-label" id="dark">
-          <button type="button" data-sun="-18" aria-pressed="true" title="Sun more than 18° below the horizon">Astronomical (−18°)</button>
-          <button type="button" data-sun="-12" aria-pressed="false" title="Sun more than 12° below the horizon: the Keck and Gemini night">Nautical (−12°)</button>
+
+      <div id="overview">
+        <p id="headline" class="headline" aria-live="polite"></p>
+        <ol id="summary-line" class="steps" aria-label="Next steps, in the order their windows open"></ol>
+        <p id="summary-note" class="subline"></p>
+
+        <div id="timeline">
+          <div id="lanes-block">
+            <p class="section-label">Next 18 months</p>
+            <div class="axis-row" aria-hidden="true"><span></span><div id="axis" class="axis"></div><span></span></div>
+            <ol id="fac-list" aria-label="Telescopes: status and the next 18 months"></ol>
+          </div>
+          <p id="hidden-line" class="subline hidden-line" hidden></p>
         </div>
-        <label class="field"><input type="checkbox" id="extras"> Other Maunakea telescopes</label>
-        <button type="button" id="copy" class="ghost">Copy link</button>
+
+        <div id="tonight"></div>
       </div>
 
-      <section class="panel" id="p-summary" aria-labelledby="h-summary">
-        <header><h2 id="h-summary">At a glance</h2>
-          <span class="muted small">Ground: usable hours at airmass within the limit and above the pointing limit. Space: schedulable days. * = the period runs past the 18-month strip.</span></header>
-        <div id="summary-body"></div>
-      </section>
+      <div id="detail" hidden></div>
 
-      <section class="panel" id="p-night" aria-labelledby="h-night">
-        <header><h2 id="h-night">Altitude through the night</h2>
-          <div class="seg" role="group" aria-label="Facility" id="night-pick"></div></header>
-        <div id="night-info"></div>
-        <div id="night-legend"></div>
-        <div class="chart" id="night-chart"></div>
-        <div id="night-notes"></div>
-        <div id="night-table"></div>
-      </section>
-
-      <section class="panel" id="p-strip" aria-labelledby="h-strip">
-        <header><h2 id="h-strip">Usable hours per night, next 18 months</h2><span id="strip-status" class="muted small"></span></header>
-        <div id="strip-legend"></div>
-        <div class="chart" id="strip-chart"></div>
-        <p class="caveat">Each night runs from local noon to local noon. Optical and infrared: hours with the Sun below the darkness limit and the target within the pointing and airmass limits. ALMA counts day and night (its night is 19:00–07:00 Chilean time); the February shutdown has no observing, and the configuration schedule is subject to change. Semester totals marked * are partial.</p>
-        <div id="strip-table"></div>
-      </section>
-
-      <section class="panel" id="p-space" aria-labelledby="h-space">
-        <header><h2 id="h-space">JWST and HST windows, next 3 years</h2></header>
-        <div id="space-legend"></div>
-        <div class="chart" id="space-chart"></div>
-        <div id="space-notes"></div>
-        <div id="space-table"></div>
-      </section>
-
-      <section class="panel" id="p-data" aria-labelledby="h-data">
-        <header><h2 id="h-data">Existing observations</h2></header>
-        <div id="data-body"></div>
-      </section>
-
-      <section class="panel" id="p-coverage" aria-labelledby="h-coverage">
-        <header><h2 id="h-coverage">Wavelength coverage and redshifted lines</h2></header>
-        <div id="coverage-body"></div>
-      </section>
-
-      <section class="panel" id="p-ao" aria-labelledby="h-ao">
-        <header><h2 id="h-ao">Adaptive optics: guide stars</h2></header>
-        <div id="ao-body"></div>
-      </section>
-
-      <section class="panel" id="p-proposals" aria-labelledby="h-proposals">
-        <header><h2 id="h-proposals">Proposals: periods, deadlines and access</h2>
-          <span class="muted small">Deadlines and availability change: check the official page before proposing.</span></header>
-        <div id="proposals-body"></div>
-      </section>
+      <details id="settings">
+        <summary><span id="settings-summary"></span> <span class="change">Change</span></summary>
+        <div class="controls" role="group" aria-label="Planning settings">
+          <label class="field">Night of <input type="date" id="date"></label>
+          <label class="field">Airmass <select id="am"></select></label>
+          <span class="field" id="dark-label">Darkness</span>
+          <div class="seg" role="group" aria-labelledby="dark-label" id="dark">
+            <button type="button" data-sun="-18" aria-pressed="true" title="Sun more than 18° below the horizon">Astronomical (−18°)</button>
+            <button type="button" data-sun="-12" aria-pressed="false" title="Sun more than 12° below the horizon: the Keck and Gemini night">Nautical (−12°)</button>
+          </div>
+          <label class="field"><input type="checkbox" id="extras"> Other Maunakea telescopes</label>
+          <button type="button" id="copy" class="ghost">Copy link</button>
+        </div>
+      </details>
     </div>
   </section>
 

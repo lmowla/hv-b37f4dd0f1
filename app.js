@@ -9,16 +9,57 @@ const KEYS = {grades: 'ehive_grades_v1', grader: 'ehive_grader_v1'};
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const GRADES = ['A', 'B', 'C', 'junk'];
 
-// Plot colours: dataviz palette steps for the dark image well (#0b0b0b), where
-// all of them were validated.
-const WELL = '#0b0b0b', NONE = '#303030', RING = '#efefef';
-const SEQ = ['#1757ac', '#1b64be', '#2370cd', '#257de0', '#338ced', '#519ced',
-  '#6aabf1', '#84b9f3', '#9dc8f7', '#b6d5f8', '#cce3fd'];  // blue 600 -> 100
-const DIV = ['#338ced', '#4176b3', '#475f7c', '#474747', '#7d5351', '#b35c5a', '#eb6263'];
-const QUAL = ['#338ced', '#e76624', '#00a888'];  // categories in fixed order; the rest fold into OTHER
-const OTHER = '#757575';
+// Plot colours and colour-by scales come from the custom properties at the top of style.css, so the
+// palette changes in one place; the values after them are used only if the stylesheet lacks them.
+const cssVar = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+const cssList = (name, fallback) => { const v = cssVar(name, ''); return v ? v.split(',').map((x) => x.trim()) : fallback; };
+const T = {plotLight: cssVar('--plot-light', '#fbf9f4'), plotDark: cssVar('--plot-dark', '#24211f'),
+  inkLight: cssVar('--plot-ink-light', '#6e665d'), inkDark: cssVar('--plot-ink-dark', '#b5ada2'),
+  axisLight: cssVar('--plot-axis-light', '#d8d0c0'), axisDark: cssVar('--plot-axis-dark', '#4a443e'),
+  noneLight: cssVar('--none-light', '#d8d0c0'), noneDark: cssVar('--none-dark', '#3f3a36'),
+  ring: cssVar('--accent-ring', '#c4573d'), ringDark: cssVar('--accent-ring-dark', '#e58b72'),
+  font: cssVar('--font', 'system-ui, sans-serif')};
+// low to high values: cream-yellow through ochre and terracotta to deep plum (sequential); deep teal, cream, terracotta (diverging)
+const SEQ = cssList('--scale-seq', ['#f6eedc', '#dfa35a', '#b44a3c', '#4a1f3a']);
+const DIV = cssList('--scale-div', ['#1d4f4a', '#8fc0a4', '#f4efe6', '#e3a27e', '#7e2a22']);
+const QUAL = cssList('--scale-qual', ['#c4573d', '#5fa583', '#c2922b']);  // categories in fixed order; the rest fold into OTHER
+const OTHER = cssVar('--scale-other', '#b9a88c');
+// The plot's ground: light for the points, dark blue-grey for the images (thumbnails read best on it)
+const darkPlot = () => U.mode === 'images';
+const ground = () => (darkPlot() ? T.plotDark : T.plotLight);
+const NONE = () => (darkPlot() ? T.noneDark : T.noneLight);  // objects with no value
 const RESID = ['#338ced', '#3b70ad', '#3c5471', '#383838', '#724947', '#ad5755', '#eb6263'];
 const MOSAIC_PX = 18, MAX_THUMB_PX = 96;  // thumbnails replace dots from 18 px; never drawn above 96 px
+// Images mode: the plane is cut into square cells of CELL CSS px at every zoom, each showing one object
+const CELL = 56;
+// gutters for tick labels when an axis is a physical quantity (CSS px): left, bottom, and the top margin
+// the fit leaves for the y-axis selector
+const GUT_L = 50, GUT_B = 52, GUT_T = 40;
+
+// ---------- icons: one thin outline on a 24 px grid (1.5 px stroke, round caps and joins), at most one
+// flat fill, drawn in currentColor; each sits beside its text label and is hidden from screen readers
+const ICONS = {
+  map: '<path d="M4 4v16h16"/><circle cx="9" cy="14.5" r="1.6" class="f"/><circle cx="13" cy="10" r="1.6" class="f"/>'
+    + '<circle cx="17.5" cy="12.5" r="1.6" class="f"/><circle cx="16" cy="6.5" r="1.6" class="f"/>'
+    + '<circle cx="10.5" cy="8" r="1.6" class="f"/>',
+  lens: '<circle cx="12" cy="12" r="2.2" class="f"/><path d="M5.6 9.2a7 7 0 0 1 12.8 0"/><path d="M8.5 18.1a7 7 0 0 0 7 0"/>'
+    + '<path d="M19.5 4.5v2M18.5 5.5h2"/>',
+  points: '<circle cx="7" cy="15" r="2.2" class="f"/><circle cx="12.5" cy="9" r="2.2" class="f"/>'
+    + '<circle cx="17" cy="15.5" r="2.2" class="f"/>',
+  tiles: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/>'
+    + '<rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5" class="f"/>',
+  scope: '<path d="M4.5 12.5l11.5-5 1.6 3.6-11.5 5z"/><path d="M16 7.5l2.6-1.1 1.6 3.6-2.6 1.1"/>'
+    + '<path d="M11.2 14.1 8 20.5M12.6 13.5l3.4 7"/>',
+  rows: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+  cards: '<rect x="4" y="4" width="7" height="16" rx="1.5"/><rect x="13" y="4" width="7" height="16" rx="1.5"/>',
+};
+function icon(name) {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" `
+    + `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+  for (const f of t.content.querySelectorAll('.f')) Object.assign(f.style, {fill: 'currentColor', stroke: 'none'});
+  return t.content.firstChild;
+}
 
 // ---------- helpers ----------
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -86,7 +127,7 @@ function observeUrl({ra, dec, name, id, z, zkind, mags, src, zsrc}) {
 }
 const observeLink = (t) => (t.ra == null || t.dec == null ? null
   : h('a', {class: 'observe', href: observeUrl(t), target: '_blank', rel: 'noopener',
-    title: `Plan follow-up observations of ${t.name} (opens the planner in a new tab)`}, 'Observe ↗'));
+    title: `Plan follow-up observations of ${t.name} (opens the planner in a new tab)`}, icon('scope'), 'Observe ↗'));
 
 function showTab(name) {
   for (const t of ['umap', 'sparkly']) {
@@ -95,13 +136,40 @@ function showTab(name) {
     tab.tabIndex = on ? 0 : -1;
     $(`#view-${t}`).hidden = !on;
   }
-  history.replaceState(null, '', `#${name}`);
+  writeHash(name);
   if (name === 'umap') resize();
 }
 
+// URL state: #umap?view=images&x=<key>&xlog=1&y=<key>&ylog=0&frames=0, defaults left out, so that a view
+// can be shared. #sparkly carries nothing.
+function readHash() {
+  const [tab, q] = location.hash.slice(1).split('?');
+  return {tab, q: new URLSearchParams(q || '')};
+}
+function writeHash(tab = $('#tab-sparkly').getAttribute('aria-selected') === 'true' ? 'sparkly' : 'umap') {
+  const q = new URLSearchParams();
+  if (tab === 'umap') {
+    if (U.mode === 'images') q.set('view', 'images');
+    for (const a of ['x', 'y']) {
+      const {key, log} = U.ax[a];
+      if (key === `u:${a}`) continue;
+      q.set(a, key);
+      q.set(`${a}log`, log ? '1' : '0');
+    }
+    if (!U.frames) q.set('frames', '0');
+  }
+  const s = q.toString();
+  history.replaceState(null, '', `#${tab}${s ? `?${s}` : ''}`);
+}
+
 // ---------- UMAP manifold ----------
-const U = {pts: [], X: null, Y: null, view: null, fitS: 1, w0: 0.1, W: 0, H: 0, nMorph: 0,
-  hover: -1, sel: -1, bins: new Int16Array(0), binColors: [], order: new Int32Array(0), sheets: [], meta: null, raf: 0};
+// X, Y: each object's place on the plane drawn (the axes' values, log10 on a log axis, negated for a
+// magnitude on y so that brighter is up; NaN = left out). UX, UY: the UMAP coordinates. view: centre, scale
+// s (CSS px per x unit) and ay (y scale / x scale; 1 on the UMAP). w0: the thumbnail size at the fit, px.
+const U = {pts: [], X: null, Y: null, UX: null, UY: null, view: null, fitS: 1, w0: 6, W: 0, H: 0, nMorph: 0,
+  hover: -1, sel: -1, bins: new Int16Array(0), binColors: [], order: new Int32Array(0), sheets: [],
+  meta: null, raf: 0, mode: 'points', frames: true, ax: {x: {key: 'u:x', log: false}, y: {key: 'u:y', log: false}},
+  plane: null, gen: 0, grid: null, axisNote: ''};
 
 // Why a tab has no data: opened as a local file (file://), the browser blocks the page's data loads
 const noData = (missing) => (location.protocol === 'file:'
@@ -121,11 +189,15 @@ async function initUmap() {
     const msg = noData('No UMAP data has been exported yet (data/umap_points.json).');
     return Object.assign($('#umap-empty'), {hidden: false, textContent: msg});
   }
-  U.X = Float64Array.from(U.pts, (p) => p.x);
-  U.Y = Float64Array.from(U.pts, (p) => p.y);
+  U.UX = Float64Array.from(U.pts, (p) => p.x);
+  U.UY = Float64Array.from(U.pts, (p) => p.y);
   U.nMorph = U.pts.filter((p) => p.morph).length;
   $('#n-morph').textContent = `${U.nMorph.toLocaleString()} of ${U.pts.length.toLocaleString()}`;
-  U.w0 = thumbWorld();
+  const st = START.q;  // the view and axes from the URL, if any
+  U.mode = st.get('view') === 'images' ? 'images' : 'points';
+  U.frames = st.get('frames') !== '0';
+  syncViewControls();
+  setPlane();
   U.sheets = U.meta.sheets.map((name) => Object.assign(new Image(), {onload: sheetDone, onerror: sheetDone,
     src: DATA + name}));
   U.bitmaps = U.sheets.map(() => null);  // decoded copies of the sheets, drawn in their place (sheetDone)
@@ -135,6 +207,8 @@ async function initUmap() {
   colourBy(CB.cols.has(CB.key) ? CB.key : CB.cols.keys().next().value);
   resize();
   await initCatalog();
+  const want = ['x', 'y'].map((a) => st.get(a) && {a, key: st.get(a), log: st.get(`${a}log`)});
+  if (want.some(Boolean)) await setAxes(want.filter(Boolean));
 }
 
 // A sprite sheet arrived: draw it; once all have, fetch the catalogue columns. Each sheet is also decoded
@@ -154,23 +228,146 @@ function sheetDone() {
 }
 const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, {timeout: 2000}) : setTimeout(fn, 200));
 
-function thumbWorld() {  // thumbnail size in UMAP units: 1.2 x the median nearest-neighbour gap
-  const n = U.pts.length, d = [];
-  for (let i = 0; i < n; i += Math.max(1, Math.floor(n / 500))) {
+// ---------- the plane: two axes, the UMAP's or any numeric column's ----------
+const UMAP_AXIS = {'u:x': 'UMAP 1', 'u:y': 'UMAP 2'};
+const isUmapKey = (key) => key in UMAP_AXIS;
+// an axis column's description: the UMAP pseudo-columns, the quick picks and the catalogue's columns
+const axisCol = (key) => (isUmapKey(key) ? {key, label: UMAP_AXIS[key], unit: '', scale: 'linear'} : CB.cols.get(key));
+const axisValues = (key) => (key === 'u:x' ? U.UX : key === 'u:y' ? U.UY : column(key));
+// a log axis is offered where the column's suggested scale is log (fluxes, radii, errors, skewed spreads)
+// and it has values above 0
+const canLogAxis = (key) => !isUmapKey(key) && axisCol(key).scale === 'log' && !!axisValues(key)
+  && axisValues(key).some((v) => v > 0);
+
+function setPlane() {  // the objects' places on the plane of U.ax; refits the view
+  const n = U.pts.length, X = new Float64Array(n), Y = new Float64Array(n), P = {iso: true, n, nIn: 0, axes: {}};
+  for (const [a, out] of [['x', X], ['y', Y]]) {
+    const {key, log} = U.ax[a], c = axisCol(key), v = axisValues(key);
+    const sign = a === 'y' && c.flip ? -1 : 1;  // magnitudes on y: brighter is up
+    let nNonpos = 0;
+    for (let i = 0; i < n; i++) {
+      const x = v[i];
+      if (log && x <= 0) nNonpos++;
+      out[i] = sign * (log ? (x > 0 ? Math.log10(x) : NaN) : x);
+    }
+    const phys = !isUmapKey(key);
+    if (phys) P.iso = false;
+    P.axes[a] = {key, log, sign, phys, c, nNonpos};
+  }
+  for (let i = 0; i < n; i++) P.nIn += X[i] === X[i] && Y[i] === Y[i];
+  // fit to the full extent of the UMAP, and to the 0.5-99.5 percentiles of a physical axis
+  const ext = (arr, phys) => {
+    const s = arr.filter((x) => x === x).sort(), m = s.length;
+    if (!m) return [0, 1];
+    let [lo, hi] = phys ? [quantile(s, 0.005), quantile(s, 0.995)] : [s[0], s[m - 1]];
+    if (!(hi > lo)) [lo, hi] = [s[0], s[m - 1]];
+    if (!(hi > lo)) [lo, hi] = [lo - 0.5, lo + 0.5];
+    const pad = phys ? 0.03 * (hi - lo) : 0;
+    return [lo - pad, hi + pad];
+  };
+  [P.x0, P.x1] = ext(X, P.axes.x.phys);
+  [P.y0, P.y1] = ext(Y, P.axes.y.phys);
+  Object.assign(U, {X, Y, plane: P, grid: null, hover: -1});
+  U.gen++;
+  U.view = null;
+  if (U.W) fitView();
+  syncAxisControls();
+  writeHash();
+  redraw();
+}
+
+// Set one or both axes ({a: 'x' or 'y', key, log: '1', '0' or undefined for the column's own scale}),
+// loading their catalogue groups first. A column that is not there, or fails to load, leaves its axis.
+async function setAxes(list) {
+  const ok = [];
+  for (const {a, key, log} of list) {
+    const c = axisCol(key);
+    if (!c) { U.axisNote = 'A column of this link is not in this export; its axis shows the UMAP.'; continue; }
+    if (!axisValues(key)) {
+      $(`#ax-${a} .ax-label`).textContent = 'Loading…';
+      try { await loadFile(c.file); } catch (e) {
+        console.warn(`${c.file} could not be loaded (${e.message}).`);
+        U.axisNote = `Could not load “${c.label}”. Pick it again to retry.`;
+        continue;
+      }
+    }
+    ok.push({a, key, log});
+  }
+  for (const {a, key, log} of ok) {
+    const canLog = canLogAxis(key);
+    U.ax[a] = {key, log: canLog && (log == null || log === true || log === '1')};
+  }
+  if (ok.length) U.axisNote = '';
+  setPlane();
+}
+const setAxis = (a, key) => setAxes([{a, key}]);
+
+function setMode(mode) {
+  U.mode = mode === 'images' ? 'images' : 'points';
+  U.grid = null;
+  syncViewControls();
+  writeHash();
+  status();
+  redraw();
+}
+
+function syncViewControls() {
+  for (const b of document.querySelectorAll('#view-mode button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.mode === U.mode));
+  }
+  $('#frames-opt').hidden = U.mode !== 'images';
+  $('.plot-wrap').classList.toggle('dark', darkPlot());
+  $('#img-frames').checked = U.frames;
+  $('.plot-wrap .hint').textContent = U.mode === 'images'
+    ? 'Drag to pan · scroll to zoom · zoom in for more objects · click for details'
+    : 'Drag to pan · scroll to zoom · zoom in for thumbnails · click for details';
+}
+
+function syncAxisControls() {  // the axis buttons, their log toggles and the note on objects left out
+  const P = U.plane;
+  if (!P) return;
+  for (const a of ['x', 'y']) {
+    const A = P.axes[a], c = A.c, box = $(`#ax-${a}`), logBtn = $(`#ax-${a}-log`);
+    $('.ax-label', box).textContent = c.label;
+    $('.ax-unit', box).textContent = A.phys && c.unit ? c.unit : '';
+    $('.ax-btn', box).title = `${a} axis: ${c.label}${c.unit ? ` (${c.unit})` : ''}. Click to choose another column.`;
+    logBtn.hidden = !canLogAxis(A.key);
+    logBtn.setAttribute('aria-pressed', String(A.log));
+  }
+  const out = P.n - P.nIn, nonpos = P.axes.x.nNonpos + P.axes.y.nNonpos;
+  const note = $('#plane-note');
+  note.textContent = U.axisNote || (out ? `${out.toLocaleString()} of ${P.n.toLocaleString()} objects have no value`
+    + `${nonpos ? ' (or one ≤ 0 on a log axis)' : ''} on these axes and are left out` : '');
+  note.hidden = !note.textContent;
+  status();
+}
+
+// Thumbnail size at the fit, in px: 1.2 x the median distance to the nearest neighbour on screen (pairs at
+// the same place left out), from up to 500 sampled objects
+function thumbWorld() {
+  const idx = [];
+  for (let i = 0; i < U.X.length; i++) if (U.X[i] === U.X[i] && U.Y[i] === U.Y[i]) idx.push(i);
+  const m = idx.length, sx = U.view.s, sy = U.view.s * U.view.ay, d = [];
+  for (let a = 0; a < m; a += Math.max(1, Math.floor(m / 500))) {
+    const i = idx[a];
     let best = Infinity;
-    for (let j = 0; j < n; j++) {
-      const dd = (U.X[i] - U.X[j]) ** 2 + (U.Y[i] - U.Y[j]) ** 2;
-      if (j !== i && dd < best) best = dd;
+    for (let b = 0; b < m; b++) {
+      const j = idx[b], dd = ((U.X[i] - U.X[j]) * sx) ** 2 + ((U.Y[i] - U.Y[j]) * sy) ** 2;
+      if (dd > 0 && dd < best) best = dd;
     }
     if (Number.isFinite(best)) d.push(Math.sqrt(best));
   }
-  return 1.2 * (d.sort((a, b) => a - b)[d.length >> 1] || 0.1);
+  return 1.2 * (d.sort((x, y) => x - y)[d.length >> 1] || 6);
 }
 
 const toX = (x) => (x - U.view.cx) * U.view.s + U.W / 2;
-const toY = (y) => U.H / 2 - (y - U.view.cy) * U.view.s;
-const thumbPx = () => U.w0 * U.view.s;
-const mosaic = () => U.view && thumbPx() >= MOSAIC_PX && U.sheets.some((im) => im.complete && im.naturalWidth);
+const toY = (y) => U.H / 2 - (y - U.view.cy) * U.view.s * U.view.ay;
+const thumbPx = () => U.w0 * U.view.s / U.fitS;
+const sheetsIn = () => U.sheets.some((im) => im.complete && im.naturalWidth);
+// Images mode shows one object per cell until the objects themselves are about a cell apart; deeper
+// than that, every object at its own place, as the Points mode's thumbnails
+const gridOn = () => !!U.view && U.mode === 'images' && thumbPx() < CELL;
+const mosaic = () => !!U.view && sheetsIn() && (U.mode === 'images' ? thumbPx() >= CELL : thumbPx() >= MOSAIC_PX);
 const dotR = () => Math.min(5, Math.max(2.5, 2.5 * (U.view.s / U.fitS) ** 0.3));
 function redraw() { if (!U.raf) U.raf = requestAnimationFrame(draw); }
 
@@ -180,16 +377,72 @@ function resize() {
   [U.W, U.H] = [box.width, box.height];
   [U.canvas.width, U.canvas.height] = [Math.round(U.W * dpr), Math.round(U.H * dpr)];
   U.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (!U.view && U.pts.length) fitView();
+  if (!U.view && U.plane) fitView();
   redraw();
 }
 
 function fitView() {
-  const ext = (a) => [a.reduce((m, v) => Math.min(m, v)), a.reduce((m, v) => Math.max(m, v))];
-  const [[x0, x1], [y0, y1]] = [ext(U.X), ext(U.Y)];
-  U.fitS = 0.9 * Math.min(U.W / (x1 - x0 || 1), U.H / (y1 - y0 || 1));
-  U.view = {cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: U.fitS};
+  const P = U.plane, dx = P.x1 - P.x0 || 1, dy = P.y1 - P.y0 || 1;
+  if (P.iso) {  // the UMAP: one scale for both axes
+    U.fitS = 0.9 * Math.min(U.W / dx, U.H / dy);
+    U.view = {cx: (P.x0 + P.x1) / 2, cy: (P.y0 + P.y1) / 2, s: U.fitS, ay: 1};
+  } else {  // each axis fills the plot, inside the tick gutters
+    const L = P.axes.y.phys ? GUT_L : 16, B = P.axes.x.phys ? GUT_B : 36, R = 16, T = GUT_T;
+    const s = (U.W - L - R) / dx, ay = Math.max(1e-9, (U.H - T - B) / dy / s);
+    U.fitS = s;
+    U.view = {s, ay, cx: (P.x0 + P.x1) / 2 - ((L + (U.W - L - R) / 2) - U.W / 2) / s,
+      cy: (P.y0 + P.y1) / 2 + ((T + (U.H - T - B) / 2) - U.H / 2) / (s * ay)};
+  }
+  U.w0 = thumbWorld();
+  U.grid = null;
   status();
+}
+
+// The Images mode's cells at this zoom: cached per plane and zoom level, so panning reuses them and only a
+// zoom bins the objects again (one pass over them). The grid is fixed to the plane (cell 0 starts at the
+// plane's lower-left corner, P.x0, P.y0), so a pan moves the tiles without changing them. Each cell's
+// object is the one nearest its centre, ties to the lower index: the same at every visit.
+function grid() {
+  const v = U.view, P = U.plane;
+  if (U.grid && U.grid.gen === U.gen && U.grid.s === v.s) return U.grid;
+  const cw = CELL / v.s, ch = CELL / (v.s * v.ay), n = U.X.length, ix = new Map();
+  let rep = new Int32Array(256), cnt = new Int32Array(256), dist = new Float64Array(256);
+  let gx = new Int32Array(256), gy = new Int32Array(256), m = 0;
+  const OFF = 2 ** 25, clamp = (k) => Math.max(1 - OFF, Math.min(OFF - 1, k));
+  for (let i = 0; i < n; i++) {
+    const x = U.X[i], y = U.Y[i];
+    if (x !== x || y !== y) continue;
+    const fx = (x - P.x0) / cw, fy = (y - P.y0) / ch, kx = clamp(Math.floor(fx)), ky = clamp(Math.floor(fy));
+    const d = (fx - kx - 0.5) ** 2 + (fy - ky - 0.5) ** 2, key = (kx + OFF) * 2 ** 26 + (ky + OFF);
+    let k = ix.get(key);
+    if (k === undefined) {
+      if (m === rep.length) {  // grow the arrays
+        const grow = (a) => { const b = new a.constructor(a.length * 2); b.set(a); return b; };
+        [rep, cnt, dist, gx, gy] = [rep, cnt, dist, gx, gy].map(grow);
+      }
+      k = m++;
+      ix.set(key, k);
+      [rep[k], cnt[k], dist[k], gx[k], gy[k]] = [i, 0, d, kx, ky];
+    } else if (d < dist[k]) [rep[k], dist[k]] = [i, d];
+    cnt[k]++;
+  }
+  U.grid = {gen: U.gen, s: v.s, cw, ch, ix, n: m, rep, cnt, gx, gy, OFF};
+  return U.grid;
+}
+// a cell's top-left corner on screen; the origin is rounded once, so every cell lies on whole pixels
+const gridOrigin = (g) => [Math.round(toX(U.plane.x0)), Math.round(toY(U.plane.y0))];
+function cellAt(mx, my) {  // the cell under (mx, my) as an index into grid(), or -1
+  const g = grid(), [bx, by] = gridOrigin(g);
+  const kx = Math.floor((mx - bx) / CELL), ky = Math.floor((by - my) / CELL);
+  const k = g.ix.get((kx + g.OFF) * 2 ** 26 + (ky + g.OFF));
+  return k === undefined ? -1 : k;
+}
+function cellOf(i) {  // the cell holding object i, or -1
+  if (!(U.X[i] === U.X[i] && U.Y[i] === U.Y[i])) return -1;
+  const g = grid(), P = U.plane;
+  const kx = Math.floor((U.X[i] - P.x0) / g.cw), ky = Math.floor((U.Y[i] - P.y0) / g.ch);
+  const k = g.ix.get((kx + g.OFF) * 2 ** 26 + (ky + g.OFF));
+  return k === undefined ? -1 : k;
 }
 
 function blit(ctx, idx, x, y, size) {  // draw sprite idx from its sheet; false if not loaded yet
@@ -203,27 +456,47 @@ function draw() {
   U.raf = 0;
   const {ctx, W, H} = U;
   if (!W) return;
-  ctx.fillStyle = WELL;
+  ctx.fillStyle = ground();
   ctx.fillRect(0, 0, W, H);
   if (!U.view) return;
-  const mos = mosaic(), t = Math.min(thumbPx(), MAX_THUMB_PX), r = dotR();
-  const color = (i) => (U.bins[i] < 0 ? NONE : U.binColors[U.bins[i]]);
+  const tiles = gridOn(), mos = !tiles && mosaic(), t = Math.min(thumbPx(), MAX_THUMB_PX), r = dotR();
+  const none = NONE(), color = (i) => (U.bins[i] < 0 ? none : U.binColors[U.bins[i]]);
   ctx.imageSmoothingQuality = 'high';
-  if (mos) {
+  if (tiles) {
+    // one thumbnail per cell, 1 px of well on each side (a quiet 2 px gap), and a thin frame in the
+    // colour-scale colour of the object shown
+    const g = grid(), [bx, by] = gridOrigin(g), sz = CELL - 2;
+    ctx.lineWidth = 1.25;
+    for (let k = 0; k < g.n; k++) {
+      const x = bx + g.gx[k] * CELL, y = by - (g.gy[k] + 1) * CELL;
+      if (x <= -CELL || y <= -CELL || x >= W || y >= H) continue;
+      const i = g.rep[k];
+      if (!blit(ctx, U.pts[i].sprite_idx, x + 1, y + 1, sz)) {  // sheets still loading: a square of its colour
+        ctx.fillStyle = color(i);
+        ctx.fillRect(x + CELL / 2 - 4, y + CELL / 2 - 4, 8, 8);
+        continue;
+      }
+      if (U.frames) {
+        ctx.strokeStyle = color(i);
+        ctx.strokeRect(x + 1.625, y + 1.625, sz - 1.25, sz - 1.25);
+      }
+    }
+  } else if (mos) {
     ctx.lineWidth = 2;
     for (const i of U.order) {
       const x = toX(U.X[i]) - t / 2, y = toY(U.Y[i]) - t / 2;
-      if (x < -t || y < -t || x > W || y > H || !blit(ctx, U.pts[i].sprite_idx, x, y, t)) continue;
+      if (!(x >= -t && y >= -t && x <= W && y <= H) || !blit(ctx, U.pts[i].sprite_idx, x, y, t)) continue;
+      if (U.mode === 'images' && !U.frames) continue;
       ctx.strokeStyle = color(i);
       ctx.strokeRect(x + 1, y + 1, t - 2, t - 2);  // the frame carries the colour scale
     }
   } else {
     let cur = null;
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = WELL;  // surface ring between overlapping dots
+    ctx.strokeStyle = ground();  // a halo of the ground between overlapping dots
     for (const i of U.order) {
       const x = toX(U.X[i]), y = toY(U.Y[i]), b = U.bins[i], rr = b < 0 ? r * 0.6 : r;
-      if (x < -8 || y < -8 || x > W + 8 || y > H + 8) continue;
+      if (!(x >= -8 && y >= -8 && x <= W + 8 && y <= H + 8)) continue;  // also drops objects left out (NaN)
       if (b !== cur) {  // one path per colour bin
         if (cur !== null) { ctx.stroke(); ctx.fill(); }
         ctx.beginPath();
@@ -235,12 +508,16 @@ function draw() {
     }
     if (cur !== null) { ctx.stroke(); ctx.fill(); }
   }
-  ctx.strokeStyle = RING;
+  ctx.strokeStyle = darkPlot() ? T.ringDark : T.ring;
   for (const [i, w] of [[U.sel, 2.5], [U.hover, 1.5]]) {  // selection and hover rings on top
-    if (i < 0) continue;
+    if (i < 0 || !(U.X[i] === U.X[i] && U.Y[i] === U.Y[i])) continue;
     const x = toX(U.X[i]), y = toY(U.Y[i]);
     ctx.lineWidth = w;
-    if (mos && blit(ctx, U.pts[i].sprite_idx, x - t / 2, y - t / 2, t)) {
+    if (tiles) {  // the ring goes round the cell that holds the object
+      const g = grid(), k = cellOf(i), [bx, by] = gridOrigin(g);
+      if (k < 0) continue;
+      ctx.strokeRect(bx + g.gx[k] * CELL - 0.5, by - (g.gy[k] + 1) * CELL - 0.5, CELL + 1, CELL + 1);
+    } else if (mos && blit(ctx, U.pts[i].sprite_idx, x - t / 2, y - t / 2, t)) {
       ctx.strokeRect(x - t / 2 - 2, y - t / 2 - 2, t + 4, t + 4);
     } else {
       ctx.beginPath();
@@ -248,30 +525,123 @@ function draw() {
       ctx.stroke();
     }
   }
+  drawAxes();
+}
+
+// ---------- axis ticks, for an axis that is a physical quantity ----------
+function niceStep(span, n) {
+  const raw = span / n, p = 10 ** Math.floor(Math.log10(raw)), e = raw / p;
+  return p * (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1);
+}
+// ticks between plot values a < b: [plot value, label]. On a log axis the plot value is log10 of the
+// column's, and the ticks fall on 1, 2, 5 x 10^k (or only 10^k over three decades and more)
+function axisTicks(A, a, b, n) {
+  const [lo, hi] = [A.sign * a, A.sign * b].sort((p, q) => p - q), out = [];
+  const lab = (v, step) => {
+    const d = step >= 1 ? 0 : Math.min(6, Math.ceil(-Math.log10(step) - 1e-9));
+    return (Math.abs(v) >= 1e5 || (v !== 0 && Math.abs(v) < 1e-3) ? fmtSig(v, 2) : v.toFixed(d)).replace('-', '−');
+  };
+  if (A.log) {
+    const mult = hi - lo >= 3 ? [1] : [1, 2, 5];
+    for (let k = Math.floor(lo); k <= Math.ceil(hi); k++) {
+      for (const m of mult) {
+        const t = k + Math.log10(m);
+        if (t >= lo && t <= hi) out.push([A.sign * t, fmtSig(m * 10 ** k, 3)]);
+      }
+    }
+    if (out.length >= 2) {
+      const every = Math.ceil(out.length / (n + 2));  // thin out a crowded axis
+      return out.filter((_, j) => j % every === 0);
+    }
+    out.length = 0;
+    const v0 = 10 ** lo, v1 = 10 ** hi, step = niceStep(v1 - v0, n);
+    for (let v = Math.ceil(v0 / step) * step; v <= v1; v += step) out.push([A.sign * Math.log10(v), lab(v, step)]);
+    return out;
+  }
+  const step = niceStep(hi - lo, n);
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9 * step; v += step) {
+    out.push([A.sign * v, lab(Math.abs(v) < step * 1e-9 ? 0 : v, step)]);
+  }
+  return out;
+}
+
+function drawAxes() {
+  const P = U.plane, {ctx, W, H} = U;
+  U.ticks = {x: [], y: []};  // what was drawn, [plot value, label, screen px], for the browser checks
+  if (!P || P.iso) return;
+  const X = P.axes.x, Y = P.axes.y, L = Y.phys ? GUT_L : 0, B = X.phys ? GUT_B : 0;
+  ctx.save();
+  ctx.fillStyle = ground();  // gutters under the labels
+  if (X.phys) ctx.fillRect(0, H - B, W, B);
+  if (Y.phys) ctx.fillRect(0, 0, L, H - B);
+  ctx.strokeStyle = darkPlot() ? T.axisDark : T.axisLight;
+  ctx.fillStyle = darkPlot() ? T.inkDark : T.inkLight;
+  ctx.font = `11px ${T.font}`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (X.phys) {
+    const y0 = H - B + 0.5, a = U.view.cx + (L - W / 2) / U.view.s, b = U.view.cx + (W / 2) / U.view.s;
+    ctx.moveTo(L, y0);
+    ctx.lineTo(W, y0);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (const [v, text] of axisTicks(X, a, b, Math.max(2, Math.floor((W - L) / 110)))) {
+      const x = Math.round(toX(v)) + 0.5;
+      if (x < L + 12 || x > W - 12) continue;
+      U.ticks.x.push([v, text, x]);
+      ctx.moveTo(x, y0);
+      ctx.lineTo(x, y0 + 4);
+      ctx.fillText(text, x, y0 + 6);
+    }
+  }
+  if (Y.phys) {
+    const x0 = L - 0.5, sy = U.view.s * U.view.ay;
+    const a = U.view.cy - (H - B - H / 2) / sy, b = U.view.cy + (H / 2) / sy;
+    ctx.moveTo(x0, 0);
+    ctx.lineTo(x0, H - B);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (const [v, text] of axisTicks(Y, a, b, Math.max(2, Math.floor((H - B) / 70)))) {
+      const y = Math.round(toY(v)) + 0.5;
+      if (y < GUT_T + 4 || y > H - B - 8) continue;  // clear of the y selector and the x axis
+      U.ticks.y.push([v, text, y]);
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x0 - 4, y);
+      ctx.fillText(text, x0 - 6, y);
+    }
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 function status() {
-  if (!U.view) return;
-  $('#umap-status').textContent = `${U.pts.length.toLocaleString()} objects · ${U.nMorph.toLocaleString()} with fits`
-    + ` · zoom ×${(U.view.s / U.fitS).toFixed(1)}${mosaic() ? ' · thumbnails' : ''}`;
+  if (!U.view || !U.plane) return;
+  const P = U.plane, n = P.n.toLocaleString(), shown = P.nIn < P.n ? `${P.nIn.toLocaleString()} of ${n}` : n;
+  const what = gridOn() ? ` · ${CELL} px tiles` : mosaic() ? ' · thumbnails' : '';
+  $('#umap-status').textContent = `${shown} objects · ${U.nMorph.toLocaleString()} with fits`
+    + ` · zoom ×${(U.view.s / U.fitS).toFixed(1)}${what}`;
 }
 
 function zoomAt(mx, my, factor) {  // keeps the point under (mx, my) fixed
   const v = U.view;
   if (!v) return;
   const s = Math.min(U.fitS * 200, Math.max(U.fitS * 0.5, v.s * factor));
-  const wx = v.cx + (mx - U.W / 2) / v.s, wy = v.cy - (my - U.H / 2) / v.s;
-  Object.assign(v, {s, cx: wx - (mx - U.W / 2) / s, cy: wy + (my - U.H / 2) / s});
+  const wx = v.cx + (mx - U.W / 2) / v.s, wy = v.cy - (my - U.H / 2) / (v.s * v.ay);
+  Object.assign(v, {s, cx: wx - (mx - U.W / 2) / s, cy: wy + (my - U.H / 2) / (s * v.ay)});
   status();
   redraw();
 }
 
-function pick(mx, my) {  // nearest point within reach of the pointer, or -1
+function pick(mx, my) {  // the object under the pointer: its cell's in Images mode, else the nearest in reach; or -1
   if (!U.view) return -1;
+  if (gridOn()) {
+    const k = cellAt(mx, my);
+    return k < 0 ? -1 : U.grid.rep[k];
+  }
   const reach = mosaic() ? Math.max(12, Math.min(thumbPx(), MAX_THUMB_PX) / 2) : 12;
   let best = -1, bd = reach * reach;
   for (let i = 0; i < U.pts.length; i++) {
-    const d = (toX(U.X[i]) - mx) ** 2 + (toY(U.Y[i]) - my) ** 2;
+    const d = (toX(U.X[i]) - mx) ** 2 + (toY(U.Y[i]) - my) ** 2;  // NaN for an object left out: never < bd
     if (d < bd) [bd, best] = [d, i];
   }
   return best;
@@ -294,7 +664,7 @@ function bindPlot() {
     if (!drag.moved && Math.hypot(dx, dy) <= 4) return;  // still a click
     drag = {x: e.clientX, y: e.clientY, moved: true};
     U.view.cx -= dx / U.view.s;
-    U.view.cy += dy / U.view.s;
+    U.view.cy += dy / (U.view.s * U.view.ay);
     tip.hidden = true;
     redraw();
   });
@@ -306,7 +676,15 @@ function bindPlot() {
   const zoomBy = (f) => () => zoomAt(U.W / 2, U.H / 2, f);
   $('#zoom-in').addEventListener('click', zoomBy(1.6));
   $('#zoom-out').addEventListener('click', zoomBy(1 / 1.6));
-  $('#zoom-reset').addEventListener('click', () => { if (U.pts.length) { fitView(); redraw(); } });
+  $('#zoom-reset').addEventListener('click', () => { if (U.plane) { fitView(); redraw(); } });
+  for (const b of document.querySelectorAll('#view-mode button')) b.addEventListener('click', () => setMode(b.dataset.mode));
+  $('#img-frames').addEventListener('change', (e) => { U.frames = e.target.checked; writeHash(); redraw(); });
+  for (const a of ['x', 'y']) {
+    $(`#ax-${a}-log`).addEventListener('click', () => {
+      U.ax[a] = {...U.ax[a], log: !U.ax[a].log};
+      setPlane();
+    });
+  }
 }
 
 function hoverAt(mx, my) {
@@ -317,7 +695,7 @@ function hoverAt(mx, my) {
 
 function showTip(i, mx, my) {
   const p = U.pts[i], c = CB.cols.get(CB.drawn), tip = $('#tooltip'), cv = $('canvas', tip), cx = cv.getContext('2d');
-  cx.fillStyle = WELL;
+  cx.fillStyle = T.plotDark;
   cx.fillRect(0, 0, cv.width, cv.height);
   cx.imageSmoothingQuality = 'high';
   blit(cx, p.sprite_idx, 0, 0, cv.width);
@@ -325,10 +703,19 @@ function showTip(i, mx, my) {
   const lines = [`VIS ${fmt(p.mag_vis)} · VIS−H ${fmt(p.color_vis_h)}`,
     `Sérsic n ${p.morph ? `${fmt(p.sersic_n)} ours · ` : ''}${fmt(p.mer_n)} Q1`,
     `Zoobot featured ${fmt(p.zoobot_featured)}`];
+  for (const a of ['x', 'y']) {  // the values on a physical axis
+    const A = U.plane.axes[a];
+    if (A.phys) lines.push(`${a}: ${A.c.label} ${valueText(A.c, axisValues(A.key)[i]).filter(Boolean).join(' ')}`);
+  }
+  if (gridOn()) {  // how many objects the tile stands for
+    const n = U.grid.cnt[cellOf(i)] || 1;
+    lines.push(n > 1 ? `This tile stands for ${n.toLocaleString()} objects; it shows the one nearest its centre`
+      : 'The only object in this tile');
+  }
   const hint = p.morph ? 'Morphology sample · click for fits'
     : p.resolved === false ? 'Point-like control · click for details' : 'Click for details';
   $('.tt-text', tip).replaceChildren(
-    h('div', {class: 'tt-val'}, h('i', {class: 'key', style: `background:${U.bins[i] < 0 ? NONE : U.binColors[U.bins[i]]}`}),
+    h('div', {class: 'tt-val'}, h('i', {class: 'key', style: `background:${U.bins[i] < 0 ? NONE() : U.binColors[U.bins[i]]}`}),
       h('strong', {}, value), unit && h('span', {}, unit)),
     h('div', {class: 'tt-col muted'}, c ? c.label : ''),
     ...lines.map((t) => h('div', {class: 'muted'}, t)), h('div', {class: 'tt-hint'}, hint));
@@ -345,14 +732,17 @@ function select(i) {
   if (i < 0) $('#panel').replaceChildren(U.help); else openPanel(i);
 }
 
-const dl = (pairs) => h('dl', {class: 'facts'}, pairs.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
+const keyNumbers = (pairs) => h('div', {class: 'keynums'},
+  pairs.map(([k, v]) => h('div', {class: 'keynum'}, h('b', {}, v), h('span', {}, k))));
 const chip = (text, ok, title) => h('span', {class: `chip ${ok ? 'ok' : 'warn'}`, title},
   h('i', {'aria-hidden': 'true'}, ok ? '✓' : '!'), text);
 
 async function openPanel(i) {
   const p = U.pts[i], panel = $('#panel'), kind = p.resolved === false ? 'Point-like control' : 'Galaxy';
-  const sprite = h('canvas', {width: 88, height: 88, class: 'sprite', role: 'img', 'aria-label': `Thumbnail of ${p.id}`});
-  blit(sprite.getContext('2d'), p.sprite_idx, 0, 0, 88);
+  const sprite = h('canvas', {width: 224, height: 224, class: 'sprite', role: 'img', 'aria-label': `Thumbnail of ${p.id}`});
+  const sx = sprite.getContext('2d');
+  sx.imageSmoothingQuality = 'high';
+  blit(sx, p.sprite_idx, 0, 0, 224);
   // z: a spec-z only where it agrees with the photo-z (the exporter decides), else the photo-z
   const observe = observeLink({ra: p.ra, dec: p.dec, name: `${kind} ${p.id}`, id: p.id, z: p.z, zkind: p.zkind,
     mags: p.mags, src: 'hive-umap'});
@@ -362,10 +752,14 @@ async function openPanel(i) {
       h('div', {class: 'muted small'}, `RA ${fmt(p.ra, 5)}°, Dec ${fmt(p.dec, 5)}°`),
       observe && h('div', {class: 'small'}, observe)),
     h('button', {type: 'button', class: 'ghost close', 'aria-label': 'Close details', onclick: () => select(-1)}, '×')));
+  // the picture, then three or four key numbers; the rest one click away
+  panel.append(keyNumbers(p.morph
+    ? [['VIS magnitude', fmt(p.mag_vis)], ['VIS − H', fmt(p.color_vis_h)], ['Sérsic n (ours)', fmt(p.sersic_n)],
+      ['Gini (ours)', fmt(p.gini, 3)]]
+    : [['VIS magnitude', fmt(p.mag_vis)], ['VIS − H', fmt(p.color_vis_h)],
+      ['Sérsic n (Euclid Q1)', fmt(p.mer_n)], ['Zoobot featured fraction', fmt(p.zoobot_featured)]]));
   if (!p.morph) {
-    return panel.append(dl([['VIS magnitude', fmt(p.mag_vis)], ['VIS − H', fmt(p.color_vis_h)],
-      ['Sérsic n (Euclid Q1)', fmt(p.mer_n)], ['Zoobot featured fraction', fmt(p.zoobot_featured)]]),
-    h('p', {class: 'muted'}, p.resolved === false
+    return panel.append(h('p', {class: 'muted'}, p.resolved === false
       ? 'A point-like control object, included to test that the UMAP separates unresolved sources from galaxies.'
         + ' It has no morphology fits.'
       : 'Not in the morphology sample, so there are no fits for this object.'));
@@ -403,7 +797,8 @@ function objectViews(obj, img) {
   const flagName = f.flag_by === 'nonparam' ? 'non-parametric flag' : 'statmorph flag';
   const unmeasured = f.stamp_status && f.stamp_status !== 'ok';  // no usable VIS stamp: nothing was fitted
   const why = {truncated: 'Stamp cut by a mosaic edge: not measured', no_wcs: 'Stamp without a WCS: not measured'};
-  out.push(h('div', {class: 'chips'}, unmeasured
+  const more = [];  // the fit's status and the full table, behind a details toggle
+  more.push(h('div', {class: 'chips'}, unmeasured
     ? chip(why[f.stamp_status] || 'No VIS stamp: not measured', false)
     : [f.converged != null && chip(f.converged ? `Sérsic fit converged · χ²ν ${fmt(f.chi2nu)}` : 'Sérsic fit did not converge',
       f.converged),
@@ -412,6 +807,8 @@ function objectViews(obj, img) {
       : `${f.segmap} segmentation, not MER’s${f.deblended === false ? ', not deblended' : ''}`, f.segmap === 'mer'),
     f.stamp_capped && chip('Stamp capped at 600 px: C uses MER’s total flux', false)],
   f.psf_fallback ? chip('PSF borrowed from a neighbouring cell', false) : null), paramTable(obj.params, flagName));
+  out.push(h('details', {class: 'p-more'}, h('summary', {}, 'Fit status and all parameters, ours against Euclid Q1'),
+    ...more));
   return out;
 }
 
@@ -722,8 +1119,8 @@ function candImage(r, kind) {
     h('figcaption', {}, label, ' · ', h('a', {href: DATA + r[kind], target: '_blank', rel: 'noopener'}, 'full image ↗')));
 }
 function circleKey(r) {
-  const key = (cls) => svg('svg', {class: 'key-circle', viewBox: '0 0 12 12', 'aria-hidden': 'true'},
-    svg('circle', {cx: 6, cy: 6, r: 4.5, class: cls}));
+  const key = (cls) => h('span', {class: 'cand-key-ground'}, svg('svg', {class: 'key-circle', viewBox: '0 0 12 12',
+    'aria-hidden': 'true'}, svg('circle', {cx: 6, cy: 6, r: 4.5, class: cls})));  // drawn as on the image
   const g = r.wcs || {}, bands = [...new Set(Object.values(g).map((w) => w.band))];
   return h('p', {class: 'circle-key small'},
     h('span', {}, key('clean'), 'clean clump'), h('span', {}, key('contam'), 'possible contaminant'),
@@ -873,6 +1270,23 @@ async function exportCSV() {  // uid,grade,notes,grader,date: one row per graded
 }
 
 // ---------- start ----------
+for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon));
+{  // More: the colour scale, its range and the tiles' frames, one click away
+  const btn = $('#more-btn'), pop = $('#more-pop');
+  const close = (focus) => {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    if (focus) btn.focus();
+  };
+  btn.addEventListener('click', () => {
+    if (!pop.hidden) return close(false);
+    pop.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+  });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#more')) close(false); });
+  $('#more').addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+}
 for (const t of ['umap', 'sparkly']) $(`#tab-${t}`).addEventListener('click', () => showTab(t));
 $('.tabs').addEventListener('keydown', (e) => {  // arrow keys move between the two tabs
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -880,10 +1294,12 @@ $('.tabs').addEventListener('keydown', (e) => {  // arrow keys move between the 
   showTab(next);
   $(`#tab-${next}`).focus();
 });
-showTab(location.hash === '#sparkly' ? 'sparkly' : 'umap');
+const START = readHash();  // read before showTab rewrites the hash
+showTab(START.tab === 'sparkly' ? 'sparkly' : 'umap');
 getJSON('meta.json').then((m) => {
   $('#export-info').textContent = m.exported ? `Data exported ${m.exported.slice(0, 10)}` : '';
 }).catch(() => {});
 initUmap();
 initSparkly();
-window.ehiveDebug = {U, S, CB, toX, toY, mosaic, colourBy, column, draw, fingerprint, observeUrl};  // for browser checks
+window.ehiveDebug = {U, S, CB, toX, toY, mosaic, gridOn, grid, cellAt, setMode, setAxis, setAxes, CELL, ground, T, colourBy, column, draw,
+  fingerprint, observeUrl};  // for browser checks

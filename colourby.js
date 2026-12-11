@@ -3,9 +3,10 @@
    umap_points.json) and the catalogue's columns (data/catalog/, written by
    scripts/export_viz.py), the colour scales and legend, and the searchable
    picker. Loaded before app.js, whose helpers ($, h, getJSON, idle, fmtSig,
-   rampColor, scaleLegend), palettes and plot state (U, redraw) it uses only
-   inside functions; app.js calls initPicker, addPresets, colourBy, initCatalog,
-   prefetch, column and valueText. */
+   rampColor, scaleLegend), palettes and plot state (U, redraw, setAxis, axisCol)
+   it uses only inside functions; app.js calls initPicker, addPresets, colourBy,
+   initCatalog, prefetch, loadFile, quantile, column and valueText. The same
+   picker chooses the plot's x and y axes (CB.target). */
 
 // Quick picks: columns of umap_points.json itself, listed above the catalogue.
 const PRESETS = {
@@ -42,7 +43,7 @@ function fingerprint(ids) {  // 32-bit FNV-1a of the ids joined by commas, as sc
 // CB.cols: key -> {key, label, unit, group, kind, scale, coverage, mid?, flip?, cats?, note?, file?};
 // CB.raw: key -> the JSON array of a loaded group file, until column(key) converts it into
 // CB.vals: key -> Float64Array aligned with U.pts (NaN = no value).
-const CB = {key: 'p:mag_vis', scale: 'linear', range: 'robust', drawn: null, legend: null, cols: new Map(),
+const CB = {key: 'p:mag_vis', target: 'cb', axisGroup: null, scale: 'linear', range: 'robust', drawn: null, legend: null, cols: new Map(),
   raw: new Map(), vals: new Map(), sorted: new Map(), files: new Map(), meta: null, note: '', opts: [], shown: [],
   active: -1, prefetching: false, metaLoading: false, metaFailed: false};
 
@@ -268,7 +269,7 @@ function renderLegend() {
   }
   const none = L.nan + L.nonpos;
   if (none) {
-    parts.push(item(NONE, L.nonpos ? (L.nan ? 'no value or ≤ 0' : '≤ 0 (not on a log scale)') : 'no value', none,
+    parts.push(item(T.noneLight, L.nonpos ? (L.nan ? 'no value or ≤ 0' : '≤ 0 (not on a log scale)') : 'no value', none,
       'dot none'));
   }
   if (c.note) parts.push(h('span', {class: 'lg-note muted', title: c.note}, c.note));
@@ -278,12 +279,21 @@ function renderLegend() {
 }
 
 // ---------- the colour-by picker: a searchable, grouped listbox ----------
+// the picker's targets: the colour-by button, and the x and y axis buttons on the plot
+const pickerBtn = (t) => (t === 'cb' ? $('#cb-button') : $(`#ax-${t} .ax-btn`));
+const pickerHost = (t) => (t === 'cb' ? $('#picker') : $(`#ax-${t}`));
+const targetKey = (t = CB.target) => (t === 'cb' ? CB.key : U.ax[t].key);
+const optCol = (key) => CB.cols.get(key) || (CB.axisGroup && CB.axisGroup.cols.get(key));
+
 function initPicker() {
-  const btn = $('#cb-button'), input = $('#cb-search'), list = $('#cb-list');
-  btn.addEventListener('click', () => ($('#cb-pop').hidden ? openPicker() : closePicker()));
-  btn.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openPicker(); }
-  });
+  const input = $('#cb-search'), list = $('#cb-list');
+  for (const t of ['cb', 'x', 'y']) {
+    const btn = pickerBtn(t);
+    btn.addEventListener('click', () => ($('#cb-pop').hidden || CB.target !== t ? openPicker(t) : closePicker()));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openPicker(t); }
+    });
+  }
   input.addEventListener('input', filterList);
   input.addEventListener('keydown', pickerKey);
   list.addEventListener('click', (e) => {
@@ -294,7 +304,10 @@ function initPicker() {
     const o = e.target.closest('[role="option"]');
     if (o && o !== CB.shown[CB.active]) setActive(CB.shown.indexOf(o), false);
   });
-  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#picker')) closePicker(false); });
+  document.addEventListener('pointerdown', (e) => {  // a press outside the open picker closes it
+    const host = e.target.closest('.picker');
+    if (!host || !host.contains($('#cb-pop'))) closePicker(false);
+  });
   for (const b of document.querySelectorAll('#cb-scale button, #cb-range button')) {
     b.addEventListener('click', () => {
       if (b.dataset.scale) CB.scale = b.dataset.scale; else CB.range = b.dataset.range;
@@ -336,13 +349,13 @@ function filterList() {
   for (const g of $('#cb-list').children) {
     let any = false;
     for (const o of g.querySelectorAll('[role="option"]')) {
-      const ok = terms.every((t) => CB.cols.get(o.dataset.key).hay.includes(t));
+      const ok = terms.every((t) => optCol(o.dataset.key).hay.includes(t));
       o.hidden = !ok;
       if (ok) { CB.shown.push(o); any = true; }
     }
     g.hidden = !any;
   }
-  const cur = CB.shown.findIndex((o) => o.dataset.key === CB.key);
+  const cur = CB.shown.findIndex((o) => o.dataset.key === targetKey());
   setActive(terms.length || cur < 0 ? (CB.shown.length ? 0 : -1) : cur, true);
   renderFoot();
 }
@@ -379,10 +392,33 @@ function pickerKey(e) {
   } else if (e.key === 'Tab') closePicker(false);
 }
 
-function openPicker() {
-  const pop = $('#cb-pop'), input = $('#cb-search');
+// The axes' own group, listed first when the picker chooses an axis: the UMAP coordinates
+function axisGroup() {
+  if (!CB.axisGroup) {
+    const cols = new Map(['u:x', 'u:y'].map((key) => [key, {...axisCol(key), group: 'UMAP',
+      hay: norm(`${axisCol(key).label} umap embedding manifold`)}]));
+    const el = h('div', {role: 'group', 'aria-labelledby': 'cbg-axis', class: 'pk-group'},
+      h('div', {class: 'pk-head', id: 'cbg-axis'}, 'UMAP'),
+      [...cols.values()].map((c) => h('div', {role: 'option', id: `cbo-${c.key.replace(':', '-')}`, class: 'pk-opt',
+        'data-key': c.key, 'aria-selected': 'false'}, h('span', {class: 'pk-label'}, c.label),
+      h('span', {class: 'pk-cov', title: 'Every object has a value'}, U.pts.length.toLocaleString()))));
+    CB.axisGroup = {el, cols};
+  }
+  return CB.axisGroup;
+}
+
+function openPicker(target = 'cb') {
+  const pop = $('#cb-pop'), input = $('#cb-search'), list = $('#cb-list');
+  if (!pop.hidden && CB.target !== target) closePicker(false);
+  CB.target = target;
+  pickerHost(target).append(pop);  // the one popover opens under (or, for x, above) its button
+  pop.classList.toggle('up', target === 'x');
+  const g = axisGroup().el;
+  if (target === 'cb') g.remove(); else if (list.firstChild !== g) list.prepend(g);
+  list.setAttribute('aria-label', target === 'cb' ? 'Colour by' : `${target} axis`);
+  for (const o of list.querySelectorAll('[role="option"]')) o.setAttribute('aria-selected', String(o.dataset.key === targetKey()));
   pop.hidden = false;
-  $('#cb-button').setAttribute('aria-expanded', 'true');
+  pickerBtn(target).setAttribute('aria-expanded', 'true');
   input.value = '';
   filterList();
   const o = CB.shown[CB.active];
@@ -395,13 +431,13 @@ function openPicker() {
 function closePicker(focusButton = true) {
   if ($('#cb-pop').hidden) return;
   $('#cb-pop').hidden = true;
-  $('#cb-button').setAttribute('aria-expanded', 'false');
-  if (focusButton) $('#cb-button').focus();
+  pickerBtn(CB.target).setAttribute('aria-expanded', 'false');
+  if (focusButton) pickerBtn(CB.target).focus();
 }
 
 function choose(key) {
   closePicker();
-  colourBy(key);
+  if (CB.target === 'cb') colourBy(key); else setAxis(CB.target, key);
 }
 
 function syncControls() {  // the button, the selected option and the two toggles follow CB

@@ -24,11 +24,16 @@ async function fetchStars(t, radius) {
 
 const errText = (e) => errorText(e, TIMEOUT_MS);
 
-export function renderGuideStars(host, state) {
+/** Facilities with adaptive-optics modes in the registry. */
+export const aoFacilities = (rows) => [...new Set(rows.filter((r) => r.ao).map((r) => r.facility))];
+
+/** Guide stars for one facility's AO modes. The Gaia search covers every mode's radius, so it runs once per target. */
+export function renderGuideStars(host, state, facility) {
   const t = state.target;
-  const aoRows = state.rows.filter((r) => r.ao);
-  const radius = Math.ceil(maxRadius(aoRows) * 1.15);
-  const key = `${t.ra.toFixed(6)},${t.dec.toFixed(6)}`;
+  const all = state.rows.filter((r) => r.ao);
+  const aoRows = all.filter((r) => !facility || r.facility === facility);
+  const radius = Math.ceil(maxRadius(all) * 1.15);
+  const key = `${t.ra.toFixed(6)},${t.dec.toFixed(6)},${facility || ''}`;
   if (host.dataset.key === key) return; // independent of the date and limits
   host.dataset.key = key;
   host.replaceChildren();
@@ -47,7 +52,7 @@ export function renderGuideStars(host, state) {
     html('span', { class: 'ico warn', 'aria-hidden': 'true' }, n, '!');
     n.append(`Gaia DR3 could not be searched: ${errText(e)}. `);
     const b = html('button', { type: 'button', class: 'ghost' }, n, 'Try again');
-    b.addEventListener('click', () => { delete host.dataset.key; renderGuideStars(host, state); });
+    b.addEventListener('click', () => { delete host.dataset.key; renderGuideStars(host, state, facility); });
     drawRequirementsOnly(host, aoRows, state);
   });
 }
@@ -60,8 +65,8 @@ function verdictTag(parent, v) {
     low: ['bad', '×', 'target never reaches the elevation limit'],
     unknown: ['', '?', 'no complete limit in the registry'],
   }[v];
-  const s = html('span', { class: `tag ${cls}`.trim() }, parent);
-  if (cls) html('span', { class: `ico ${cls}`, 'aria-hidden': 'true' }, s, ico);
+  const s = html('span', { class: 'verdict-tag' }, parent);
+  html('span', { class: `ico ${cls || 'none'}`, 'aria-hidden': 'true' }, s, ico);
   s.append(text);
 }
 
@@ -153,7 +158,7 @@ function drawRequirementsOnly(host, aoRows) {
 
 /** Finder chart: target at the centre, east to the left, rings at the modes' radii, stars sized by brightness. */
 function finder(host, stars, aoRows, t) {
-  const S = 260;
+  const S = 240;
   const pad = 22;
   const radii = [...new Set(aoRows.flatMap((r) => assessMode(r.ao, []).alts.map((x) => x.req.radius)))].sort((a, b) => a - b);
   const R = Math.max(...radii, 30);
@@ -162,7 +167,7 @@ function finder(host, stars, aoRows, t) {
   const cx = S / 2;
   const cy = S / 2;
   for (const r of radii) {
-    svg('circle', { cx, cy, r: r * k, fill: 'none', stroke: 'var(--axis)', 'stroke-dasharray': '3 3' }, root);
+    svg('circle', { cx, cy, r: r * k, fill: 'none', stroke: 'var(--axis)' }, root);
     svg('text', { x: cx + r * k * 0.71 + 2, y: cy - r * k * 0.71 - 2 }, root, `${r}″`);
   }
   svg('line', { x1: cx - 6, x2: cx + 6, y1: cy, y2: cy, stroke: 'var(--accent)', 'stroke-width': 2 }, root);

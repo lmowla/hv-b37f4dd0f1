@@ -1,16 +1,18 @@
-// Observe window: wires the URL contract, the lookup box and every panel to the tested modules.
+// Observe window: wires the URL contract, the lookup box, the main view (one headline, one timeline lane per
+// facility, tonight's altitude) and the detail views (#detail=<facility> or #detail=target) to the tested modules.
 import { parseParams, buildUrl, validDate, parseZsrc, DEFAULT_AIRMASS } from './params.js';
 import { parseCoords, resolveName, formatRa, formatDec } from './resolver.js';
 import { nightCurve, curveUsable, usableStrip, periodTotals, stripWindows, currentNightDate } from './ground.js';
 import { jwstWindows, hstWindows } from './space.js';
 import { checkRegistry, instrumentRows, filterRows, upcomingDeadlines, nextDeadline, periodAt } from './registry.js';
 import { eclipticLatitude } from './astro.js';
-import { drawNight, drawStrip, drawSpace, legend, html, COLORS } from './charts.js';
+import { drawNight, drawStrip, drawSpace, legend, html, svg, COLORS } from './charts.js';
 import * as F from './fmt.js';
-import { renderArchives } from './archives.js';
+import { archiveModel, archiveKey, archiveSummary, renderArchiveDetail, FACILITIES, LABELS } from './archives.js';
 import { renderCoverage } from './coverage.js';
-import { renderGuideStars } from './guidestars.js';
+import { renderGuideStars, aoFacilities } from './guidestars.js';
 import { aoSummary } from './ao.js';
+import { icon, facilityIcon } from './icons.js';
 
 const REG_URL = new URL('./facilities.json', import.meta.url);
 const CORE = ['keck1', 'keck2', 'gemini_north', 'gemini_south', 'alma'];
@@ -23,6 +25,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   reg: null, rows: null, target: null, am: DEFAULT_AIRMASS, sunAlt: -18, date: null, dateFromUrl: false,
   nightFac: 'keck1', extras: false, strips: new Map(), space: null, gen: 0, widths: new Map(),
+  archive: null, detail: null, lastDetail: null,
 };
 
 // ---------------------------------------------------------------- notices
@@ -39,19 +42,17 @@ const clearNotices = () => $('status').replaceChildren();
 // ---------------------------------------------------------------- small DOM helpers
 
 function link(parent, href, text, title) {
-  const a = html('a', { href, target: '_blank', rel: 'noopener', title }, parent, text);
-  return a;
+  return html('a', { href, target: '_blank', rel: 'noopener', title }, parent, text);
 }
 
-function tag(parent, text, kind = '') {
-  return html('span', { class: `tag ${kind}`.trim() }, parent, text);
-}
-
+/** A status word with a dot in its colour: offered, confirmed, expected, passed, ... */
 function statusTag(parent, status) {
-  const s = String(status || '').toLowerCase();
-  if (s === 'offered' || s === 'confirmed') return tag(parent, s, 'ok');
-  if (s === 'not offered' || s === 'passed' || s === 'not open') return tag(parent, s, 'bad');
-  return tag(parent, s || 'unknown', 'warn');
+  const s = String(status || '').toLowerCase() || 'unknown';
+  const cls = s === 'offered' || s === 'confirmed' ? 'ok' : s === 'not offered' || s === 'passed' || s === 'not open' ? 'bad' : 'warn';
+  const t = html('span', { class: `word ${cls}` }, parent);
+  html('span', { class: `ico ${cls}`, 'aria-hidden': 'true' }, t);
+  t.append(s);
+  return t;
 }
 
 /** A data table: columns [{ label, num, cell(row, td) | key }]. */
@@ -80,18 +81,59 @@ function tableView(host, label) {
 }
 
 const idle = () => new Promise((r) => setTimeout(r, 0));
+const listText = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const iso = (d) => d.toISOString().slice(0, 10);
 
-// ---------------------------------------------------------------- tabs
+// ---------------------------------------------------------------- routes
+
+/** '#instruments', '#detail=keck1', '#detail=target' or nothing. */
+function hashParams() {
+  return new URLSearchParams(location.hash.replace(/^#/, ''));
+}
+
+function detailIds() {
+  return ['target', 'jwst', 'hst', ...CORE, 'euclid', ...EXTRA];
+}
 
 function route() {
-  const tab = location.hash === '#instruments' ? 'instruments' : 'plan';
+  const hp = hashParams();
+  const tab = hp.has('instruments') ? 'instruments' : 'plan';
   for (const [id, view] of [['tab-plan', 'view-plan'], ['tab-instruments', 'view-instruments']]) {
     const on = id === `tab-${tab}`;
     $(id).setAttribute('aria-selected', String(on));
     $(id).tabIndex = on ? 0 : -1;
     $(view).hidden = !on;
   }
-  if (tab === 'plan') redrawCharts(true);
+  const d = hp.get('detail');
+  const want = tab === 'plan' && state.target && detailIds().includes(d) ? d : null;
+  const was = state.detail;
+  state.detail = want;
+  if (!state.target) return;
+  $('overview').hidden = !!want;
+  $('detail').hidden = !want;
+  document.title = want ? `${detailName(want)} · ${targetName()} · e-hive Observe` : `${targetName()} · e-hive Observe`;
+  if (want) {
+    if (want !== was || !$('detail').childElementCount) {
+      renderDetail();
+      window.scrollTo(0, 0);
+      const h = $('detail-title');
+      if (h && was !== undefined) h.focus({ preventScroll: true });
+    }
+    state.lastDetail = want;
+  } else if (tab === 'plan') {
+    $('detail').replaceChildren();
+    redrawCharts(true);
+    if (was && state.lastDetail) {
+      const a = document.querySelector(`#fac-list a[data-fac="${state.lastDetail}"]`) || document.querySelector('#target a.more');
+      if (a) a.focus({ preventScroll: false });
+    }
+  }
+}
+
+function openList() {
+  history.pushState(null, '', location.pathname + location.search);
+  route();
 }
 
 function wireTabs() {
@@ -104,6 +146,7 @@ function wireTabs() {
     next.click();
   });
   window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', route);
 }
 
 // ---------------------------------------------------------------- lookup
@@ -134,7 +177,7 @@ function wireLookup() {
   });
 }
 
-// ---------------------------------------------------------------- controls
+// ---------------------------------------------------------------- settings
 
 function wireControls() {
   const amSel = $('am');
@@ -156,12 +199,12 @@ function wireControls() {
   });
   $('extras').addEventListener('change', () => {
     state.extras = $('extras').checked;
-    const shown = state.nightFac;
-    renderNightPicker();
-    if (state.target && state.nightFac !== shown) renderNight(); // the shown telescope was one of those removed
-    renderSummary();
+    if (!state.target) return;
+    // A detail of a telescope that was just hidden goes back to the list.
+    if (!state.extras && EXTRA.includes(state.detail)) openList();
+    renderOverview();
     computeStrips(state.gen);
-    renderProposals();
+    if (state.detail === 'target') renderDetail();
   });
   $('copy').addEventListener('click', async () => {
     try {
@@ -184,6 +227,7 @@ function syncControls() {
   }));
   $('date').value = state.date;
   for (const x of $('dark').querySelectorAll('button')) x.setAttribute('aria-pressed', String(Number(x.dataset.sun) === state.sunAlt));
+  $('settings-summary').textContent = `Night of ${F.niceDate(state.date)} · airmass ≤ ${state.am} · Sun below ${state.sunAlt}°`;
 }
 
 function updateUrl() {
@@ -198,6 +242,7 @@ function invalidate() {
   state.gen += 1;
   state.strips.clear();
   state.space = null; // spaceFor also checks the date; this keeps a stale window from ever being drawn
+  syncControls();
   updateUrl();
   renderAll();
 }
@@ -208,51 +253,70 @@ function zLabel(kind) {
   return { spec: 'z (spectroscopic)', phot: 'z (photometric)', lens: 'Deflector z', none: 'z' }[kind] || 'z';
 }
 
+const targetName = () => (state.target ? state.target.name || `${formatRa(state.target.ra)} ${formatDec(state.target.dec)}` : '');
+const detailName = (id) => (id === 'target' ? 'Target' : (state.reg.facilities[id] || { name: LABELS[id] || id }).name);
+
 function setTarget(t) {
   state.target = t;
   state.gen += 1;
   state.strips.clear();
   state.space = null;
+  state.archive = null;
   if (!state.dateFromUrl) state.date = currentNightDate(state.reg.sites.keck1);
   $('empty').hidden = true;
   $('plan').hidden = false;
   syncControls();
   updateUrl();
   renderTarget();
+  loadArchive(false);
+  if (state.detail) renderDetail();
   renderAll();
 }
 
+/** The compact header: name, coordinates, redshift and id, and the way to the target's own detail. */
 function renderTarget() {
   const t = state.target;
   const box = $('target');
   box.replaceChildren();
-  const title = html('div', {}, box);
-  html('h1', {}, title, t.name || `${formatRa(t.ra)} ${formatDec(t.dec)}`);
-  const facts = html('div', { class: 'facts' }, box);
+  html('h1', {}, box, targetName());
+  const facts = html('p', { class: 'facts' }, box);
   const fact = (k, v) => { const s = html('span', {}, facts, `${k} `); html('b', {}, s, v); };
   fact('RA', `${formatRa(t.ra)} (${t.ra.toFixed(5)}°)`);
   fact('Dec', `${formatDec(t.dec)} (${t.dec.toFixed(5)}°)`);
-  fact('Ecliptic latitude', F.deg(eclipticLatitude(t.ra, t.dec)));
-  if (t.id) fact('id', t.id);
   if (t.z !== null && t.z !== undefined) fact(zLabel(t.zkind), String(t.z));
+  if (t.id) fact('id', t.id);
+  html('a', { class: 'more', href: '#detail=target' }, facts, 'Target details and lines');
+}
+
+/** The target's own detail: every fact about it, the source z, line coverage and the all-telescope charts. */
+function renderTargetDetail(host) {
+  const t = state.target;
+  const sec = section(host, 'd-target', 'Target');
+  const dl = html('dl', { class: 'kv', id: 'target-facts' }, sec);
+  const row = (k, v) => { html('dt', {}, dl, k); return html('dd', {}, dl, v); };
+  row('RA', `${formatRa(t.ra)} (${t.ra.toFixed(5)}°)`);
+  row('Dec', `${formatDec(t.dec)} (${t.dec.toFixed(5)}°)`);
+  row('Ecliptic latitude', F.deg(eclipticLatitude(t.ra, t.dec)));
+  if (t.id) row('id', t.id);
+  if (t.z !== null && t.z !== undefined) row(zLabel(t.zkind), String(t.z));
   // From the hive's sparkly tab the magnitudes are the arc's (the lensed source's light), not the deflector's.
   const arcMags = /^hive-sparkly$/i.test(t.src || '');
   if (t.mags && t.mags.length) {
-    fact(arcMags ? 'Arc mag (lensed source, not the deflector)' : 'mag', t.mags.map((m) => `${m.band} ${m.mag}`).join(' · '));
+    row(arcMags ? 'Arc mag (lensed source, not the deflector)' : 'mag', t.mags.map((m) => `${m.band} ${m.mag}`).join(' · '));
   }
   if (t.src) {
-    const s = html('span', {}, facts, 'from ');
+    const dd = row('Opened from', '');
     const hive = /^hive(-([a-z0-9]+))?$/i.exec(t.src); // "hive", or "hive-sparkly", "hive-umap", ... from the visualizer
-    if (hive) link(s, 'index.html', hive[2] ? `the hive (${hive[2]})` : 'the hive').removeAttribute('target');
-    else html('b', {}, s, t.src);
+    if (hive) html('a', { href: 'index.html' }, dd, hive[2] ? `the hive (${hive[2]})` : 'the hive');
+    else dd.textContent = t.src;
   }
-  const zrow = html('div', { class: 'facts' }, box);
   if (t.zkind === 'lens') {
-    html('span', {}, zrow, 'This is the lens (deflector) redshift from the lens catalogue; the lensed source lies behind it at higher z.');
+    html('p', { class: 'caveat' }, sec, 'This is the lens (deflector) redshift from the lens catalogue; the lensed source lies behind it at higher z.');
   }
+  const zrow = html('div', { class: 'controls' }, sec);
   const lab = html('label', { class: 'field' }, zrow, 'Source z');
   const inp = html('input', { type: 'number', id: 'zsrc', min: '0', max: '30', step: 'any', value: t.zsrc ?? '', placeholder: t.zkind === 'lens' ? 'unknown' : (t.z ?? ''), 'aria-describedby': 'zsrc-msg' }, lab);
-  html('span', { class: 'muted small' }, zrow, 'used for the redshifted-line coverage below');
+  html('span', { class: 'muted small' }, zrow, 'used for the redshifted lines below');
   const msg = html('span', { class: 'small', id: 'zsrc-msg', role: 'status' }, zrow);
   inp.addEventListener('change', () => {
     // A number box gives '' for text it cannot read (validity.badInput): that is reported too, not dropped.
@@ -268,12 +332,26 @@ function renderTarget() {
     updateUrl();
     renderCoverageSafe();
   });
+
+  const cov = section(host, 'p-coverage', 'Wavelength coverage and redshifted lines');
+  html('div', { id: 'coverage-body' }, cov);
+  renderCoverageSafe();
+
+  const all = section(host, 'p-strip', 'All ground telescopes, next 18 months');
+  stripBlock(all, facilityIds());
+  const sp = section(host, 'p-space', 'JWST and HST windows, next 3 years');
+  spaceBlock(sp, null);
 }
 
 // ---------------------------------------------------------------- computations
 
 function facilityIds() {
   return [...CORE, ...(state.extras ? EXTRA : [])];
+}
+
+/** Rows of the main view, in order. */
+function laneIds() {
+  return ['jwst', 'hst', ...CORE, 'euclid', ...(state.extras ? EXTRA : [])];
 }
 
 function stripFor(id) {
@@ -303,8 +381,6 @@ function spaceFor() {
   return state.space;
 }
 
-const iso = (d) => d.toISOString().slice(0, 10);
-
 function daysInPeriod(windows, p) {
   let n = 0;
   for (const w of windows) {
@@ -319,19 +395,81 @@ function transitAlt(site, dec) {
   return 90 - Math.abs(site.lat_deg - dec);
 }
 
+/** '12 Mar', with the year when it is not the year of the planning date. */
+function shortDate(d) {
+  const s = F.niceDate(d);
+  return d.slice(0, 4) === state.date.slice(0, 4) ? s.replace(/ \d{4}$/, '') : s;
+}
+
+/**
+ * When the facility can observe the target: { obs, now, text, short } or null while the 18-month strip is computed.
+ * text is the main view's fact; short goes into the headline's subline.
+ */
+function visInfo(id) {
+  const today = state.date;
+  if (id === 'euclid') return { obs: false, survey: true, text: 'Survey mission: not open to proposals' };
+  const f = state.reg.facilities[id];
+  if (f.kind === 'space') {
+    const sp = spaceFor();
+    if (id === 'jwst' && sp.jwst.cvz) return { obs: true, now: true, text: 'All year: continuous viewing zone', short: 'all year' };
+    const w = id === 'jwst' ? sp.jwst.windows : sp.hst.windows;
+    const next = w.find((x) => iso(x.end) >= today);
+    if (!next) return { obs: false, text: 'No window in the next 3 years' };
+    const a = iso(next.start);
+    const b = iso(next.end);
+    if (a <= today) return { obs: true, now: true, text: `In a window now, until ${F.niceDate(b)}`, short: 'now' };
+    return { obs: true, text: `Next window ${F.dateRange(a, b)}`, short: `from ${shortDate(a)}` };
+  }
+  if (!state.strips.has(id)) return null;
+  const strip = state.strips.get(id);
+  const w = stripWindows(strip, 1)[0];
+  if (!w) {
+    const site = state.reg.sites[f.site];
+    const ta = transitAlt(site, state.target.dec);
+    if (f.pointing && f.pointing.dec_max_deg !== undefined && state.target.dec > f.pointing.dec_max_deg) return { obs: false, text: `North of its +${f.pointing.dec_max_deg}° pointing limit` };
+    if (f.pointing && ta < f.pointing.min_alt_deg) return { obs: false, text: `Transits at ${F.deg(ta)}, below its ${F.deg(f.pointing.min_alt_deg, 0)} limit` };
+    return { obs: false, text: 'No night with an hour of usable time in 18 months' };
+  }
+  const day = !!(f.night && f.night.count_daytime);
+  const until = w.end === strip[strip.length - 1].date ? 'for 18 months or more' : `until ${F.niceDate(w.end)}`;
+  if (w.start === today) {
+    const h = F.hours(strip[0].usable_h);
+    return { obs: true, now: true, text: `${day ? 'Today' : 'Tonight'} ${h}, ${until}`, short: `${day ? 'today' : 'tonight'}, ${h}` };
+  }
+  return { obs: true, text: `${F.dateRange(w.start, w.end)}, up to ${F.hours(w.peak_h)} a night`, short: `from ${shortDate(w.start)}` };
+}
+
+/** The archive's answer for a facility, or null while the search runs. Telescopes without an archive search say so. */
+function archInfo(id) {
+  if (!FACILITIES.includes(id)) return { state: 'unknown', text: 'no archive search here' };
+  if (!state.archive) return null;
+  return archiveSummary(state.archive, id);
+}
+
+/**
+ * One status per facility: data exist (with the count and newest date), observable (no data found; the next
+ * window), not observable, or unknown (observable, but the archive could not be searched or holds a partial copy).
+ */
+function laneStatus(id) {
+  const v = visInfo(id);
+  const a = archInfo(id);
+  if (a && a.state === 'yes') return { status: 'data', word: 'Data exist', fact: a.text, v, a };
+  if (!v || !a) return { status: 'pending', word: 'Checking', fact: v ? v.text : 'Computing windows…', v, a };
+  if (v.survey) {
+    return a.state === 'none' ? { status: 'off', word: 'No data', fact: v.text, v, a } : { status: 'unknown', word: 'Unknown', fact: cap(a.text), v, a };
+  }
+  if (!v.obs) return { status: 'off', word: 'Not observable', fact: v.text, v, a };
+  if (a.state === 'none') return { status: 'open', word: 'Observable', fact: v.text, v, a };
+  return { status: 'unknown', word: 'Unknown', fact: `${v.text} · ${a.text}`, v, a };
+}
+
 // ---------------------------------------------------------------- render all
 
 function renderAll() {
   if (!state.target) return;
   const gen = state.gen;
-  renderSummary();
-  renderNightPicker();
-  renderNight();
-  renderSpace();
-  renderProposals();
-  renderArchivesSafe();
-  renderCoverageSafe();
-  renderGuideStarsSafe();
+  renderOverview();
+  if (state.detail) renderDetail();
   computeStrips(gen);
 }
 
@@ -346,142 +484,495 @@ function safe(fn, host, what) {
   }
 }
 
-function renderArchivesSafe() { safe(() => renderArchives($('data-body'), state), $('data-body'), 'Archive search'); }
-function renderCoverageSafe() { safe(() => renderCoverage($('coverage-body'), state), $('coverage-body'), 'Line coverage'); }
-function renderGuideStarsSafe() { safe(() => renderGuideStars($('ao-body'), state), $('ao-body'), 'Guide-star search'); }
+function renderCoverageSafe() { if ($('coverage-body')) safe(() => renderCoverage($('coverage-body'), state), $('coverage-body'), 'Line coverage'); }
 
 async function computeStrips(gen) {
-  const ids = facilityIds();
-  $('strip-status').textContent = 'Computing…';
-  for (const id of ids) {
+  for (const id of facilityIds()) {
     if (gen !== state.gen) return;
     if (!state.strips.has(id)) {
       await idle();
       if (gen !== state.gen) return;
       stripFor(id);
     }
-    renderSummaryRow(id);
+    renderLane(id);
   }
   if (gen !== state.gen) return;
-  $('strip-status').textContent = '';
-  renderStrip();
+  renderHeadline();
+  renderTonight();
+  if ($('strip-chart')) renderStrip();
+  if (state.detail && $('vis-facts')) renderVisFacts($('vis-facts'), state.detail);
+  renderDetailStatus();
 }
 
-// ---------------------------------------------------------------- summary
-
-function renderSummary() {
-  const host = $('summary-body');
-  host.replaceChildren();
-  const t = html('table', { class: 'data summary' }, html('div', { class: 'table-scroll' }, host));
-  const hr = html('tr', {}, html('thead', {}, t));
-  const night = F.niceDate(state.date);
-  for (const [label, num] of [['Facility', false], [`Night of ${night}`, true], ['Next usable window', false], ['This semester or cycle', true], ['Next semester or cycle', true], ['Next deadline', false], ['Notes', false]]) {
-    html('th', { scope: 'col', class: num ? 'num' : '' }, hr, label);
-  }
-  const tb = html('tbody', { id: 'summary-rows' }, t);
-  for (const id of ['jwst', 'hst', ...facilityIds()]) {
-    const tr = html('tr', { 'data-fac': id }, tb);
-    const f = state.reg.facilities[id];
-    const name = html('td', {}, tr, f.name);
-    const siteName = f.kind === 'space' ? 'space' : state.reg.sites[f.site].name;
-    html('span', { class: 'sub' }, name, (siteName.match(/\(([^)]+)\)/) || [null, siteName])[1]);
-    for (let i = 0; i < 6; i++) html('td', { class: i === 0 || i === 2 || i === 3 ? 'num' : '' }, tr, i === 0 ? '…' : '');
-  }
-  renderSummaryRow('jwst');
-  renderSummaryRow('hst');
-}
-
-function whenText(d) {
-  if (d.date) return `${F.niceDate(d.date)}${d.time ? `, ${d.time}` : ''}`;
-  return d.when || 'date not announced';
-}
-
-function deadlineCell(td, f) {
-  const d = nextDeadline(f, iso(new Date()));
-  if (!d) { td.textContent = 'none announced'; td.className = 'muted'; return; }
-  html('div', {}, td, d.label);
-  const line = html('div', { class: 'small' }, td);
-  html('span', {}, line, `${whenText(d)} `);
-  statusTag(line, d.status);
-  const chk = html('div', { class: 'small' }, td);
-  link(chk, d.source_url, 'check the official page');
-}
-
-function renderSummaryRow(id) {
-  const tr = document.querySelector(`#summary-rows tr[data-fac="${id}"]`);
-  if (!tr) return;
-  const f = state.reg.facilities[id];
-  const cells = [...tr.children].slice(1);
-  cells.forEach((c) => c.replaceChildren());
-  const today = state.date;
+function loadArchive(retry) {
   const t = state.target;
+  const key = archiveKey(t);
+  state.archive = null;
+  if (retry && $('data-body')) {
+    $('data-body').replaceChildren(html('p', { class: 'muted', role: 'status' }, null, 'Searching ESASky and the precomputed matrix…'));
+  }
+  archiveModel(t, retry).then((m) => {
+    if (!state.target || archiveKey(state.target) !== key) return;
+    state.archive = m;
+    for (const id of laneIds()) renderLane(id);
+    renderHeadline();
+    renderDetailStatus();
+    if (state.detail && $('data-body')) renderDataSafe(state.detail);
+  }).catch((e) => {
+    if (!state.target || archiveKey(state.target) !== key) return;
+    console.warn(e);
+    if ($('data-body')) {
+      $('data-body').replaceChildren();
+      notice('error', `Archive search failed: ${e.message}`, $('data-body'));
+    }
+  });
+}
+
+// ---------------------------------------------------------------- main view
+
+const STATUS_HELP = {
+  open: 'Observable, and no data were found from it at this position',
+  data: 'Data from this facility already exist at this position',
+  off: 'Cannot observe the target in the planning horizon',
+  unknown: 'Observable, but whether data exist could not be checked from here',
+  pending: 'Still computing',
+};
+
+function renderOverview() {
+  renderAxis();
+  const list = $('fac-list');
+  list.replaceChildren();
+  for (const id of laneIds()) {
+    if (!laneHidden(id)) createLane(id, null);
+    renderLane(id);
+  }
+  renderHiddenLine();
+  renderHeadline();
+  renderTonight();
+}
+
+/** True for a lane the main view leaves out: the telescope cannot observe the target in the 18 months. */
+function laneHidden(id) {
+  return F.isHiddenLane(laneStatus(id));
+}
+
+/** Build one lane (list item) in the list, before the lane `before` (or last). */
+function createLane(id, before) {
+  const list = $('fac-list');
+  const li = html('li', { 'data-fac': id });
+  list.insertBefore(li, before || null);
+  const a = html('a', { class: 'lane', href: `#detail=${id}`, 'data-fac': id }, li);
+  const label = html('span', { class: 'lane-label' }, a);
+  label.append(icon(facilityIcon(id, (state.reg.facilities[id] || {}).kind), 'lane-icon'));
+  const lt = html('span', { class: 'lane-text' }, label);
+  html('span', { class: 'lane-name' }, lt, detailName(id));
+  const st = html('span', { class: 'lane-status' }, lt);
+  html('span', { class: 'dot', 'aria-hidden': 'true' }, st);
+  html('span', { class: 'lane-word' }, st);
+  const body = html('span', { class: 'lane-body' }, a);
+  html('span', { class: 'lane-fact' }, body);
+  html('span', { class: 'lane-track', 'aria-hidden': 'true' }, body);
+  html('span', { class: 'chev', 'aria-hidden': 'true' }, a, '›');
+  return li;
+}
+
+/** Keep the list in step with the statuses: a lane is present exactly when its telescope is not "not observable". */
+function syncLane(id) {
+  const li = document.querySelector(`#fac-list li[data-fac="${id}"]`);
+  const hide = laneHidden(id);
+  if (hide && li) li.remove();
+  if (!hide && !li) {
+    const ids = laneIds();
+    let before = null;
+    for (const next of ids.slice(ids.indexOf(id) + 1)) {
+      before = document.querySelector(`#fac-list li[data-fac="${next}"]`);
+      if (before) break;
+    }
+    createLane(id, before);
+  }
+}
+
+/** The quiet line under the lanes: the telescopes left out, each linking to its detail page. */
+function renderHiddenLine() {
+  const host = $('hidden-line');
+  const ids = laneIds().filter(laneHidden);
+  host.replaceChildren();
+  host.hidden = !ids.length;
+  const any = laneIds().some((id) => !laneHidden(id));
+  $('lanes-block').hidden = !any;
+  if (!ids.length) return;
+  host.append('Not observable from: ');
+  ids.forEach((id, k) => {
+    if (k) host.append(', ');
+    html('a', { href: `#detail=${id}`, 'data-fac': id }, host, detailName(id));
+  });
+}
+
+/** Month labels over the lanes: the planning date, then each quarter. */
+function renderAxis() {
+  const host = $('axis');
+  host.replaceChildren();
+  const t0 = Date.parse(`${state.date}T00:00:00Z`);
+  const s = new Date(t0);
+  const span = NIGHTS * 86400e3;
+  html('span', { class: 'tick now', style: 'left:0%' }, host, 'Now');
+  for (let k = 1; ; k++) {
+    const t = Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + k, 1);
+    if (t - t0 >= span) break;
+    const m = new Date(t).getUTCMonth();
+    if (m % 3 !== 0) continue;
+    const pct = ((t - t0) / span) * 100;
+    if (pct < 6 || pct > 94) continue;
+    html('span', { class: `tick${m === 0 ? ' year' : m === 6 ? '' : ' minor'}`, style: `left:${pct.toFixed(2)}%` }, host, F.monthLabel(new Date(t).getUTCFullYear(), m, m === 0));
+  }
+}
+
+/** Where the next window starts, as a fraction of the 18-month timeline (0 when open now or unknown). */
+function leaderAt(id) {
+  const f = state.reg.facilities[id];
+  if (!f) return 0;
+  const t0 = Date.parse(`${state.date}T00:00:00Z`);
+  let start = null;
+  if (f.kind === 'space') {
+    const sp = spaceFor();
+    const w = (id === 'jwst' ? sp.jwst.windows : sp.hst.windows).find((x) => iso(x.end) >= state.date);
+    if (w && !(id === 'jwst' && sp.jwst.cvz)) start = w.start.getTime();
+  } else if (state.strips.has(id)) {
+    const w = stripWindows(state.strips.get(id), 1)[0];
+    if (w) start = Date.parse(`${w.start}T00:00:00Z`);
+  }
+  return start === null ? 0 : Math.max(0, Math.min(1, (start - t0) / (NIGHTS * 86400e3)));
+}
+
+/** A lane: name and status on the left; the key fact and the observable time over the next 18 months on the right. */
+function renderLane(id) {
+  syncLane(id);
+  const li = document.querySelector(`#fac-list li[data-fac="${id}"]`);
+  if (!li) return;
+  const s = laneStatus(id);
+  li.dataset.status = s.status;
+  const a = li.querySelector('a');
+  a.title = STATUS_HELP[s.status];
+  li.querySelector('.lane-word').textContent = s.word;
+  li.querySelector('.lane-fact').textContent = s.fact;
+  const track = li.querySelector('.lane-track');
+  track.replaceChildren();
+  // The fact sits over the window it describes, with a thin leader line down to it (0 when it is about data).
+  const fact = li.querySelector('.lane-fact');
+  fact.style.setProperty('--at', `${(s.status === 'data' || s.status === 'off' ? 0 : leaderAt(id)) * 100}%`);
+  fact.classList.toggle('lead', (s.status === 'open' || s.status === 'unknown') && id !== 'euclid');
+  const N = NIGHTS;
+  const H = 28;
+  const root = svg('svg', { viewBox: `0 0 ${N} ${H}`, preserveAspectRatio: 'none', focusable: 'false' }, track);
+  svg('line', { class: 'base', x1: 0, x2: N, y1: H - 0.5, y2: H - 0.5, 'vector-effect': 'non-scaling-stroke' }, root);
+  if (id === 'euclid') return;
+  const f = state.reg.facilities[id];
+  const bar = (a0, b0) => { if (b0 > a0) svg('rect', { class: 'win', x: a0, y: 4, width: b0 - a0, height: H - 4.5, 'vector-effect': 'non-scaling-stroke' }, root); };
+  if (f.kind === 'space') {
+    const sp = spaceFor();
+    const t0 = sp.start.getTime();
+    const wins = id === 'jwst' ? (sp.jwst.cvz ? [{ start: sp.start, end: new Date(t0 + N * 86400e3) }] : sp.jwst.windows) : sp.hst.windows;
+    for (const w of wins) bar(Math.max(0, Math.round((w.start.getTime() - t0) / 86400e3)), Math.min(N, Math.round((w.end.getTime() - t0) / 86400e3) + 1));
+    return;
+  }
+  if (!state.strips.has(id)) return;
+  // Ground: the windows of nights with at least an hour of usable time (the hours per night are in the detail).
+  const strip = state.strips.get(id);
+  const day = (d) => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${strip[0].date}T00:00:00Z`)) / 86400e3);
+  for (const w of stripWindows(strip, 1)) bar(day(w.start), Math.min(N, day(w.end) + 1));
+}
+
+const countWord = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'][n] || String(n);
+
+/** The answer in words: which facilities without data can observe the target, and when. */
+function renderHeadline() {
+  renderHiddenLine();
+  const ids = laneIds();
+  const st = ids.map((id) => [id, laneStatus(id)]);
+  const name = (id) => detailName(id);
+  const by = (k) => st.filter(([, s]) => s.status === k);
+  const open = by('open');
+  const unknown = by('unknown').filter(([, s]) => s.v && s.v.obs);
+  const data = by('data');
+  const pending = by('pending');
+  const head = $('headline');
+  const sub = $('summary-line');
+  const note = $('summary-note');
+  sub.replaceChildren();
+  note.textContent = '';
+  for (const m of document.querySelectorAll('#fac-list .num-marker')) m.remove();
+  if (pending.length && !open.length) {
+    head.textContent = 'Checking windows and archives…';
+    return;
+  }
+  // The next steps, numbered in the order their windows open; the same ochre numbers mark the lanes.
+  const steps = [...open, ...unknown].sort((a, b) => leaderAt(a[0]) - leaderAt(b[0]));
+  // At most three, so the list stays short; the lanes carry the rest.
+  steps.slice(0, 3).forEach(([id, s], k) => {
+    const li = html('li', {}, sub);
+    html('span', { class: 'num', 'aria-hidden': 'true' }, li, String(k + 1));
+    li.append(`${name(id)} ${s.v.short}`);
+    const fact = document.querySelector(`#fac-list li[data-fac="${id}"] .lane-fact`);
+    if (fact) fact.prepend(html('span', { class: 'num-marker', 'aria-hidden': 'true' }, null, String(k + 1)));
+  });
+  if (steps.length > 3) html('li', { class: 'more-steps' }, sub, `and ${countWord(steps.length - 3)} more below`);
+  if (open.length) {
+    head.textContent = open.length > 3
+      ? `${cap(countWord(open.length))} telescopes can observe it, and none has data yet.`
+      : `${listText(open.map(([id]) => name(id)))} can observe it, with no data yet.`;
+    if (unknown.length) note.textContent = `Whether ${listText(unknown.map(([id]) => name(id)))} ${unknown.length > 1 ? 'have' : 'has'} data is unknown: open ${unknown.length > 1 ? 'each' : 'it'} to search the archive.`;
+  } else if (unknown.length) {
+    head.textContent = unknown.length > 3
+      ? `${cap(countWord(unknown.length))} telescopes can observe it; whether they have data is unknown.`
+      : `${listText(unknown.map(([id]) => name(id)))} can observe it; whether ${unknown.length > 1 ? 'they have' : 'it has'} data is unknown.`;
+    note.textContent = 'Open each one to search its archive.';
+  } else if (data.length) {
+    head.textContent = 'Every telescope that can observe it already has data.';
+    note.textContent = `Data exist from ${listText(data.map(([id]) => name(id)))}.`;
+  } else {
+    head.textContent = 'No telescope here can observe it soon.';
+    note.textContent = 'Open a facility for its limits and windows.';
+  }
+  if (pending.length) note.textContent += ` Still checking ${listText(pending.map(([id]) => name(id)))}.`;
+}
+
+/** Tonight, one small altitude curve: the ground telescope with the most usable hours. */
+function renderTonight() {
+  const host = $('tonight');
+  host.replaceChildren();
+  const best = CORE.filter((id) => state.strips.has(id) && !(state.reg.facilities[id].night || {}).count_daytime)
+    .map((id) => [id, state.strips.get(id)[0].usable_h]).sort((a, b) => b[1] - a[1])[0];
+  if (!best) return;
+  const [id, hrs] = best;
+  const f = state.reg.facilities[id];
+  const site = state.reg.sites[f.site];
+  const lens = html('div', { class: 'lens' }, host);
+  const head = html('p', { class: 'tonight-head' }, host);
+  head.append(icon('tonight'));
+  if (!(hrs > 0)) {
+    lens.remove();
+    head.textContent = `Tonight (${F.niceDate(state.date)}): no Keck or Gemini time within the limits.`;
+    return;
+  }
+  const curve = nightCurve(state.target, site, state.date, 10);
+  const usable = curveUsable(curve, f, { airmassLimit: state.am, sunAltDeg: state.sunAlt });
+  const ev = curve.events;
+  const tz = F.tzName(site.tz, curve.mid);
+  const S = curve.samples;
+  const t0 = (ev.sunset || S[0].t).getTime();
+  const t1 = (ev.sunrise || S[S.length - 1].t).getTime();
+  const pts = S.map((s, i) => ({ s, i })).filter(({ s }) => s.t.getTime() >= t0 && s.t.getTime() <= t1);
+  const on = pts.filter(({ i }) => usable.flags[i]);
+  const peak = pts.reduce((m, p) => (p.s.alt > m.s.alt ? p : m), pts[0]);
+  head.append(' Tonight at ');
+  html('a', { href: `#detail=${id}` }, head, f.name);
+  head.append(`: ${F.hours(usable.hours)} within the limits${on.length ? `, ${F.hm(on[0].s.t, site.tz)}–${F.hm(on[on.length - 1].s.t, site.tz)} ${tz}` : ''}.`);
+  // Drawn inside a soft circle, as a magnified detail of the night: 0 to 90 degrees, sunset to sunrise.
+  const W = 240;
+  const H = 240;
+  const pad = 44;
+  const x = (t) => pad + ((t - t0) / (t1 - t0)) * (W - 2 * pad);
+  const y = (alt) => H - 64 - (Math.max(0, alt) / 90) * (H - 120);
+  const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'tonight-chart', role: 'img',
+    'aria-label': `Altitude of the target tonight at ${f.name}, sunset to sunrise; peak ${F.deg(peak.s.alt, 0)} at ${F.hm(peak.s.t, site.tz)} ${tz}.` });
+  svg('circle', { class: 'lens-bg', cx: W / 2, cy: H / 2, r: W / 2 - 1 }, root);
+  svg('line', { class: 'base', x1: pad - 12, x2: W - pad + 12, y1: y(0), y2: y(0) }, root);
+  const path = (list) => list.map(({ s }, k) => `${k ? 'L' : 'M'}${x(s.t.getTime()).toFixed(1)},${y(s.alt).toFixed(1)}`).join('');
+  svg('path', { class: 'alt-all', d: path(pts) }, root);
+  // Usable stretches drawn over it, one path per run.
+  let run = [];
+  const flush = () => { if (run.length > 1) svg('path', { class: 'alt-on', d: path(run) }, root); run = []; };
+  for (const p of pts) { if (usable.flags[p.i]) run.push(p); else flush(); }
+  flush();
+  const px = x(peak.s.t.getTime());
+  svg('circle', { class: 'peak', cx: px, cy: y(peak.s.alt), r: 3 }, root);
+  svg('text', { x: Math.min(W - pad, Math.max(pad, px)), y: y(peak.s.alt) - 10, 'text-anchor': 'middle' }, root, `${F.deg(peak.s.alt, 0)} at ${F.hm(peak.s.t, site.tz)}`);
+  svg('text', { x: pad - 12, y: y(0) + 18 }, root, `sunset ${F.hm(new Date(t0), site.tz)}`);
+  svg('text', { x: W - pad + 12, y: y(0) + 18, 'text-anchor': 'end' }, root, `sunrise ${F.hm(new Date(t1), site.tz)}`);
+  lens.append(root);
+}
+
+// ---------------------------------------------------------------- detail
+
+const SECTION_ICON = {
+  'd-visibility': 'visibility', 'd-data': 'data', 'd-instruments': 'instruments', 'd-ao': 'ao', 'd-proposals': 'proposals',
+  'd-sources': 'sources', 'd-target': 'target', 'p-coverage': 'instruments', 'p-strip': 'overview', 'p-space': 'visibility',
+};
+
+function section(host, id, title) {
+  const s = html('section', { class: 'dsec', id, 'aria-labelledby': `${id}-h` }, host);
+  const h = html('h3', { id: `${id}-h`, class: 'section-label' }, s);
+  if (SECTION_ICON[id]) h.append(icon(SECTION_ICON[id]));
+  h.append(title);
+  return s;
+}
+
+function renderDetail() {
+  const host = $('detail');
+  const id = state.detail;
+  if (!id || !state.target) return;
+  host.replaceChildren();
+  const back = html('a', { class: 'back', href: location.pathname + location.search }, host, '← All telescopes');
+  back.addEventListener('click', (ev) => { ev.preventDefault(); openList(); });
+  // The facility's icon, enlarged in a soft circle beside its name, introduces the detail.
+  const intro = html('div', { class: 'detail-head' }, host);
+  const lensIcon = html('span', { class: 'lens small' }, intro);
+  lensIcon.append(icon(id === 'target' ? 'target' : facilityIcon(id, (state.reg.facilities[id] || {}).kind), 'big'));
+  const ht = html('div', {}, intro);
+  html('h2', { id: 'detail-title', tabindex: '-1' }, ht, detailName(id));
+  if (id !== 'target') html('p', { class: 'detail-status', id: 'detail-status' }, ht);
+  if (id === 'target') {
+    renderTargetDetail(host);
+    return;
+  }
+  const f = state.reg.facilities[id];
+  renderDetailStatus();
+  const toc = html('nav', { class: 'toc', 'aria-label': 'On this page' }, host);
+  const add = (sid, title, short) => {
+    const a = html('a', { href: `#detail=${id}`, 'data-to': sid }, toc);
+    a.append(icon(SECTION_ICON[sid]), short || title);
+    return section(host, sid, title);
+  };
+  toc.addEventListener('click', (ev) => {
+    const a = ev.target.closest('a[data-to]');
+    if (!a) return;
+    ev.preventDefault();
+    $(a.dataset.to).scrollIntoView({ block: 'start' });
+  });
+
+  if (f) {
+    const vis = add('d-visibility', 'Visibility');
+    html('dl', { class: 'stats', id: 'vis-facts' }, vis);
+    renderVisFacts($('vis-facts'), id);
+    if (f.kind === 'space') spaceBlock(vis, id);
+    else {
+      nightBlock(vis, id);
+      html('h4', {}, vis, 'Usable hours per night, next 18 months');
+      stripBlock(vis, [id]);
+    }
+  }
+  if (FACILITIES.includes(id)) {
+    const data = add('d-data', 'Existing data', 'Data');
+    html('div', { id: 'data-body' }, data);
+    renderDataSafe(id);
+  }
+  if (f) {
+    const ins = add('d-instruments', 'Instruments and modes', 'Instruments');
+    renderFacilityInstruments(ins, id);
+  }
+  if (state.rows && aoFacilities(state.rows).includes(id)) {
+    const ao = add('d-ao', 'Adaptive optics: guide stars', 'Adaptive optics');
+    const body = html('div', { id: 'ao-body' }, ao);
+    safe(() => renderGuideStars(body, state, id), body, 'Guide-star search');
+  }
+  if (f) {
+    const pr = add('d-proposals', 'Proposals: periods, deadlines and access', 'Proposals');
+    html('p', { class: 'caveat' }, pr, 'Deadlines and availability change: check the official page before proposing.');
+    renderProposal(html('div', { id: 'proposals-body' }, pr), id);
+  }
+  const src = add('d-sources', 'Sources');
+  renderSources(src, id);
+}
+
+/** The detail's status line: the same status and fact as the facility's lane on the main view. */
+function renderDetailStatus() {
+  const sub = $('detail-status');
+  if (!sub || !state.detail || state.detail === 'target') return;
+  const s = laneStatus(state.detail);
+  sub.dataset.status = s.status;
+  sub.replaceChildren();
+  html('span', { class: 'dot', 'aria-hidden': 'true' }, sub);
+  html('b', {}, sub, s.word);
+  sub.append(` · ${s.fact}`);
+}
+
+function renderDataSafe(id) {
+  const host = $('data-body');
+  if (!host) return;
+  if (!state.archive) {
+    if (!host.childElementCount) html('p', { class: 'muted', role: 'status' }, host, 'Searching ESASky and the precomputed matrix…');
+    return;
+  }
+  safe(() => renderArchiveDetail(host, state.archive, id, () => loadArchive(true)), host, 'Archive search');
+}
+
+/** The facility's key numbers: tonight, the next window, this and the next semester or cycle, and a note. */
+function renderVisFacts(dl, id) {
+  dl.replaceChildren();
+  const f = state.reg.facilities[id];
+  if (!f) return;
+  const today = state.date;
+  const item = (k, label) => {
+    const d = html('div', { 'data-k': k }, dl);
+    html('dt', {}, d, label);
+    return html('dd', {}, d);
+  };
+  const night = F.niceDate(today);
   if (f.kind === 'space') {
     const sp = spaceFor();
     const w = id === 'jwst' ? sp.jwst.windows : sp.hst.windows;
     const day0 = w.find((x) => iso(x.start) <= today && iso(x.end) >= today);
-    cells[0].textContent = day0 ? 'in window' : 'not in window';
+    item('now', `On ${night}`).textContent = day0 ? 'in window' : 'not in window';
     const next = w.find((x) => iso(x.end) >= today);
-    if (id === 'jwst' && sp.jwst.cvz) cells[1].textContent = 'all year (continuous viewing zone)';
+    const c = item('window', 'Next window');
+    if (id === 'jwst' && sp.jwst.cvz) c.textContent = 'all year (continuous viewing zone)';
     else if (next) {
-      html('div', {}, cells[1], F.dateRange(iso(next.start) < today ? today : iso(next.start), iso(next.end)));
-      html('div', { class: 'small muted' }, cells[1], `${next.days} days${iso(next.start) <= today ? ', open now' : ''}`);
-    } else cells[1].textContent = 'none in 3 years';
+      html('span', {}, c, F.dateRange(iso(next.start) < today ? today : iso(next.start), iso(next.end)));
+      html('span', { class: 'sub' }, c, `${next.days} days${iso(next.start) <= today ? ', open now' : ''}`);
+    } else c.textContent = 'none in 3 years';
     const cur = periodAt(f, today);
     const nxt = (f.periods || []).find((p) => p.start > today);
-    if (cur) cells[2].textContent = `${cur.label}: ${daysInPeriod(w, { start: today, end: cur.end })} d left`;
+    if (cur) item('cur', 'This cycle').textContent = `${cur.label}: ${daysInPeriod(w, { start: today, end: cur.end })} d left`;
     if (nxt) {
       // A cycle without a published end is counted over 12 months and labelled so.
       const end = nxt.end || iso(new Date(Date.UTC(+nxt.start.slice(0, 4) + 1, +nxt.start.slice(5, 7) - 1, +nxt.start.slice(8, 10) - 1)));
-      cells[3].textContent = `${nxt.label}: ${daysInPeriod(w, { start: nxt.start, end })} d${nxt.end ? '' : ' (12 months assumed)'}`;
+      item('next', 'Next cycle').textContent = `${nxt.label}: ${daysInPeriod(w, { start: nxt.start, end })} d${nxt.end ? '' : ' (12 months assumed)'}`;
     }
-    deadlineCell(cells[4], f);
-    if (id === 'hst') cells[5].textContent = 'Sun angle ≥ 60.3° (62.5° conservative); reduced gyro mode limits the rest: confirm with APT';
-    else cells[5].textContent = `Ecliptic latitude ${F.deg(sp.jwst.ecl_lat)}${sp.jwst.cvz ? ', in the CVZ' : ''}`;
+    item('note', 'Note').textContent = id === 'hst'
+      ? 'Sun angle ≥ 60.3° (62.5° conservative); reduced gyro mode limits the rest: confirm with APT'
+      : `Ecliptic latitude ${F.deg(sp.jwst.ecl_lat)}${sp.jwst.cvz ? ', in the CVZ' : ''}`;
     return;
   }
   const site = state.reg.sites[f.site];
   const notes = [];
-  const ta = transitAlt(site, t.dec);
-  if (f.pointing && f.pointing.dec_max_deg !== undefined && t.dec > f.pointing.dec_max_deg) notes.push(`north of the +${f.pointing.dec_max_deg}° limit`);
+  const ta = transitAlt(site, state.target.dec);
+  if (f.pointing && f.pointing.dec_max_deg !== undefined && state.target.dec > f.pointing.dec_max_deg) notes.push(`north of the +${f.pointing.dec_max_deg}° limit`);
   else if (ta < (f.pointing ? f.pointing.min_alt_deg : 0)) notes.push(`transits at ${F.deg(ta)}, below the ${F.deg(f.pointing.min_alt_deg, 0)} limit`);
   else notes.push(`transits at ${F.deg(ta)} (airmass ${F.am(1 / Math.sin(ta * Math.PI / 180))})`);
   if (f.status) notes.push(f.status);
-  cells[5].textContent = notes.join('; ');
-  deadlineCell(cells[4], f);
-  if (!state.strips.has(id)) { cells[0].textContent = '…'; return; }
+  const tonight = item('now', `Night of ${night}`);
+  const w0 = item('window', 'Next usable window');
+  const cur0 = item('cur', 'This semester or cycle');
+  const nxt0 = item('next', 'Next semester or cycle');
+  item('note', 'Note').textContent = cap(notes.join('; '));
+  if (!state.strips.has(id)) { tonight.textContent = '…'; return; }
   const strip = state.strips.get(id);
   const n0 = strip[0];
-  cells[0].textContent = f.night && f.night.count_daytime ? `${F.hours(n0.usable_h)} (${F.hours(n0.night_h)} night)` : F.hours(n0.usable_h);
-  const wins = stripWindows(strip, 1);
-  const w = wins[0];
+  tonight.textContent = f.night && f.night.count_daytime ? `${F.hours(n0.usable_h)} (${F.hours(n0.night_h)} night)` : F.hours(n0.usable_h);
+  const w = stripWindows(strip, 1)[0];
   if (w) {
-    html('div', {}, cells[1], F.dateRange(w.start, w.end) + (w.end === strip[strip.length - 1].date ? ' (or later)' : ''));
-    html('div', { class: 'small muted' }, cells[1], `${w.nights} nights ≥ 1 h, up to ${F.hours(w.peak_h)}${w.start === today ? ', open now' : ''}`);
-  } else {
-    cells[1].textContent = 'none in 18 months';
-  }
+    html('span', {}, w0, F.dateRange(w.start, w.end) + (w.end === strip[strip.length - 1].date ? ' (or later)' : ''));
+    html('span', { class: 'sub' }, w0, `${w.nights} nights ≥ 1 h, up to ${F.hours(w.peak_h)}${w.start === today ? ', open now' : ''}`);
+  } else w0.textContent = 'none in 18 months';
   const tot = periodTotals(strip, f.periods);
   const cur = tot.find((p) => p.start <= today && (!p.end || p.end >= today));
   const nxt = tot.find((p) => p.start > today);
-  if (cur) cells[2].textContent = `${cur.label} (rest): ${F.hoursInt(cur.usable_h)}`;
-  if (nxt) cells[3].textContent = `${nxt.label}: ${F.hoursInt(nxt.usable_h)}${nxt.complete ? '' : '*'}`;
+  cur0.textContent = cur ? `${cur.label} (rest): ${F.hoursInt(cur.usable_h)}` : '–';
+  nxt0.textContent = nxt ? `${nxt.label}: ${F.hoursInt(nxt.usable_h)}${nxt.complete ? '' : '*'}` : '–';
+  if (nxt && !nxt.complete) html('span', { class: 'sub' }, nxt0, '* runs past the 18-month horizon');
 }
 
-// ---------------------------------------------------------------- nightly chart
+// ---------------------------------------------------------------- nightly chart (ground details)
 
-function renderNightPicker() {
-  const host = $('night-pick');
-  host.replaceChildren();
-  const ids = facilityIds();
-  if (!ids.includes(state.nightFac)) state.nightFac = 'keck1';
-  for (const id of ids) {
-    const b = html('button', { type: 'button', 'aria-pressed': String(id === state.nightFac), 'data-fac': id }, host, state.reg.facilities[id].name);
-    b.addEventListener('click', () => {
-      state.nightFac = id;
-      for (const x of host.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
-      renderNight();
-    });
-  }
+function nightBlock(host, id) {
+  state.nightFac = id;
+  html('h4', {}, host, `Altitude through the night of ${F.niceDate(state.date)}`);
+  html('div', { id: 'night-info' }, host);
+  html('div', { id: 'night-legend' }, host);
+  html('div', { class: 'chart', id: 'night-chart' }, host);
+  html('div', { id: 'night-notes', class: 'notes' }, host);
+  html('div', { id: 'night-table' }, host);
+  renderNight();
 }
 
 function renderNight() {
@@ -518,7 +1009,7 @@ function renderNight() {
     { label: 'Usable time', kind: 'bar', color: COLORS.accent },
   ];
   if (clock) items.push({ label: `ALMA night (${f.night.night_start}–${f.night.night_end} local)`, kind: 'bar', color: COLORS.ink2 });
-  items.push({ label: 'Sky: day, twilights, night (lighter to darker)', kind: 'swatch', color: '#222222', border: 'rgba(255,255,255,0.25)' });
+  items.push({ label: 'Sky: day, twilights, night (lighter to darker)', kind: 'swatch', color: '#d0c7b5', border: 'rgba(0,0,0,0.12)' });
   legend(leg, items);
   drawNightNow();
 
@@ -566,19 +1057,30 @@ function renderNight() {
 
 function drawNightNow() {
   const n = state.night;
-  if (!n) return;
+  if (!n || !$('night-chart')) return;
   drawNight($('night-chart'), {
     curve: n.curve, usable: n.usable, tz: n.site.tz, tzLabel: n.tzl, amLimit: state.am, clockNight: n.clock,
     label: `Altitude of the target through the night of ${state.date} at ${n.f.name}, with the Moon and the pointing limits.`,
   });
 }
 
-// ---------------------------------------------------------------- strip
+// ---------------------------------------------------------------- 18-month strip
+
+function stripBlock(host, ids) {
+  state.stripIds = ids;
+  state.stripRows = null;
+  html('div', { id: 'strip-legend' }, host);
+  html('div', { class: 'chart', id: 'strip-chart' }, host, '');
+  html('p', { class: 'muted small', id: 'strip-status' }, host, 'Computing…');
+  html('p', { class: 'caveat' }, host, 'Each night runs from local noon to local noon. Optical and infrared: hours with the Sun below the darkness limit and the target within the pointing and airmass limits. ALMA counts day and night (its night is 19:00–07:00 Chilean time); the February shutdown has no observing, and the configuration schedule is subject to change. Semester totals marked * are partial.');
+  html('div', { id: 'strip-table' }, host);
+  if (ids.every((id) => state.strips.has(id))) renderStrip();
+}
 
 function renderStrip() {
   const reg = state.reg;
-  const ids = facilityIds().filter((id) => state.strips.has(id));
-  if (!ids.length) return;
+  const ids = (state.stripIds || []).filter((id) => state.strips.has(id) && (CORE.includes(id) || state.extras || state.detail === id));
+  if (!ids.length || !$('strip-chart')) return;
   const rows = ids.map((id) => {
     const f = reg.facilities[id];
     const strip = state.strips.get(id);
@@ -590,15 +1092,19 @@ function renderStrip() {
     };
   });
   state.stripRows = rows;
+  $('strip-status').textContent = '';
   const leg = $('strip-legend');
   leg.replaceChildren();
-  legend(leg, [
+  const items = [
     { label: 'Usable hours per night', kind: 'line', color: COLORS.accent },
     { label: 'Hours of darkness (the most possible)', kind: 'line', color: COLORS.ink2 },
-    { label: 'ALMA and sub-mm: usable at night', kind: 'line', color: COLORS.series2 },
-    { label: 'Shutdown', kind: 'swatch', color: 'rgba(156,156,156,0.35)' },
-    { label: 'ALMA configuration, compact to extended', kind: 'swatch', color: 'linear-gradient(90deg,#1757ac,#b6d5f8)' },
-  ]);
+  ];
+  if (rows.some((r) => r.nightLine)) {
+    items.push({ label: 'ALMA and sub-mm: usable at night', kind: 'line', color: COLORS.series2 });
+    items.push({ label: 'Shutdown', kind: 'swatch', color: 'var(--off-window)' });
+  }
+  if (rows.some((r) => r.configs)) items.push({ label: 'ALMA configuration: darker sage is more compact', kind: 'swatch', color: '#5a9670' });
+  legend(leg, items);
   drawStripNow();
   const tv = $('strip-table');
   tv.replaceChildren();
@@ -625,47 +1131,62 @@ function renderStrip() {
 }
 
 function drawStripNow() {
-  if (!state.stripRows) return;
+  if (!state.stripRows || !$('strip-chart')) return;
   drawStrip($('strip-chart'), {
     start: state.date, rows: state.stripRows,
-    label: `Usable hours per night for ${NIGHTS} nights from ${state.date} at each ground facility, with semesters, the ALMA shutdown and configurations.`,
+    label: `Usable hours per night for ${NIGHTS} nights from ${state.date} at ${listText(state.stripRows.map((r) => r.name))}, with semesters${state.stripRows.some((r) => r.configs) ? ', the ALMA shutdown and configurations' : ''}.`,
   });
 }
 
-// ---------------------------------------------------------------- space
+// ---------------------------------------------------------------- space windows (JWST and HST details)
+
+function spaceBlock(host, only) {
+  state.spaceOnly = only;
+  html('h4', {}, host, 'JWST and HST windows, next 3 years');
+  html('div', { id: 'space-legend' }, host);
+  html('div', { class: 'chart', id: 'space-chart' }, host);
+  html('div', { id: 'space-notes', class: 'notes' }, host);
+  html('div', { id: 'space-table' }, host);
+  renderSpace();
+}
 
 function renderSpace() {
   const sp = spaceFor();
   const F_ = state.reg.facilities;
+  const only = state.spaceOnly;
   const leg = $('space-legend');
   leg.replaceChildren();
   legend(leg, [
     { label: 'Schedulable window', kind: 'swatch', color: COLORS.accent },
     { label: `HST marginal: Sun angle ${F_.hst.visibility.sun_min_deg}–${F_.hst.visibility.sun_min_conservative_deg}°`, kind: 'swatch', color: COLORS.marginal },
     { label: 'Sun angle of the target', kind: 'line', color: COLORS.accent },
-    { label: 'JWST field of regard', kind: 'swatch', color: 'rgba(255,255,255,0.12)' },
+    { label: 'JWST field of regard', kind: 'swatch', color: 'rgba(52,56,60,0.08)' },
   ]);
   drawSpaceNow();
   const notes = $('space-notes');
   notes.replaceChildren();
   const vj = F_.jwst.visibility;
-  const pj = html('p', { class: 'caveat' }, notes, `JWST: ${vj.elong_note} Windows here ignore position-angle constraints, which narrow the usable dates for a given aperture orientation: check with `);
-  link(pj, F_.jwst.links.gtvt, 'jwst_gtvt');
-  pj.append(' or APT. ');
-  link(pj, vj.rules[0].source_url, 'Field of regard (JDox)');
   const vh = F_.hst.visibility;
-  const ph = html('p', { class: 'caveat' }, notes, `HST: in reduced gyro mode since ${F_.hst.gyro_mode.since}. The Sun limit is ${vh.sun_min_deg}° on the `);
-  link(ph, vh.sun_min_source.source_url, 'RGM tips page');
-  ph.append(`; the Cycle 34 Primer and the RGM Primer say ${vh.sun_min_conservative_deg}°, so the darker bars are marginal. Only about 40–50% of the sky is accessible on a given day, set by the star trackers' view and the 56-day orbit precession, so these windows are necessary but not sufficient. `);
-  link(ph, vh.how_to_check.source_url, 'Confirm with the APT Visit Planner');
-  ph.append('.');
+  if (only !== 'hst') {
+    const pj = html('p', { class: 'caveat' }, notes, `JWST: ${vj.elong_note} Windows here ignore position-angle constraints, which narrow the usable dates for a given aperture orientation: check with `);
+    link(pj, F_.jwst.links.gtvt, 'jwst_gtvt');
+    pj.append(' or APT. ');
+    link(pj, vj.rules[0].source_url, 'Field of regard (JDox)');
+  }
+  if (only !== 'jwst') {
+    const ph = html('p', { class: 'caveat' }, notes, `HST: in reduced gyro mode since ${F_.hst.gyro_mode.since}. The Sun limit is ${vh.sun_min_deg}° on the `);
+    link(ph, vh.sun_min_source.source_url, 'RGM tips page');
+    ph.append(`; the Cycle 34 Primer and the RGM Primer say ${vh.sun_min_conservative_deg}°, so the darker bars are marginal. Only about 40–50% of the sky is accessible on a given day, set by the star trackers' view and the 56-day orbit precession, so these windows are necessary but not sufficient. `);
+    link(ph, vh.how_to_check.source_url, 'Confirm with the APT Visit Planner');
+    ph.append('.');
+  }
   const tv = $('space-table');
   tv.replaceChildren();
   const d = tableView(tv, 'Table view: windows');
   const rows = [
-    ...sp.jwst.windows.map((w) => ({ fac: 'JWST', kind: `field of regard (${vj.elong_min_deg}–${vj.elong_max_deg}°)`, ...w })),
-    ...sp.hst.windows.map((w) => ({ fac: 'HST', kind: `Sun angle ≥ ${vh.sun_min_deg}°`, ...w })),
-    ...sp.hst.windows_conservative.map((w) => ({ fac: 'HST', kind: `Sun angle ≥ ${vh.sun_min_conservative_deg}° (conservative)`, ...w })),
+    ...(only === 'hst' ? [] : sp.jwst.windows.map((w) => ({ fac: 'JWST', kind: `field of regard (${vj.elong_min_deg}–${vj.elong_max_deg}°)`, ...w }))),
+    ...(only === 'jwst' ? [] : sp.hst.windows.map((w) => ({ fac: 'HST', kind: `Sun angle ≥ ${vh.sun_min_deg}°`, ...w }))),
+    ...(only === 'jwst' ? [] : sp.hst.windows_conservative.map((w) => ({ fac: 'HST', kind: `Sun angle ≥ ${vh.sun_min_conservative_deg}° (conservative)`, ...w }))),
   ];
   table(d, [
     { label: 'Telescope', key: 'fac' }, { label: 'Constraint', key: 'kind' },
@@ -676,6 +1197,7 @@ function renderSpace() {
 }
 
 function drawSpaceNow() {
+  if (!$('space-chart')) return;
   const sp = spaceFor();
   const F_ = state.reg.facilities;
   drawSpace($('space-chart'), {
@@ -692,70 +1214,82 @@ const LINK_KEYS = [
   ['etc', 'ETC'], ['etc_gui', 'ETC'], ['apt', 'APT'], ['archive', 'Archive'], ['planning', 'Planning'], ['home', 'Home'],
 ];
 
-function renderProposals() {
-  const host = $('proposals-body');
-  host.replaceChildren();
-  const today = iso(new Date());
-  const cards = html('div', { class: 'cards' }, host);
-  for (const id of ['jwst', 'hst', ...facilityIds()]) {
-    const f = state.reg.facilities[id];
-    const card = html('article', { class: 'card' }, cards);
-    html('h4', {}, card, f.name);
-    const dl = html('dl', { class: 'kv' }, card);
-    const cur = periodAt(f, state.date);
-    const nxt = (f.periods || []).find((p) => p.start > state.date);
-    if (cur || nxt) {
-      html('dt', {}, dl, 'Periods');
-      html('dd', {}, dl, [cur && `${cur.label} now (to ${cur.end || 'open'})`, nxt && `${nxt.label} from ${nxt.start}`].filter(Boolean).join('; '));
-    }
-    if (f.status) { html('dt', {}, dl, 'Status'); html('dd', {}, dl, f.status); }
-    const next = nextDeadline(f, today);
-    html('dt', {}, dl, 'Next deadline');
-    const nd = html('dd', {}, dl);
-    if (!next) nd.textContent = 'none announced';
-    else {
-      html('b', {}, nd, `${next.label}: ${whenText(next)} `);
-      statusTag(nd, next.status);
-      nd.append(' ');
-      link(nd, next.source_url, 'check the official page', `Read ${next.verified_on}`);
-      if (next.notes) html('div', { class: 'small muted' }, nd, next.notes);
-    }
-    const others = upcomingDeadlines(f, today).filter((d) => d !== next);
-    if (others.length) {
-      html('dt', {}, dl, 'Other dates');
-      const dd = html('dd', {}, dl);
-      const ul = html('ul', {}, dd);
-      for (const d of others.slice(0, 4)) {
-        const li = html('li', {}, ul);
-        html('span', {}, li, `${d.label}: ${whenText(d)} `);
-        statusTag(li, d.status);
-        li.append(' ');
-        link(li, d.source_url, 'source', `Read ${d.verified_on}`);
-      }
-    }
-    if (f.access && f.access.length) {
-      const det = html('details', { class: 'access' }, card);
-      html('summary', { class: 'small' }, det, `How to get time: ${f.access.length} route${f.access.length > 1 ? 's' : ''}`);
-      const ul2 = html('ul', {}, det);
-      for (const a of f.access) {
-        const li = html('li', {}, ul2);
-        link(li, a.url || a.source_url, a.route);
-        if (a.who) html('div', { class: 'small muted' }, li, a.who);
-      }
-    }
-    const links = html('div', { class: 'links small' }, card);
-    const seen = new Set();
-    for (const [k, label] of LINK_KEYS) {
-      const u = f.links && f.links[k];
-      if (!u || seen.has(u)) continue;
-      seen.add(u);
-      link(links, u, label);
-    }
-    html('p', { class: 'small muted' }, card, `Read from official pages on ${f.verified_on}.`);
-  }
+function whenText(d) {
+  if (d.date) return `${F.niceDate(d.date)}${d.time ? `, ${d.time}` : ''}`;
+  return d.when || 'date not announced';
 }
 
-// ---------------------------------------------------------------- instruments (D11)
+function renderProposal(host, id) {
+  const today = iso(new Date());
+  const f = state.reg.facilities[id];
+  const dl = html('dl', { class: 'kv' }, host);
+  const cur = periodAt(f, state.date);
+  const nxt = (f.periods || []).find((p) => p.start > state.date);
+  if (cur || nxt) {
+    html('dt', {}, dl, 'Periods');
+    html('dd', {}, dl, [cur && `${cur.label} now (to ${cur.end || 'open'})`, nxt && `${nxt.label} from ${nxt.start}`].filter(Boolean).join('; '));
+  }
+  if (f.status) { html('dt', {}, dl, 'Status'); html('dd', {}, dl, f.status); }
+  const next = nextDeadline(f, today);
+  html('dt', {}, dl, 'Next deadline');
+  const nd = html('dd', { id: 'next-deadline' }, dl);
+  if (!next) nd.textContent = 'none announced';
+  else {
+    html('b', {}, nd, `${next.label}: ${whenText(next)} `);
+    statusTag(nd, next.status);
+    nd.append(' ');
+    link(nd, next.source_url, 'check the official page', `Read ${next.verified_on}`);
+    if (next.notes) html('div', { class: 'small muted' }, nd, next.notes);
+  }
+  const others = upcomingDeadlines(f, today).filter((d) => d !== next);
+  if (others.length) {
+    html('dt', {}, dl, 'Other dates');
+    const ul = html('ul', {}, html('dd', {}, dl));
+    for (const d of others.slice(0, 4)) {
+      const li = html('li', {}, ul);
+      html('span', {}, li, `${d.label}: ${whenText(d)} `);
+      statusTag(li, d.status);
+      li.append(' ');
+      link(li, d.source_url, 'source', `Read ${d.verified_on}`);
+    }
+  }
+  if (f.access && f.access.length) {
+    html('dt', {}, dl, 'How to get time');
+    const ul2 = html('ul', {}, html('dd', {}, dl));
+    for (const a of f.access) {
+      const li = html('li', {}, ul2);
+      link(li, a.url || a.source_url, a.route);
+      if (a.who) html('div', { class: 'small muted' }, li, a.who);
+    }
+  }
+  const links = html('dd', { class: 'links' });
+  const seen = new Set();
+  for (const [k, label] of LINK_KEYS) {
+    const u = f.links && f.links[k];
+    if (!u || seen.has(u)) continue;
+    seen.add(u);
+    link(links, u, label);
+  }
+  if (links.childElementCount) { html('dt', {}, dl, 'Links'); dl.append(links); }
+}
+
+function renderSources(host, id) {
+  const f = state.reg.facilities[id];
+  const ul = html('ul', { class: 'sources' }, host);
+  if (f) {
+    const li = html('li', {}, ul, `${f.name}: values read from official pages on ${f.verified_on}. `);
+    if (f.source_url) link(li, f.source_url, 'Official page');
+    if (f.site) {
+      const site = state.reg.sites[f.site];
+      html('li', {}, ul, `Site: ${site.name}, latitude ${F.deg(site.lat_deg, 3)}, longitude ${F.deg(site.lon_deg, 3)}, time zone ${site.tz}.`);
+    }
+  }
+  if (FACILITIES.includes(id)) html('li', {}, ul, 'Existing data: as stated under Existing data above (archive, and the date of its answer).');
+  if (id === 'euclid') html('li', {}, ul, 'Euclid is a survey mission without a proposal call, so this page computes no windows for it.');
+  html('li', {}, ul, 'Ephemerides: Astronomy Engine 2.1.19 (MIT), checked against astropy, astroplan and jwst_gtvt.');
+}
+
+// ---------------------------------------------------------------- instruments
 
 const UNIT_TO_UM = { um: 1, nm: 1e-3, A: 1e-4, mm: 1e3, GHz: null };
 
@@ -796,16 +1330,10 @@ function coverageText(r) {
   return `${f(r.wl_min_um)}–${f(r.wl_max_um)} µm`;
 }
 
-function renderInstruments() {
-  const rows = filterRows(state.rows, {
-    wl_um: wavelengthUm(), mode: $('ins-mode').value || null, facility: $('ins-fac').value || null,
-    offeredOnly: $('ins-offered').checked, text: $('ins-text').value,
-  });
-  $('ins-count').textContent = `${rows.length} of ${state.rows.length} modes`;
-  const host = $('ins-table');
-  host.replaceChildren();
-  table(host, [
-    { label: 'Facility', cell: (r, td) => { td.textContent = r.facilityName; } },
+/** The instrument table, shared by the Instruments view and each facility's detail. */
+function instrumentTable(host, rows, caption, withFacility = true) {
+  return table(host, [
+    ...(withFacility ? [{ label: 'Facility', cell: (r, td) => { td.textContent = r.facilityName; } }] : []),
     { label: 'Instrument', cell: (r, td) => { td.textContent = r.instrument; } },
     { label: 'Mode', cell: (r, td) => { html('div', {}, td, r.mode); if (r.tags.length) html('div', { class: 'small muted' }, td, r.tags.join(', ')); } },
     { label: 'Coverage', cell: (r, td) => { td.textContent = coverageText(r); } },
@@ -821,7 +1349,7 @@ function renderInstruments() {
       statusTag(td, o.status);
       if (o.period) html('div', { class: 'small muted' }, td, o.period);
       if (o.quote) td.title = o.quote;
-      if (r.verified === false) { td.append(' '); tag(td, 'unverified', 'warn'); }
+      if (r.verified === false) { td.append(' '); html('span', { class: 'word warn' }, td, 'unverified'); }
     } },
     { label: 'Links', cell: (r, td) => {
       const box = html('div', { class: 'links small' }, td);
@@ -830,7 +1358,31 @@ function renderInstruments() {
       if (r.source_url && r.source_url !== r.manual_url) link(box, r.source_url, 'source', `Read ${r.verified_on}`);
       if (r.offered && r.offered.source_url) link(box, r.offered.source_url, 'availability');
     } },
-  ], rows, 'Instrument modes (check availability on the official page before proposing)');
+  ], rows, caption);
+}
+
+function renderFacilityInstruments(host, id) {
+  const f = state.reg.facilities[id];
+  const rows = state.rows.filter((r) => r.facility === id);
+  if (rows.length) {
+    const t = instrumentTable(host, rows, `${rows.length} modes at ${f.name} (check availability on the official page before proposing)`, false);
+    t.id = 'fac-instruments';
+  } else {
+    const p = html('p', {}, host, `${f.instruments_summary || 'No instrument list in the registry.'} `);
+    const u = (f.links && (f.links.instruments || f.links.home)) || f.source_url;
+    if (u) link(p, u, 'official page');
+  }
+}
+
+function renderInstruments() {
+  const rows = filterRows(state.rows, {
+    wl_um: wavelengthUm(), mode: $('ins-mode').value || null, facility: $('ins-fac').value || null,
+    offeredOnly: $('ins-offered').checked, text: $('ins-text').value,
+  });
+  $('ins-count').textContent = `${rows.length} of ${state.rows.length} modes`;
+  const host = $('ins-table');
+  host.replaceChildren();
+  instrumentTable(host, rows, 'Instrument modes (check availability on the official page before proposing)');
 }
 
 function renderExtrasSummary() {
@@ -856,15 +1408,19 @@ function redrawCharts(force = false) {
   const w = $('plan').clientWidth;
   if (!force && state.widths.get('plan') === w) return;
   state.widths.set('plan', w);
+  if (!state.detail) renderTonight();
   drawNightNow();
   drawStripNow();
   drawSpaceNow();
-  renderCoverageSafe();
+  if ($('coverage-body')) renderCoverageSafe();
 }
 
 // ---------------------------------------------------------------- init
 
 async function init() {
+  $('tab-plan').prepend(icon('overview'));
+  $('tab-instruments').prepend(icon('instruments'));
+  $('settings-summary').before(icon('settings'));
   wireTabs();
   wireLookup();
   wireControls();
@@ -889,6 +1445,7 @@ async function init() {
   for (const w of p.warnings) notice('warn', `URL: ${w}`);
   state.am = p.am;
   if (p.date) { state.date = p.date; state.dateFromUrl = true; }
+  state.detail = undefined; // the first route does not move the focus
   if (p.ra !== null && p.dec !== null) {
     setTarget({ ra: p.ra, dec: p.dec, name: p.name, id: p.id, z: p.z, zkind: p.zkind, zsrc: p.zsrc, mags: p.mags, src: p.src });
     if (p.name) $('q').value = p.name;

@@ -12,8 +12,8 @@
 <header class="top">
   <div class="brand"><strong>e-hive</strong><span>Euclid test viewer</span></div>
   <nav class="tabs" role="tablist" aria-label="Views">
-    <button type="button" role="tab" id="tab-umap" aria-controls="view-umap" aria-selected="true">UMAP manifold</button>
-    <button type="button" role="tab" id="tab-sparkly" aria-controls="view-sparkly" aria-selected="false" tabindex="-1">Sparkly lenses</button>
+    <button type="button" role="tab" id="tab-umap" aria-controls="view-umap" aria-selected="true" data-icon="map">UMAP manifold</button>
+    <button type="button" role="tab" id="tab-sparkly" aria-controls="view-sparkly" aria-selected="false" tabindex="-1" data-icon="lens">Sparkly lenses</button>
   </nav>
   <span id="export-info" class="top-end muted small"></span>
 </header>
@@ -21,7 +21,11 @@
 <main>
   <section id="view-umap" class="view" role="tabpanel" aria-labelledby="tab-umap">
     <div class="toolbar">
-      <span class="field" id="cb-label">Colour by</span>
+      <div class="seg" role="group" aria-label="Show the objects as" id="view-mode">
+        <button type="button" data-mode="points" aria-pressed="true" data-icon="points" title="Each object a dot; zoom in for thumbnails">Points</button>
+        <button type="button" data-mode="images" aria-pressed="false" data-icon="tiles" title="The plane cut into tiles, each showing one object's thumbnail; zoom in for more objects">Images</button>
+      </div>
+      <span class="field" id="cb-label">Colour</span>
       <div class="picker" id="picker">
         <button type="button" id="cb-button" class="picker-btn" aria-haspopup="listbox" aria-expanded="false"
           aria-controls="cb-pop" aria-labelledby="cb-label cb-current"><span id="cb-current">VIS magnitude</span><span class="caret" aria-hidden="true">&#9662;</span></button>
@@ -32,14 +36,22 @@
           <p id="cb-foot" class="picker-foot muted small"></p>
         </div>
       </div>
-      <div class="seg" role="group" aria-label="Colour scale" id="cb-scale">
-        <button type="button" data-scale="linear" aria-pressed="true">Linear</button>
-        <button type="button" data-scale="log" aria-pressed="false">Log</button>
-      </div>
-      <div class="seg" role="group" aria-label="Colour range" id="cb-range">
-        <button type="button" data-range="robust" aria-pressed="true"
-          title="Colours span the 1st to 99th percentile; values beyond take the end colours">1–99%</button>
-        <button type="button" data-range="full" aria-pressed="false" title="Colours span every value">Full range</button>
+      <div class="more" id="more">
+        <button type="button" id="more-btn" aria-expanded="false" aria-controls="more-pop">More <span class="caret" aria-hidden="true">&#9662;</span></button>
+        <div id="more-pop" class="more-pop" role="group" aria-label="More options" hidden>
+          <div class="more-row"><span class="more-label">Scale</span>
+            <div class="seg" role="group" aria-label="Colour scale" id="cb-scale">
+              <button type="button" data-scale="linear" aria-pressed="true">Linear</button>
+              <button type="button" data-scale="log" aria-pressed="false">Log</button>
+            </div></div>
+          <div class="more-row"><span class="more-label">Range</span>
+            <div class="seg" role="group" aria-label="Colour range" id="cb-range">
+              <button type="button" data-range="robust" aria-pressed="true"
+                title="Colours span the 1st to 99th percentile; values beyond take the end colours">1–99%</button>
+              <button type="button" data-range="full" aria-pressed="false" title="Colours span every value">Full range</button>
+            </div></div>
+          <label class="field small" id="frames-opt" title="A thin frame round each tile in its colour-scale colour" hidden><input type="checkbox" id="img-frames" checked> Colour frames on the tiles</label>
+        </div>
       </div>
       <span class="spacer"></span>
       <span id="umap-status" class="muted small"></span>
@@ -58,8 +70,19 @@
           <div class="tt-text"></div>
         </div>
         <div id="umap-empty" class="empty" hidden></div>
-        <div class="axis-x" aria-hidden="true">UMAP 1 &rarr;</div>
-        <div class="axis-y" aria-hidden="true">UMAP 2 &rarr;</div>
+        <div class="axis-sel picker" id="ax-y" data-axis="y">
+          <span class="ax-name" aria-hidden="true">y</span>
+          <button type="button" class="ax-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="cb-pop"
+            aria-label="y axis"><span class="ax-label">UMAP 2</span><span class="ax-unit"></span><span class="caret" aria-hidden="true">&#9662;</span></button>
+          <button type="button" class="ax-log" id="ax-y-log" aria-pressed="false" title="Log scale on the y axis" hidden>log</button>
+        </div>
+        <div class="axis-sel picker" id="ax-x" data-axis="x">
+          <span class="ax-name" aria-hidden="true">x</span>
+          <button type="button" class="ax-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="cb-pop"
+            aria-label="x axis"><span class="ax-label">UMAP 1</span><span class="ax-unit"></span><span class="caret" aria-hidden="true">&#9662;</span></button>
+          <button type="button" class="ax-log" id="ax-x-log" aria-pressed="false" title="Log scale on the x axis" hidden>log</button>
+        </div>
+        <p id="plane-note" class="plane-note" role="status" hidden></p>
         <p class="hint">Drag to pan · scroll to zoom · zoom in for thumbnails · click for details</p>
       </div>
       <aside id="panel" class="panel" aria-label="Object details" aria-live="polite">
@@ -69,9 +92,12 @@
             stamps (VIS, Y, J, H). Similar-looking objects land close together.</p>
           <ul class="help">
             <li>Hover a point to see its colour thumbnail (R = H, G = Y + J, B = VIS).</li>
-            <li>Colour the points by any catalogue column: open <em>Colour by</em> and type to search, for example
+            <li>Colour the points by any catalogue column: open <em>Colour</em> and type to search, for example
               &ldquo;stellar mass&rdquo;, &ldquo;sersic&rdquo; or &ldquo;g &minus; r&rdquo;.</li>
             <li>Zoom in (scroll, or the + button) and the points turn into thumbnails; each frame keeps the colour scale.</li>
+            <li><em>Images</em> tiles the plane with thumbnails, one object per tile; zoom in for more of them.</li>
+            <li>The <em>x</em> and <em>y</em> buttons on the plot put any catalogue column on an axis, for example
+              size against magnitude.</li>
             <li>Click a point for details. Objects in the morphology sample (<span id="n-morph">&mdash;</span>) show
               our S&eacute;rsic fits (AstroPhot) and non-parametric statistics against Euclid Q1.</li>
           </ul>
@@ -94,8 +120,8 @@
       <button type="button" id="f-clear" class="ghost">Clear filters</button>
       <span class="spacer"></span>
       <div class="seg" role="group" aria-label="Layout">
-        <button type="button" data-view="table" aria-pressed="true">Table</button>
-        <button type="button" data-view="grid" aria-pressed="false">Grid</button>
+        <button type="button" data-view="table" aria-pressed="true" data-icon="rows">Table</button>
+        <button type="button" data-view="grid" aria-pressed="false" data-icon="cards">Grid</button>
       </div>
       <div class="seg" role="group" aria-label="Image">
         <button type="button" data-img="rgb" aria-pressed="true">RGB</button>

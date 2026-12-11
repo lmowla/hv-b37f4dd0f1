@@ -87,3 +87,12 @@ export function dateRange(a, b) {
 export function daysBetween(a, b) {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400e3);
 }
+
+/**
+ * Whether the main view leaves a telescope's lane out: its status is "not observable" (the target never comes
+ * within its limits in the planning horizon, or is outside its pointing constraints). Surveys without data
+ * ("No data") and telescopes with data keep their lanes.
+ */
+export function isHiddenLane(s) {
+  return !!s && s.status === 'off' && !(s.v && s.v.survey);
+}

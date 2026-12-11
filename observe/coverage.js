@@ -60,7 +60,7 @@ export function renderCoverage(host, state) {
   legend(host, [
     { kind: 'bar', color: 'var(--accent)', label: 'imaging' },
     { kind: 'bar', color: 'var(--series-2)', label: 'spectroscopy (incl. IFU, slitless, interferometry)' },
-    { kind: 'bar', color: 'rgba(156, 156, 156, 0.35)', label: 'ground: outside the atmospheric windows' },
+    { kind: 'bar', color: 'var(--off-window)', label: 'ground: outside the atmospheric windows' },
     { kind: 'swatch', color: 'var(--ink)', label: 'line covered' },
     { kind: 'swatch', color: 'transparent', border: 'var(--ink)', label: 'covered, but in an atmospheric absorption band' },
   ]);
@@ -108,7 +108,7 @@ function draw(host, state, facIds, z, table) {
         const x0 = lx(Math.max(a, X_MIN));
         const x1 = lx(Math.min(b, X_MAX));
         if (x1 <= x0) continue;
-        svg('rect', { x: x0, y, width: Math.max(1.5, x1 - x0), height: trackH, rx: 2, fill: ok ? color : 'rgba(156, 156, 156, 0.35)' }, root);
+        svg('rect', { x: x0, y, width: Math.max(1.5, x1 - x0), height: trackH, rx: 2, fill: ok ? color : 'var(--off-window)' }, root);
       }
     }
   });
