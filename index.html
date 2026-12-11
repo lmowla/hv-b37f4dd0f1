@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-hive · Euclid test viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><strong>e-hive</strong><span>Euclid test viewer</span></div>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tab-umap" aria-controls="view-umap" aria-selected="true">UMAP manifold</button>
+    <button type="button" role="tab" id="tab-sparkly" aria-controls="view-sparkly" aria-selected="false" tabindex="-1">Sparkly lenses</button>
+  </nav>
+  <span id="export-info" class="top-end muted small"></span>
+</header>
+
+<main>
+  <section id="view-umap" class="view" role="tabpanel" aria-labelledby="tab-umap">
+    <div class="toolbar">
+      <span class="field" id="cb-label">Colour by</span>
+      <div class="picker" id="picker">
+        <button type="button" id="cb-button" class="picker-btn" aria-haspopup="listbox" aria-expanded="false"
+          aria-controls="cb-pop" aria-labelledby="cb-label cb-current"><span id="cb-current">VIS magnitude</span><span class="caret" aria-hidden="true">&#9662;</span></button>
+        <div id="cb-pop" class="picker-pop" hidden>
+          <input type="search" id="cb-search" role="combobox" aria-expanded="true" aria-controls="cb-list"
+            aria-autocomplete="list" aria-label="Search columns" placeholder="Search columns" autocomplete="off" spellcheck="false">
+          <div id="cb-list" class="picker-list" role="listbox" aria-label="Colour by"></div>
+          <p id="cb-foot" class="picker-foot muted small"></p>
+        </div>
+      </div>
+      <div class="seg" role="group" aria-label="Colour scale" id="cb-scale">
+        <button type="button" data-scale="linear" aria-pressed="true">Linear</button>
+        <button type="button" data-scale="log" aria-pressed="false">Log</button>
+      </div>
+      <div class="seg" role="group" aria-label="Colour range" id="cb-range">
+        <button type="button" data-range="robust" aria-pressed="true"
+          title="Colours span the 1st to 99th percentile; values beyond take the end colours">1–99%</button>
+        <button type="button" data-range="full" aria-pressed="false" title="Colours span every value">Full range</button>
+      </div>
+      <span class="spacer"></span>
+      <span id="umap-status" class="muted small"></span>
+      <div class="btn-group" role="group" aria-label="Zoom">
+        <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+        <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="zoom-reset">Reset</button>
+      </div>
+    </div>
+    <div class="toolbar sub legend-row"><div id="legend" class="legend" aria-live="polite"></div></div>
+    <div class="umap-body">
+      <div class="plot-wrap">
+        <canvas id="plot" role="img" aria-label="UMAP of the patch: each point is a galaxy or a point-like control object, placed by the similarity of its image stamps."></canvas>
+        <div id="tooltip" class="tooltip" hidden>
+          <canvas width="128" height="128" aria-hidden="true"></canvas>
+          <div class="tt-text"></div>
+        </div>
+        <div id="umap-empty" class="empty" hidden></div>
+        <div class="axis-x" aria-hidden="true">UMAP 1 &rarr;</div>
+        <div class="axis-y" aria-hidden="true">UMAP 2 &rarr;</div>
+        <p class="hint">Drag to pan · scroll to zoom · zoom in for thumbnails · click for details</p>
+      </div>
+      <aside id="panel" class="panel" aria-label="Object details" aria-live="polite">
+        <div id="panel-help">
+          <h2>Explore the manifold</h2>
+          <p>Each point is a galaxy or a point-like control object, placed by a UMAP of its four-band Euclid image
+            stamps (VIS, Y, J, H). Similar-looking objects land close together.</p>
+          <ul class="help">
+            <li>Hover a point to see its colour thumbnail (R = H, G = Y + J, B = VIS).</li>
+            <li>Colour the points by any catalogue column: open <em>Colour by</em> and type to search, for example
+              &ldquo;stellar mass&rdquo;, &ldquo;sersic&rdquo; or &ldquo;g &minus; r&rdquo;.</li>
+            <li>Zoom in (scroll, or the + button) and the points turn into thumbnails; each frame keeps the colour scale.</li>
+            <li>Click a point for details. Objects in the morphology sample (<span id="n-morph">&mdash;</span>) show
+              our S&eacute;rsic fits (AstroPhot) and non-parametric statistics against Euclid Q1.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="view-sparkly" class="view" role="tabpanel" aria-labelledby="tab-sparkly" hidden>
+    <div class="toolbar filters">
+      <input type="search" id="f-search" placeholder="Search ID or name" aria-label="Search by ID or name">
+      <label class="field">Keck max alt &ge; <input type="number" id="f-keck" min="0" max="90" step="5" placeholder="any"> &deg;</label>
+      <label class="field">JWST window &ge; <input type="number" id="f-jwst" min="0" max="365" step="10" placeholder="any"> d</label>
+      <label class="field">&mu; &ge; <input type="number" id="f-mu" min="0" step="1" placeholder="any"></label>
+      <label class="field" title="Source clumps in the ECLIPSE lens model">Model clumps &ge; <input type="number" id="f-clumps" min="0" step="1" placeholder="any"></label>
+      <label class="field">Grade <select id="f-grade">
+        <option value="">All</option><option value="none">Ungraded</option>
+        <option>A</option><option>B</option><option>C</option><option>junk</option>
+      </select></label>
+      <button type="button" id="f-clear" class="ghost">Clear filters</button>
+      <span class="spacer"></span>
+      <div class="seg" role="group" aria-label="Layout">
+        <button type="button" data-view="table" aria-pressed="true">Table</button>
+        <button type="button" data-view="grid" aria-pressed="false">Grid</button>
+      </div>
+      <div class="seg" role="group" aria-label="Image">
+        <button type="button" data-img="rgb" aria-pressed="true">RGB</button>
+        <button type="button" data-img="vis" aria-pressed="false">VIS</button>
+      </div>
+    </div>
+    <div class="toolbar sub">
+      <span id="sp-count" class="muted"></span>
+      <span id="sp-flash" class="flash" role="status"></span>
+      <span class="spacer"></span>
+      <span id="grader-label" class="muted"></span>
+      <button type="button" id="grader-change" class="ghost small">Change name</button>
+      <button type="button" id="export-csv" class="primary">Export grades CSV</button>
+    </div>
+    <details id="cf-note" class="cf-note" open hidden></details>
+    <div id="sp-body" class="sp-body"></div>
+    <details class="caveat">
+      <summary>Observability values are approximate. How they are computed, and how grading works</summary>
+      <p>Keck (Mauna Kea, latitude +19.8&deg;): maximum altitude = 90&deg; &minus; |Dec &minus; 19.8&deg;|; the months are
+        those in which the target is within &plusmn;4 h of the meridian at local midnight. JWST: days per year in the
+        field of regard &asymp; 100 + 265&nbsp;|&beta;|/85 from the ecliptic latitude &beta;; |&beta;| &gt; 85&deg; is the
+        continuous viewing zone (CVZ, all year). Check exact windows with the JWST General Target Visibility Tool and
+        the Keck planning tools before proposing.</p>
+      <p>Grades and notes are saved in this browser only. Use <em>Export grades CSV</em> and send the file on; a
+        second click on a grade clears it, and the export records the clearing so the merged table drops that grade.</p>
+    </details>
+  </section>
+</main>
+
+<dialog id="grader-dialog" aria-labelledby="grader-title">
+  <form method="dialog">
+    <h2 id="grader-title">Who is grading?</h2>
+    <p class="muted">Your name is saved in this browser and written into every row of the grades CSV.</p>
+    <input id="grader-input" name="grader" autocomplete="name" aria-label="Your name" required>
+    <menu>
+      <button type="button" id="grader-cancel" class="ghost">Cancel</button>
+      <button type="submit" value="ok" class="primary">Save</button>
+    </menu>
+  </form>
+</dialog>
+<dialog id="cand-dialog" class="cand" aria-labelledby="cand-title">
+  <div class="cand-head">
+    <div class="cand-title"><h2 id="cand-title" class="mono"></h2><div id="cand-sub" class="muted small"></div></div>
+    <label class="field"><input type="checkbox" id="cand-overlay" checked> Show clump circles</label>
+    <button type="button" id="cand-close" class="ghost close" aria-label="Close">&times;</button>
+  </div>
+  <div id="cand-body"></div>
+</dialog>
+<script src="colourby.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

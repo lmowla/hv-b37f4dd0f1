@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-hive · Observe</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="observe/observe.css">
+<script src="observe/vendor/astronomy-engine/astronomy.browser.min.js"></script>
+<script type="module" src="observe/main.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><a href="index.html"><strong>e-hive</strong></a><span>Observe: follow-up planner</span></div>
+  <form id="lookup" role="search" autocomplete="off">
+    <input id="q" name="q" type="search" aria-label="Target name or coordinates"
+      placeholder="Name or coordinates: Abell 2744 · 150.1 2.2 · 10:00:28.6 +02:12:21" spellcheck="false">
+    <button type="submit" class="primary">Plan</button>
+  </form>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tab-plan" aria-controls="view-plan" aria-selected="true">Planner</button>
+    <button type="button" role="tab" id="tab-instruments" aria-controls="view-instruments" aria-selected="false" tabindex="-1">Instruments</button>
+  </nav>
+</header>
+
+<main>
+  <div id="status" class="status" aria-live="polite"></div>
+
+  <section id="view-plan" role="tabpanel" aria-labelledby="tab-plan">
+    <div id="empty" class="empty-state" hidden>
+      <h2>Plan follow-up for any position</h2>
+      <p>Type a name or coordinates above, or open this page from the hive with the Observe button. The page shows when
+        JWST, HST, Keck, Gemini and ALMA can observe the target, what data already exist, and how to propose.</p>
+      <p>Examples:
+        <a href="observe.html?ra=56.1260019252&amp;dec=-29.3338367671&amp;name=EUCL-DR1-L012622&amp;z=0.67&amp;zkind=lens&amp;mags=VIS:21.1,Y:19.8,J:19.42,H:19.05">a sparkly lens (EUCL-DR1-L012622)</a> ·
+        <a href="observe.html?ra=63&amp;dec=-48&amp;name=UMAP%20patch%20centre">the UMAP patch centre</a> ·
+        <a href="observe.html?ra=3.5875&amp;dec=-30.3972&amp;name=Abell%202744">Abell 2744</a></p>
+      <p class="small">URL contract: <span class="mono">observe.html?ra=&lt;deg&gt;&amp;dec=&lt;deg&gt;&amp;name=&amp;id=&amp;z=&amp;zkind=spec|phot|lens|none&amp;mags=band:mag,…&amp;src=</span></p>
+    </div>
+
+    <div id="plan" hidden>
+      <div id="target"></div>
+      <div class="controls" role="group" aria-label="Planning settings">
+        <label class="field">Night of <input type="date" id="date"></label>
+        <label class="field">Airmass <select id="am"></select></label>
+        <span class="field" id="dark-label">Darkness</span>
+        <div class="seg" role="group" aria-labelledby="dark-label" id="dark">
+          <button type="button" data-sun="-18" aria-pressed="true" title="Sun more than 18° below the horizon">Astronomical (−18°)</button>
+          <button type="button" data-sun="-12" aria-pressed="false" title="Sun more than 12° below the horizon: the Keck and Gemini night">Nautical (−12°)</button>
+        </div>
+        <label class="field"><input type="checkbox" id="extras"> Other Maunakea telescopes</label>
+        <button type="button" id="copy" class="ghost">Copy link</button>
+      </div>
+
+      <section class="panel" id="p-summary" aria-labelledby="h-summary">
+        <header><h2 id="h-summary">At a glance</h2>
+          <span class="muted small">Ground: usable hours at airmass within the limit and above the pointing limit. Space: schedulable days. * = the period runs past the 18-month strip.</span></header>
+        <div id="summary-body"></div>
+      </section>
+
+      <section class="panel" id="p-night" aria-labelledby="h-night">
+        <header><h2 id="h-night">Altitude through the night</h2>
+          <div class="seg" role="group" aria-label="Facility" id="night-pick"></div></header>
+        <div id="night-info"></div>
+        <div id="night-legend"></div>
+        <div class="chart" id="night-chart"></div>
+        <div id="night-notes"></div>
+        <div id="night-table"></div>
+      </section>
+
+      <section class="panel" id="p-strip" aria-labelledby="h-strip">
+        <header><h2 id="h-strip">Usable hours per night, next 18 months</h2><span id="strip-status" class="muted small"></span></header>
+        <div id="strip-legend"></div>
+        <div class="chart" id="strip-chart"></div>
+        <p class="caveat">Each night runs from local noon to local noon. Optical and infrared: hours with the Sun below the darkness limit and the target within the pointing and airmass limits. ALMA counts day and night (its night is 19:00–07:00 Chilean time); the February shutdown has no observing, and the configuration schedule is subject to change. Semester totals marked * are partial.</p>
+        <div id="strip-table"></div>
+      </section>
+
+      <section class="panel" id="p-space" aria-labelledby="h-space">
+        <header><h2 id="h-space">JWST and HST windows, next 3 years</h2></header>
+        <div id="space-legend"></div>
+        <div class="chart" id="space-chart"></div>
+        <div id="space-notes"></div>
+        <div id="space-table"></div>
+      </section>
+
+      <section class="panel" id="p-data" aria-labelledby="h-data">
+        <header><h2 id="h-data">Existing observations</h2></header>
+        <div id="data-body"></div>
+      </section>
+
+      <section class="panel" id="p-coverage" aria-labelledby="h-coverage">
+        <header><h2 id="h-coverage">Wavelength coverage and redshifted lines</h2></header>
+        <div id="coverage-body"></div>
+      </section>
+
+      <section class="panel" id="p-ao" aria-labelledby="h-ao">
+        <header><h2 id="h-ao">Adaptive optics: guide stars</h2></header>
+        <div id="ao-body"></div>
+      </section>
+
+      <section class="panel" id="p-proposals" aria-labelledby="h-proposals">
+        <header><h2 id="h-proposals">Proposals: periods, deadlines and access</h2>
+          <span class="muted small">Deadlines and availability change: check the official page before proposing.</span></header>
+        <div id="proposals-body"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="view-instruments" role="tabpanel" aria-labelledby="tab-instruments" hidden>
+    <section class="panel" aria-labelledby="h-ins">
+      <header><h2 id="h-ins">Instruments and modes</h2><span id="ins-count" class="muted small"></span></header>
+      <div class="controls" role="group" aria-label="Filter instruments">
+        <label class="field">Wavelength <input type="number" id="ins-wl" min="0" step="any" placeholder="e.g. 2.2"></label>
+        <select id="ins-unit" aria-label="Unit">
+          <option value="um">µm</option><option value="nm">nm</option><option value="A">Å</option>
+          <option value="mm">mm</option><option value="GHz">GHz</option>
+        </select>
+        <select id="ins-mode" aria-label="Mode"></select>
+        <select id="ins-fac" aria-label="Facility"></select>
+        <label class="field"><input type="checkbox" id="ins-offered"> Offered now</label>
+        <input type="search" id="ins-text" placeholder="Search" aria-label="Search instruments">
+        <button type="button" id="ins-reset" class="ghost">Reset</button>
+      </div>
+      <div id="ins-table"></div>
+      <div id="ins-extras"></div>
+    </section>
+  </section>
+
+  <footer class="page">
+    <p>Facility values were read from official pages on <span id="verified">–</span>; every entry links its source, and values that could not be confirmed are marked unverified. Deadlines, instrument availability and schedules change: check the official page before proposing.</p>
+    <p>Ephemerides: <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> 2.1.19 (MIT), checked against astropy, astroplan and jwst_gtvt. Archive searches run in your browser. What leaves the page: the coordinates, sent to ESASky and to GAVO (Gaia DR3 stars), and to an archive when you open one of its links; and any object name you type in the lookup box, sent to CDS Sesame to resolve it.</p>
+  </footer>
+</main>
+</body>
+</html>

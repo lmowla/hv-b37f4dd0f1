@@ -1,0 +1,6 @@
+Astronomy Engine 2.1.19 (MIT), https://github.com/cosinekitty/astronomy
+File: astronomy.browser.min.js, unmodified, from the npm package astronomy-engine@2.1.19
+Tarball: https://registry.npmjs.org/astronomy-engine/-/astronomy-engine-2.1.19.tgz
+Tarball sha1: 41b9fd2afb7eba3485e3803cbd9033011f8557af (matches the registry's dist.shasum)
+Tarball sha512 (base64): 8yWKNf7UeNbH458h3sAJ6ZgAjE5jTXp/mNNRFoC20j2SHwZIjAQeEsBB2Q3uCFRaTCCJRv33K2XhkhZQMXoX6w==
+Vendored 2026-12-10. The bundle is a UMD: browsers get globalThis.Astronomy; Node can require() it.
