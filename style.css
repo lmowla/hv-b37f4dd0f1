@@ -265,6 +265,16 @@ a.observe {
 a.observe .icon { width: 16px; height: 16px; }
 a.observe:hover { text-decoration: underline; }
 .p-title a.observe { margin-top: 6px; }
+/* Show on sky: the sky map (sky.html) centred on the object, in the same tab */
+a.sky-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--accent-text); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+a.sky-link .icon { width: 16px; height: 16px; }
+a.sky-link:hover { text-decoration: underline; }
+.obj-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+.p-title .obj-links { display: flex; margin-top: 6px; }
+.sp-table .obj-links { flex-wrap: nowrap; }  /* one line: the rows keep their height */
 .close { padding: 0 8px; font-size: 20px; line-height: 1.2; color: var(--ink-2); }
 .tiles { display: grid; gap: 6px; }
 .tiles.four { grid-template-columns: repeat(4, 1fr); }
@@ -424,3 +434,4 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; pad
 /* link to the build reports (reports/index.html, published beside the site) */
 .reports-link { display: inline-flex; align-items: center; gap: 6px; align-self: center; font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .reports-link:hover { color: var(--ink); }
+.page-links { display: inline-flex; align-items: center; gap: 18px; align-self: center; }

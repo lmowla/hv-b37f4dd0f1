@@ -1,0 +1,143 @@
+/* e-hive sky map: a full-window map under a slim header, with FitsMap-style controls on it. The page palette
+   is style.css's (cream, off-white, ink, terracotta); on the dark sky, controls and readouts sit on off-white or
+   warm near-black chips. */
+.sky-page header.top { gap: 24px; height: 48px; }
+.sky-page .brand { color: inherit; text-decoration: none; }
+.sky-nav { gap: 20px; }
+.sky-nav .icon { width: 16px; height: 16px; }
+
+.sky-main { position: relative; flex: 1; min-height: 0; background: var(--plot-dark); overflow: hidden; }
+#sky.sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Aladin's own UI: everything is ours except its logo, which its terms of use ask to keep at the bottom right */
+.sky .aladin-status-bar, .sky .aladin-location, .sky .aladin-fov, .sky .aladin-frame-control { display: none !important; }
+
+/* the control stack, top left */
+.sky-controls {
+  position: absolute; z-index: 10; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px;
+}
+.ctl {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(20, 18, 16, 0.25);
+}
+.ctl:hover { background: var(--bg); }
+.ctl[aria-expanded="true"] { color: var(--accent-text); box-shadow: inset 0 0 0 1.5px var(--accent), 0 2px 8px rgba(20, 18, 16, 0.25); }
+.ctl .icon { width: 20px; height: 20px; }
+.ctl-gap { height: 4px; }
+
+/* the panels the controls open, beside the stack */
+.sky-pop {
+  position: absolute; z-index: 11; top: 12px; left: 58px; width: 340px; max-width: calc(100vw - 80px);
+  max-height: calc(100% - 80px); overflow-y: auto; padding: 12px 14px;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(20, 18, 16, 0.35);
+}
+.sky-pop p { margin: 0 0 8px; }
+.sky-pop.about { width: 420px; font-size: 12.5px; }
+.pop-head {
+  margin: 4px 0 6px !important; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-2);
+}
+#search-form { display: flex; gap: 6px; margin-bottom: 8px; }
+#search-form input { flex: 1; width: auto; min-width: 0; }
+.opt-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.opt {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 6px 8px; text-align: left;
+  border-radius: 6px; cursor: pointer;
+}
+.opt:hover { background: var(--wash); }
+.opt input[type="checkbox"] { width: auto; margin: 3px 0 0; accent-color: var(--accent); }
+.opt-label { flex: 1; min-width: 0; line-height: 1.4; }
+.opt-desc { display: block; }
+.radio {
+  flex: none; width: 14px; height: 14px; margin-top: 3px; border: 1.5px solid var(--line-strong); border-radius: 50%;
+}
+.opt[aria-checked="true"] .radio { border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--surface); background: var(--accent); }
+.opt[aria-checked="true"] .opt-label { font-weight: 600; }
+.opt[aria-checked="true"] .opt-label .muted { font-weight: 400; }
+.swatch { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: var(--plot-dark); }
+.swatch .icon { width: 18px; height: 18px; }
+
+/* a note across the top of the map: offline, an unknown id, a bad link */
+.sky-note {
+  position: absolute; z-index: 9; top: 12px; left: 50%; transform: translateX(-50%); width: min(620px, calc(100% - 140px));
+  padding: 8px 14px; font-size: 13px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(20, 18, 16, 0.3);
+}
+
+/* bottom left: the scale bar over the cursor's position and the layer */
+.sky-readout {
+  position: absolute; z-index: 8; left: 12px; bottom: 10px; display: flex; flex-direction: column; align-items: flex-start;
+  gap: 4px; pointer-events: none;
+}
+.scalebar { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 4px; background: rgba(36, 33, 31, 0.75); }
+.scalebar i { display: block; height: 5px; border: 1.5px solid #efeae0; border-top: 0; }
+.scalebar span { font-size: 12px; color: #efeae0; font-variant-numeric: tabular-nums; }
+.cursor-pos {
+  padding: 3px 8px; font-size: 12px; color: #efeae0; background: rgba(36, 33, 31, 0.75); border-radius: 4px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.layer-name { margin-left: 8px; color: #c9c0b4; font-family: var(--font); }
+
+/* bottom right: the credit line, left of Aladin's logo */
+.sky-credit {
+  position: absolute; z-index: 8; right: 96px; bottom: 8px; max-width: calc(100% - 520px); margin: 0;
+  padding: 2px 8px; font-size: 11px; line-height: 1.4; color: #c9c0b4; text-align: right;
+  background: rgba(36, 33, 31, 0.7); border-radius: 4px;
+}
+/* below 1600 px the cursor line (up to about 760 px with the stamps note) would run into the credit: the credit
+   goes up a row, beside the scale bar, which is never wider than about 340 px */
+@media (max-width: 1599px) {
+  .sky-credit { right: 8px; bottom: 40px; max-width: calc(100% - 380px); }
+}
+
+/* the popup: catalogue information beside its marker */
+.sky-popup {
+  position: absolute; z-index: 12; top: 16px; left: 16px; width: 330px; max-height: calc(100% - 32px); overflow-y: auto;
+  padding: 10px 14px 12px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 36px rgba(20, 18, 16, 0.4);
+}
+.pk-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.pk-label {
+  margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2);
+}
+.pk-close { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; color: var(--ink-2); }
+.pk-close .icon { width: 16px; height: 16px; }
+.pk-top { display: flex; gap: 12px; align-items: flex-start; }
+.pk-thumb { flex: none; display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; border-radius: 8px; background: var(--plot-dark); }
+.pk-thumb canvas, .pk-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pk-title { flex: 1; min-width: 0; }
+.pk-title h2 { margin: 0 0 2px; font-size: 15px; }
+.pk-id { word-break: break-all; color: var(--ink-2); }
+.pk-pos { font-size: 12px; font-variant-numeric: tabular-nums; }
+.pk-nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 14px; margin: 12px 0 6px; }
+.pk-num b { display: block; font-size: 17px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pk-num span { font-size: 11.5px; color: var(--ink-2); }
+.pk-z { margin: 6px 0 8px; font-size: 13px; }
+.pk-links { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 8px; border-top: 1px solid var(--line); }
+.pk-link { display: inline-flex; align-items: center; gap: 5px; color: var(--accent-text); font-weight: 600; text-decoration: none; }
+.pk-link .icon { width: 16px; height: 16px; }
+.pk-link:hover { text-decoration: underline; }
+details.pk-more { margin-top: 8px; }
+details.pk-more > summary { cursor: pointer; font-size: 12px; color: var(--ink-2); }
+details.pk-more > summary:hover { color: var(--ink); }
+.pk-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0 0; font-size: 12px; }
+.pk-facts dt { color: var(--ink-2); }
+.pk-facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .sky-page header.top { gap: 12px; padding: 0 12px; }
+  .sky-page .brand span { display: none; }
+  .sky-nav { gap: 12px; font-size: 13px; }
+  .sky-nav .reports-link { font-size: 13px; }
+  .sky-nav .icon { display: none; }
+  .sky-pop, .sky-pop.about { left: 56px; width: calc(100vw - 68px); }
+  /* phone: the credit takes the bottom edge; the scale bar and the cursor line (wrapping) sit above it */
+  .sky-credit { left: 8px; right: 64px; bottom: 8px; max-width: none; font-size: 10.5px; text-align: left; }  /* logo: right */
+  .sky-readout { bottom: 66px; max-width: calc(100% - 24px); }
+  .cursor-pos { white-space: normal; font-size: 11px; }
+  .layer-name { display: none; }
+  .sky-note { width: calc(100% - 70px); left: 58px; transform: none; }
+  .sky-popup { top: auto !important; left: 8px !important; right: 8px; bottom: 8px; width: auto; max-height: 62%; }
+}

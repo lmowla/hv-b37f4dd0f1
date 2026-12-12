@@ -51,6 +51,7 @@ const ICONS = {
   scope: '<path d="M4.5 12.5l11.5-5 1.6 3.6-11.5 5z"/><path d="M16 7.5l2.6-1.1 1.6 3.6-2.6 1.1"/>'
     + '<path d="M11.2 14.1 8 20.5M12.6 13.5l3.4 7"/>',
   rows: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+  sky: '<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.6" ry="8"/><path d="M4 12h16"/>',
   cards: '<rect x="4" y="4" width="7" height="16" rx="1.5"/><rect x="13" y="4" width="7" height="16" rx="1.5"/>',
 };
 function icon(name) {
@@ -108,26 +109,15 @@ const scaleLegend = (stops, ticks, ends) => h('span', {class: 'lg-scale'},
     h('span', {class: 'lg-ticks'}, ticks.map((t) => h('span', {}, t)))),
   ends && h('span', {class: 'lg-end'}, ends[1]));
 
-// ---------- Observe link: opens the follow-up planner (observe.html) on one target ----------
-// URL contract: section 2 of the follow-up tool's design spec (2026-12-10), which lives in the e-hive
-// repository, not on this site. The id stays
-// the exported string throughout: Euclid object ids exceed 2^53, beyond what a JS number holds.
-function observeUrl({ra, dec, name, id, z, zkind, mags, src, zsrc}) {
-  const q = new URLSearchParams({ra: ra.toFixed(6), dec: dec.toFixed(6)});
-  if (name) q.set('name', name);
-  if (id != null) q.set('id', String(id));
-  const hasZ = z != null && Number.isFinite(z);
-  if (hasZ) q.set('z', String(z));
-  q.set('zkind', hasZ ? zkind : 'none');
-  const m = Object.entries(mags || {}).filter(([, v]) => v != null && Number.isFinite(v));
-  if (m.length) q.set('mags', m.map(([band, v]) => `${band}:${v.toFixed(2)}`).join(','));
-  q.set('src', src);
-  if (zsrc != null && Number.isFinite(zsrc)) q.set('zsrc', String(zsrc));
-  return `observe.html?${q}`;
-}
+// ---------- Observe and Show on sky links (observeUrl, skyUrl: links.js, loaded first) ----------
+// The id stays the exported string throughout: Euclid object ids exceed 2^53, beyond what a JS number holds.
 const observeLink = (t) => (t.ra == null || t.dec == null ? null
   : h('a', {class: 'observe', href: observeUrl(t), target: '_blank', rel: 'noopener',
     title: `Plan follow-up observations of ${t.name} (opens the planner in a new tab)`}, icon('scope'), 'Observe ↗'));
+// the sky map (sky.html) centred on the object, its popup open
+const skyLink = (t) => (t.ra == null || t.dec == null ? null
+  : h('a', {class: 'sky-link', href: skyUrl({ra: t.ra, dec: t.dec, id: t.id}),
+    title: `Show ${t.name} on the Euclid sky map`}, icon('sky'), 'Show on sky'));
 
 function showTab(name) {
   for (const t of ['umap', 'sparkly']) {
@@ -206,6 +196,7 @@ async function initUmap() {
   U.order = Int32Array.from(U.pts, (_, i) => i);
   colourBy(CB.cols.has(CB.key) ? CB.key : CB.cols.keys().next().value);
   resize();
+  if (DEEP_ID != null) selectById(DEEP_ID);
   await initCatalog();
   const want = ['x', 'y'].map((a) => st.get(a) && {a, key: st.get(a), log: st.get(`${a}log`)});
   if (want.some(Boolean)) await setAxes(want.filter(Boolean));
@@ -726,6 +717,15 @@ function showTip(i, mx, my) {
 }
 
 // ---------- object panel ----------
+// A deep link, index.html#id=<id> (the sky map's "Open in explorer"): centre the plane on the object and
+// open its panel. A lens id opens the candidate panel instead (initSparkly).
+function selectById(id) {
+  const i = U.pts.findIndex((p) => p.id === id);
+  if (i < 0 || !U.view) return false;
+  if (U.X[i] === U.X[i] && U.Y[i] === U.Y[i]) Object.assign(U.view, {cx: U.X[i], cy: U.Y[i]});
+  select(i);
+  return true;
+}
 function select(i) {
   U.sel = i;
   redraw();
@@ -742,7 +742,10 @@ async function openPanel(i) {
   const sprite = h('canvas', {width: 224, height: 224, class: 'sprite', role: 'img', 'aria-label': `Thumbnail of ${p.id}`});
   const sx = sprite.getContext('2d');
   sx.imageSmoothingQuality = 'high';
-  blit(sx, p.sprite_idx, 0, 0, 224);
+  if (!blit(sx, p.sprite_idx, 0, 0, 224)) {  // its sheet is still loading (a deep link): draw it once in
+    const im = U.sheets[Math.floor(p.sprite_idx / U.meta.per_sheet)];
+    if (im) im.addEventListener('load', () => blit(sx, p.sprite_idx, 0, 0, 224), {once: true});
+  }
   // z: a spec-z only where it agrees with the photo-z (the exporter decides), else the photo-z
   const observe = observeLink({ra: p.ra, dec: p.dec, name: `${kind} ${p.id}`, id: p.id, z: p.z, zkind: p.zkind,
     mags: p.mags, src: 'hive-umap'});
@@ -750,7 +753,8 @@ async function openPanel(i) {
     h('div', {class: 'p-title'}, h('h2', {}, kind),
       h('div', {class: 'mono small'}, p.id),
       h('div', {class: 'muted small'}, `RA ${fmt(p.ra, 5)}°, Dec ${fmt(p.dec, 5)}°`),
-      observe && h('div', {class: 'small'}, observe)),
+      observe && h('div', {class: 'small obj-links'}, observe, skyLink({ra: p.ra, dec: p.dec, id: p.id,
+        name: `${kind} ${p.id}`}))),
     h('button', {type: 'button', class: 'ghost close', 'aria-label': 'Close details', onclick: () => select(-1)}, '×')));
   // the picture, then three or four key numbers; the rest one click away
   panel.append(keyNumbers(p.morph
@@ -835,6 +839,8 @@ const S = {rows: [], sort: {key: 'rank', dir: 1}, view: 'table', img: 'rgb', gra
 // to the planner: the lens z is the deflector's (zkind=lens), and the magnitudes are the arc's, as shown here
 const sparklyObserve = (r) => observeLink({ra: r.ra, dec: r.dec, name: r.uid, id: r.uid, z: r.lens_z, zkind: 'lens',
   mags: {VIS: r.arc_mag_vis, H: r.arc_mag_h}, src: 'hive-sparkly'});
+const sparklySky = (r) => skyLink({ra: r.ra, dec: r.dec, id: r.uid, name: r.uid});
+const sparklyLinks = (r) => h('span', {class: 'obj-links'}, sparklyObserve(r), sparklySky(r));
 // The export's notes on a candidate's stamps (stamp_notes in scripts/export_viz.py), as warning chips
 const STAMP_NOTE_TIPS = {
   'VIS stamp clipped at a tile edge': 'The VIS stamp is cut by the edge of its MER tile, so it holds only part of the '
@@ -852,7 +858,7 @@ const COLS = [  // sort key (null: not sortable), header, tooltip, cell
     (r) => thumb(r, 'sm')],
   ['uid', 'Candidate', 'ECLIPSE identifier; RA, Dec in degrees; Observe opens the follow-up planner',
     (r) => [h('div', {class: 'mono'}, r.uid), h('div', {class: 'muted small'}, `${fmt(r.ra, 4)}, ${fmt(r.dec, 4)}`),
-      h('div', {class: 'small'}, sparklyObserve(r)), stampNotes(r)]],
+      h('div', {class: 'small'}, sparklyLinks(r)), stampNotes(r)]],
   ['mu', 'μ', 'Magnification from the ECLIPSE lens model', (r) => fmt(r.mu, 1)],
   ['n_clumps', 'Model clumps', 'Source clumps in the ECLIPSE lens model (not the VIS clump finder\'s count)',
     (r) => String(r.n_clumps ?? '—')],
@@ -942,6 +948,11 @@ async function initSparkly() {
   if (S.cf) $('#cf-note').replaceChildren(...clumpNote(S.cf));
   $('#cf-note').hidden = !S.cf;
   renderSparkly();
+  const deep = DEEP_ID != null && S.rows.find((r) => r.uid === DEEP_ID);
+  if (deep) {  // a deep link to a lens: its tab and its candidate panel
+    showTab('sparkly');
+    openCandidate(deep, null);
+  }
 }
 
 // The note on the clump finder: every number in it comes from its summary.txt, via clump_finder.json
@@ -1036,7 +1047,7 @@ function spGrid(rows) {
   h('div', {class: 'obs'}, h('span', {class: 'tag approx', title: 'Approximate: see the note at the bottom'}, 'approx.'),
     h('span', {}, `Keck ${fmt(r.keck_max_alt_deg, 0)}°`), months(r.keck_months),
     h('span', {}, `JWST ${r.jwst_window_days} d`), r.jwst_cvz ? h('span', {class: 'tag'}, 'CVZ') : null,
-    sparklyObserve(r)),
+    sparklyObserve(r), sparklySky(r)),
   gradeControl(r.uid), notesInput(r.uid));
   return h('div', {class: 'sp-grid'}, rows.map(card));
 }
@@ -1088,7 +1099,8 @@ function openCandidate(r, opener) {
   dlg.dataset.uid = r.uid;
   dlg.classList.toggle('hide-overlay', !S.overlay);
   $('#cand-title').textContent = r.uid;
-  $('#cand-sub').replaceChildren(`#${r.rank} in the shortlist`, r.name ? ` · ${r.name}` : '', ' · ', sparklyObserve(r));
+  $('#cand-sub').replaceChildren(`#${r.rank} in the shortlist`, r.name ? ` · ${r.name}` : '', ' · ', sparklyObserve(r), ' · ',
+    sparklySky(r));
   $('#cand-overlay').closest('label').hidden = !(r.clumps && r.clumps.length);
   $('#cand-body').replaceChildren(...[  // replaceChildren, unlike h(), would show a null as the text "null"
     stampNotes(r),
@@ -1295,6 +1307,8 @@ $('.tabs').addEventListener('keydown', (e) => {  // arrow keys move between the 
   $(`#tab-${next}`).focus();
 });
 const START = readHash();  // read before showTab rewrites the hash
+// index.html#id=<id>: one object to open, a UMAP object or a lens (links.js, explorerUrl)
+const DEEP_ID = location.hash.startsWith('#id=') ? new URLSearchParams(location.hash.slice(1)).get('id') : null;
 showTab(START.tab === 'sparkly' ? 'sparkly' : 'umap');
 getJSON('meta.json').then((m) => {
   $('#export-info').textContent = m.exported ? `Data exported ${m.exported.slice(0, 10)}` : '';
@@ -1302,4 +1316,4 @@ getJSON('meta.json').then((m) => {
 initUmap();
 initSparkly();
 window.ehiveDebug = {U, S, CB, toX, toY, mosaic, gridOn, grid, cellAt, setMode, setAxis, setAxes, CELL, ground, T, colourBy, column, draw,
-  fingerprint, observeUrl};  // for browser checks
+  fingerprint, observeUrl, skyUrl, explorerUrl, selectById};  // for browser checks

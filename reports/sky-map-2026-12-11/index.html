@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sky map: the explorer's galaxies on the Euclid mosaic (2026-12-11)</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css">
+<style>
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.phones { display: grid; grid-template-columns: repeat(3, minmax(0, 260px)); gap: 18px; }
+.pair figure, .trio figure, .phones figure { margin: 8px 0 20px; }
+figcaption { font-size: 14px; }
+td, th { vertical-align: top; }
+</style>
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a class="here" aria-current="page" href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
+<h1>Sky map: the explorer's galaxies on the Euclid mosaic</h1>
+<p>2026-12-11. A FitsMap-style page in the style of JADES and MINERVA. It is <code>viz/sky.html</code>, with
+<code>viz/sky/</code> and <code>viz/links.js</code>, on <code>euclid-laptop-tests</code> (not pushed). Clicking a galaxy
+in the explorer now opens it at its position on the Euclid Q1 mosaic. Clicking a marker on the mosaic shows its
+catalogue numbers and links back to the explorer and the planner. The images are CDS's public Euclid Q1 HiPS tiles,
+shown with Aladin Lite 3.9.5. That library is pinned and kept in the repository (<code>viz/vendor/aladin-lite/</code>,
+LGPL-3.0-or-later). The page uses the export as it is (code <code>096e2b1</code>, 5,000 UMAP points, 250 sparkly lenses,
+710 clumps); nothing was re-exported.</p>
+
+<nav>
+  <a href="#default">Default view</a><a href="#layers">Layers</a><a href="#zoom">Zoom levels</a>
+  <a href="#ellipses">Ellipses</a><a href="#popup">Popup</a><a href="#lenses">Lenses and clumps</a>
+  <a href="#links">Explorer links</a><a href="#controls">Controls</a><a href="#offline">Offline</a>
+  <a href="#mobile">Mobile</a><a href="#url">URL contract</a><a href="#perf">Performance</a>
+  <a href="#leaves">What leaves the page</a><a href="#icons">Icons</a><a href="#tests">Tests</a>
+  <a href="#not-done">Not done</a>
+</nav>
+
+<h2 id="default">Default view</h2>
+<figure>
+  <img src="img/01_default.jpg" alt="The sky map at zoom 4 over the EDF-South Q1 field, with several thousand small terracotta rings on the colour mosaic">
+  <figcaption><code>sky.html</code> with no parameters: zoom 4 (5 arcmin scale bar), centred on the middle of the UMAP
+  sample in the Q1 field EDF-South. Terracotta rings mark the UMAP galaxies. Sage rings mark the point-source controls
+  (<code>resolved = false</code>). On the left are zoom, search, layers, overlays and "about". The cursor (or
+  centre) position, the layer and the zoom are at the bottom left. The image credit and the Aladin logo are at the
+  bottom right.</figcaption>
+</figure>
+
+<h2 id="layers">Layers</h2>
+<p>The six CDS Euclid Q1 surveys. Colour and VIS are HiPS order 13 (0.05″ per pixel, close to VIS's native 0.1″).
+The NISP bands are order 11 (0.2″). The view is the same in every panel: the large spiral −630443560484158380 at
+zoom 8.</p>
+<div class="trio">
+  <figure><img src="img/02_layer_color.jpg" alt="Colour layer"><figcaption>Colour (H, Y, VIS). This is the default.</figcaption></figure>
+  <figure><img src="img/02_layer_azulero.jpg" alt="Azulero layer"><figcaption>Colour (Azulero), ESA's press rendering.</figcaption></figure>
+  <figure><img src="img/02_layer_vis.jpg" alt="VIS layer"><figcaption>VIS, single band.</figcaption></figure>
+  <figure><img src="img/02_layer_y.jpg" alt="NISP Y layer"><figcaption>NISP Y.</figcaption></figure>
+  <figure><img src="img/02_layer_j.jpg" alt="NISP J layer"><figcaption>NISP J.</figcaption></figure>
+  <figure><img src="img/02_layer_h.jpg" alt="NISP H layer"><figcaption>NISP H.</figcaption></figure>
+</div>
+
+<h2 id="zoom">Zoom levels, from the whole field to one galaxy</h2>
+<p>Zoom is a log₂ scale tied to the data: <b>arcsec per screen pixel = 0.05 × 2<sup>10 − zoom</sup></b>. Zoom 10
+is one screen pixel per HiPS pixel (0.05″). The field of view is that times the map's width. The range is 0–14.
+A link from the explorer opens at zoom 11 (0.025″ per pixel, about 30″ across a laptop window). The smallest
+ring grows from 2 to 3.5 px as you zoom in. Individual rings separate from about zoom 3.</p>
+<div class="trio">
+  <figure><img src="img/03_zoom_1p5.jpg" alt="Zoom 1.5"><figcaption>Zoom 1.5: the Q1 EDF-South mosaic. Our 5,000-object patch is the dense block in the middle; at this scale its rings merge into a footprint.</figcaption></figure>
+  <figure><img src="img/03_zoom_3.jpg" alt="Zoom 3"><figcaption>Zoom 3.</figcaption></figure>
+  <figure><img src="img/03_zoom_5.jpg" alt="Zoom 5"><figcaption>Zoom 5.</figcaption></figure>
+  <figure><img src="img/03_zoom_7.jpg" alt="Zoom 7"><figcaption>Zoom 7: the rings become MER ellipses.</figcaption></figure>
+  <figure><img src="img/03_zoom_9.jpg" alt="Zoom 9"><figcaption>Zoom 9.</figcaption></figure>
+  <figure><img src="img/03_zoom_11.jpg" alt="Zoom 11"><figcaption>Zoom 11: the explorer's link zoom.</figcaption></figure>
+</div>
+
+<h2 id="ellipses">Galaxies drawn as MER ellipses</h2>
+<p>Each galaxy's ring is its MER shape: semi-major axis × 3, axis ratio 1 − ellipticity, and MER
+<code>position_angle</code>. The shapes come from <code>catalog/non-parametric-euclid.json</code>. Rings never get
+smaller than the zoom's minimum circle, so small galaxies stay visible. A switch in the overlay settings turns the
+ellipses back into plain circles.</p>
+<div class="pair">
+  <figure><img src="img/04_ellipses.jpg" alt="Ellipses at zoom 8.5"><figcaption>Ellipses, zoom 8.5.</figcaption></figure>
+  <figure><img src="img/04_circles.jpg" alt="Circles at zoom 8.5"><figcaption>The same view with "ellipses" off.</figcaption></figure>
+</div>
+<figure>
+  <img src="img/04_ellipses_close.jpg" alt="Ellipses at zoom 10 following the galaxies' shapes and orientations">
+  <figcaption>Zoom 10. The ellipses follow the galaxies' orientation.</figcaption>
+</figure>
+<h3>Checking the angle convention</h3>
+<p>The MER documentation does not state the position angle's reference direction, so I measured it. For 40
+elongated sample galaxies (ellipticity &gt; 0.3), I fetched 15″ VIS cut-outs from CDS hips2fits and measured each
+galaxy's major-axis angle from its second moments (east of north). I then compared it with
+<code>position_angle</code> as given. The median |Δ| is 0.6°, and 95% agree within 15°. MER's angle is therefore
+already east of north, and the page uses it as it is. In the same sample, 1 − ellipticity follows the Sérsic
+axis ratio (median ratio 1.10, correlation 0.71).</p>
+<figure>
+  <img src="img/pa_check.png" alt="Left: MER position angle against the angle measured on VIS cut-outs, on the one-to-one line. Right: histogram of the differences, peaked at zero">
+  <figcaption>MER <code>position_angle</code> against the major-axis angle measured from the moments of the VIS
+  cut-out (left), and the differences (right). The few outliers are nearly round, or have a neighbour in the
+  cut-out.</figcaption>
+</figure>
+
+<h2 id="popup">The popup: "Catalog information"</h2>
+<p>Clicking a marker selects it (an off-white ring with a dark halo) and opens a card on off-white beside it. The
+card shows the kind and id, RA and Dec in degrees and sexagesimal, and the explorer's four key numbers (VIS
+magnitude, VIS − H, Sérsic n, Gini). Below them are the photo-z (with the spec-z where there is one) and the VIS
+thumbnail. "Open in explorer" opens <code>index.html#id=…</code>. "Plan follow-up" opens the planner
+(<code>observeUrl</code>, shared with the explorer). Everything else is behind "More". The URL keeps
+<code>&amp;id=</code>, so a shared link reopens the card.</p>
+<div class="pair">
+  <figure><img src="img/05_popup.jpg" alt="Popup for a spiral galaxy"><figcaption>A galaxy at zoom 11. The id stays a string (it is negative, as Euclid ids are in this field).</figcaption></figure>
+  <figure><img src="img/05_popup_more.jpg" alt="Popup with More opened"><figcaption>"More" open: the remaining catalogue fields.</figcaption></figure>
+  <figure><img src="img/05_popup_bigGalaxy.jpg" alt="Popup for the large spiral"><figcaption>The large spiral (no Sérsic fit, shown as "—").</figcaption></figure>
+  <figure><img src="img/05_popup_control.jpg" alt="Popup for a point-source control"><figcaption>A point-source control (sage ring).</figcaption></figure>
+</div>
+
+<h2 id="lenses">Sparkly lenses and their clumps</h2>
+<div class="warn"><p><b>None of the 250 sparkly lenses lies in a Q1 field.</b> They are all DR1 lenses. I checked
+each position against the Q1 coverage map (MOC) with a HEALPix lookup, and there is no public Euclid DR1 HiPS. So
+CDS has no Euclid tiles there. To still show something useful, the page places our own 20″ stamps (the explorer's
+RGB or VIS image) on the sky through the WCS in <code>sparkly.json</code>, for the four lenses nearest the centre,
+from zoom 7 in. The lens ring is drawn at 1.5 θ<sub>E</sub>. Clumps appear from zoom 9: sage for clean clumps,
+dashed terracotta for possible contaminants, as in the explorer. When stamps are shown, the readout at the bottom
+left says "+ our lens stamps".</p></div>
+<p>A bug found while writing this report: the export's stamp WCS counts PNG rows from the top (cd2_2 &lt; 0, which
+is what the explorer's SVG circles need), but Aladin reads a PNG's WCS the FITS way. The first version therefore
+drew every stamp upside down under correctly placed clumps. <code>stampWcs()</code> now turns the rows over
+(CRPIX2 → h + 1 − CRPIX2, CD2_2 → −CD2_2, the inverse of what <code>export_viz.py</code> does). The clumps now sit
+on the arcs, as in the explorer's own panel (the last image below).</p>
+<div class="pair">
+  <figure><img src="img/06_lens_L001516_colour.jpg" alt="EUCL-DR1-L001516 on the sky map, colour stamp, with clump rings on the arcs"><figcaption>EUCL-DR1-L001516, our RGB stamp, zoom 11. The ochre ring is 1.5 θ<sub>E</sub>.</figcaption></figure>
+  <figure><img src="img/06_lens_L001516_vis.jpg" alt="EUCL-DR1-L001516, VIS stamp"><figcaption>The same with the VIS layer: the stamp switches to our VIS image.</figcaption></figure>
+  <figure><img src="img/06_lens_L001516_clump.jpg" alt="A single clump selected"><figcaption><code>?id=EUCL-DR1-L001516/clump-0</code>: one clump selected, zoom 11.5.</figcaption></figure>
+  <figure><img src="img/06_lens_L001516_popup.jpg" alt="Lens popup"><figcaption>The lens popup (θ<sub>E</sub>, clump count, rank, and the explorer and planner links).</figcaption></figure>
+  <figure><img src="img/06_lens_L003373_colour.jpg" alt="EUCL-DR1-L003373 colour stamp"><figcaption>EUCL-DR1-L003373, RGB stamp.</figcaption></figure>
+  <figure><img src="img/06_lens_L003373_vis.jpg" alt="EUCL-DR1-L003373 VIS stamp"><figcaption>EUCL-DR1-L003373, VIS stamp.</figcaption></figure>
+  <figure><img src="img/06_lens_L001516_zoom8.jpg" alt="L001516 at zoom 8"><figcaption>Zoom 8: the stamp is small and the clumps are hidden (they appear from zoom 9).</figcaption></figure>
+  <figure><img src="img/06_explorer_L001516.jpg" alt="Explorer candidate panel for L001516 with Show on sky link"><figcaption>For comparison: the explorer's panel for the same lens, opened by <code>index.html#id=EUCL-DR1-L001516</code>, with the new "Show on sky" link.</figcaption></figure>
+</div>
+
+<h2 id="links">Links between the explorer and the sky map</h2>
+<p>The UMAP object panel and every sparkly lens (table row, grid card and candidate panel) now have a "Show on sky"
+link next to "Observe". The explorer's and planner's headers have a "Sky" link next to "Reports". The sky map's
+header links back to the explorer, the planner and the reports. "Open in explorer" in the popup uses a new deep
+link, <code>index.html#id=&lt;id&gt;</code>. It opens the UMAP panel for a galaxy, centred on its point, or the
+candidate panel for a lens. That makes a full round trip from explorer to sky to explorer.</p>
+<div class="pair">
+  <figure><img src="img/08_explorer_panel.jpg" alt="Explorer opened by #id= with the UMAP object panel and the Show on sky link"><figcaption><code>index.html#id=−637508882484159786</code>: the explorer opens on that galaxy. The panel has "Show on sky" beside "Observe".</figcaption></figure>
+  <figure><img src="img/08_explorer_sparkly.jpg" alt="Sparkly table with Show on sky links"><figcaption>The sparkly table: each row has "Observe" and "Show on sky".</figcaption></figure>
+</div>
+<figure><img src="img/08_header_planner.jpg" alt="Planner header with Sky and Reports links"><figcaption>The planner's header, with "Sky" next to "Reports".</figcaption></figure>
+
+<h2 id="controls">Controls</h2>
+<div class="pair">
+  <figure><img src="img/07_panel_layers.jpg" alt="Layers panel"><figcaption>Layers: the six surveys, with their pixel scale.</figcaption></figure>
+  <figure><img src="img/07_panel_overlays.jpg" alt="Overlay settings panel"><figcaption>Overlays: galaxies, controls, lenses, clumps and stamps (each with a count), plus the coordinate grid and ellipses.</figcaption></figure>
+  <figure><img src="img/07_panel_search.jpg" alt="Search panel"><figcaption>Search accepts coordinates (degrees or sexagesimal), ids (also "L001516"), or a name, resolved with the planner's Sesame resolver.</figcaption></figure>
+  <figure><img src="img/07_panel_about.jpg" alt="About panel"><figcaption>"About": what leaves the page, the credits and the zoom formula.</figcaption></figure>
+</div>
+<figure><img src="img/07_grid.jpg" alt="Coordinate grid on at zoom 5"><figcaption>The coordinate grid, zoom 5.</figcaption></figure>
+
+<h2 id="offline">Offline</h2>
+<p>When the tiles cannot be loaded, the page says so plainly, and the markers and popups keep working on a blank
+ground. The page tests this by fetching the current layer's <code>properties</code> file (a few hundred bytes from
+the tile host). CDS occasionally resets a single request, and one such reset first produced a false "offline" note
+over a layer that was loading (seen in a first take of the Azulero shot). The check now tries three times, 1 s and
+3 s apart, before it says anything.</p>
+<figure><img src="img/09_offline.jpg" alt="Offline: a plain note at the top, the markers and an open popup on a blank ground"><figcaption>alasky.cds.unistra.fr blocked, in a fresh browser profile: the note, the markers and an open popup.</figcaption></figure>
+
+<h2 id="mobile">Mobile</h2>
+<p>Under 640 px the popup becomes a bottom sheet, and the map re-centres the selected object above it. The credit
+takes the bottom edge, clear of the Aladin logo, with the scale bar and the cursor line (wrapping) above it. Below
+1600 px the credit line moves up a row, beside the scale bar: in a first take at 1440 px the cursor line ran into
+it once "+ our lens stamps" was added.</p>
+<div class="phones">
+  <figure><img src="img/10_mobile.jpg" alt="Phone: popup as a bottom sheet"><figcaption>390 × 844, popup open.</figcaption></figure>
+  <figure><img src="img/10_mobile_map.jpg" alt="Phone: map at zoom 8.5"><figcaption>Map only.</figcaption></figure>
+  <figure><img src="img/10_mobile_overlays.jpg" alt="Phone: overlay settings"><figcaption>Overlay settings.</figcaption></figure>
+</div>
+
+<h2 id="url">URL contract</h2>
+<p><code>sky.html?ra=&amp;dec=&amp;zoom=&amp;id=&amp;layer=</code>. Every parameter is optional. The page keeps the
+URL current with <code>history.replaceState</code> (at most every 250 ms while panning), so the address bar is
+always a shareable link and the back button is not filled with views.</p>
+<table>
+  <tr><th>Parameter</th><th>Meaning</th><th>Default</th><th>If invalid</th></tr>
+  <tr><td><code>ra</code>, <code>dec</code></td><td>View centre, ICRS degrees (up to 7 decimals)</td><td>The selected object's position, or else the middle of the UMAP sample</td><td>A note names it, and the default is used</td></tr>
+  <tr><td><code>zoom</code></td><td>0.05 × 2<sup>10 − zoom</sup> arcsec per screen pixel, 0–14, fractional allowed</td><td>11 with an <code>id</code>, else 4</td><td>Out of range: clamped to 0–14. Not a number: a note, and the default</td></tr>
+  <tr><td><code>id</code></td><td>Object to select and open: a MER object id (a string, never parsed as a number), a lens uid, or <code>&lt;uid&gt;/clump-&lt;n&gt;</code></td><td>None</td><td>A note: “No object … in this export.”</td></tr>
+  <tr><td><code>layer</code></td><td><code>color</code>, <code>azulero</code>, <code>vis</code>, <code>y</code>, <code>j</code>, <code>h</code></td><td><code>color</code> (left out of the URL)</td><td>A note, and the default</td></tr>
+</table>
+<p>Links into the sky map are built in one place, <code>skyUrl()</code> in <code>viz/links.js</code>, which is shared
+by the explorer and the sky map. The explorer's new deep link is <code>index.html#id=&lt;id&gt;</code>
+(<code>explorerUrl()</code>).</p>
+
+<h2 id="perf">Performance</h2>
+<p>Measured by <code>viz/tests/sky-checks.mjs</code> in headless Chrome (software WebGL) on the real export. The
+times are the marker layer's draw (<code>drawAllOverlays</code>) and the frame interval while panning with
+<code>gotoRaDec</code>. The tile rendering is Aladin's WebGL and is not included in the draw time. Frame intervals
+include it.</p>
+<table>
+  <tr><th>View</th><th>Markers drawn</th><th>Marker draw, median / p95</th><th>Frame interval while panning, median / max</th></tr>
+  <tr><td>Whole sample, zoom 3.3</td><td>4,674</td><td>4.6 ms / 5.0 ms</td><td>16.7 ms / 24.8 ms (60 fps)</td></tr>
+  <tr><td>Zoom 8</td><td>13</td><td>0.6 ms / 0.7 ms</td><td>16.7 ms / 23.6 ms</td></tr>
+</table>
+<p>The library is 2.5 MB (<code>aladin.js</code>, with its WebAssembly inlined) and is loaded once from our own site.
+The catalogue files are the explorer's (UMAP points, sparkly, the two catalogue columns), checked against their
+fingerprints before use. CDS's tile server sets the pace: on a cold cache some tiles took over 10 s.</p>
+
+<h2 id="leaves">What leaves the page</h2>
+<ul>
+  <li><b>Tile requests to CDS</b> (<code>alasky.cds.unistra.fr</code>) for the sky position being viewed: the HiPS
+  tiles, each survey's <code>properties</code> and its coverage map (<code>Moc.fits</code>). They are anonymous
+  GETs and contain nothing about the user.</li>
+  <li><b>A name search</b>, only when the search text is neither coordinates nor an id in the export. It goes to
+  CDS's Sesame through the planner's resolver, which is reused as it is.</li>
+  <li>Nothing else: no analytics and no Aladin usage logger. Aladin's default <code>log: true</code> would call
+  <code>alasky.unistra.fr/cgi/AladinLiteLogger</code>, and the page sets <code>log: false</code>. It also turns off
+  SAMP and the survey list (<code>samp: false</code>, <code>hipsList: []</code>), so no MocServer queries are made.
+  A test records every request and checks that only localhost and alasky hosts appear.</li>
+  <li><b>A fallback found while writing this report.</b> In a first take of the offline view, with CDS blocked, the
+  page contacted 11 hosts outside CDS, plus other CDS servers (alaskybis, axel). When the base layer fails before any layer has loaded, Aladin 3.9.5 asks for DSS2
+  by its CDS id. When that also fails, it searches the IVOA registry (<code>dc.g-vo.org</code>) and fetches HiPS
+  lists and properties from IRSA, ESAC, CASDA, CANFAR, AWS, eROSITA, SkyView and others. Nothing personal was
+  sent, but it broke the page's promise. The page now clears the flag that triggers this
+  (<code>view.empty = false</code> after start-up; Aladin uses it for nothing else). A new check blocks CDS and
+  asserts that no other host is contacted. Before the fix, Aladin's own fallback imagery also appeared on the
+  "blank" ground.</li>
+  <li>The page keeps <code>&lt;meta name="robots" content="noindex, nofollow, noarchive"&gt;</code> and says all of
+  the above in its "About" panel, as the planner does.</li>
+</ul>
+
+<h2 id="icons">Icons</h2>
+<p>All icons are line icons on a 24 px grid with a 1.5 px stroke. They are drawn in <code>sky/main.js</code> (and the
+new "Sky" globe in <code>app.js</code>), with no icon font or external sprite.</p>
+<figure><img src="img/icons.png" alt="Icon sheet: zoom in, zoom out, search, layers, overlays, about, close, explorer, planner, reports, sky and the marker kinds"><figcaption>The icon sheet, with the marker styles: galaxy ellipse, control, lens, clean clump, contaminant clump and the selection ring.</figcaption></figure>
+
+<h2 id="tests">Tests</h2>
+<table>
+  <tr><th>Suite</th><th>Result</th></tr>
+  <tr><td><code>viz/tests/sky-checks.mjs</code> (new)</td><td>40 / 40</td></tr>
+  <tr><td><code>viz/tests/verify.mjs</code></td><td>96 / 96</td></tr>
+  <tr><td><code>viz/tests/perf.mjs</code></td><td>17 / 17</td></tr>
+  <tr><td><code>viz/observe/tests/browser-checks.mjs</code></td><td>124 passed, 0 failed</td></tr>
+</table>
+<p>sky-checks covers the URL contract (round trip, string ids, bad values), the zoom formula in landscape and
+portrait windows, layer switching, overlay toggles and counts, picking, the popup and its links, the
+<code>#id=</code> deep link for a galaxy and a lens, search (coordinates, ids, a stubbed Sesame), clump visibility by
+zoom, the stamp's orientation (the clean clumps must sit on bright knots of the VIS stamp: median brightness 249
+under them, 29 at their mirror places, 28 for the stamp), the offline note and that no other host is contacted
+when CDS is unreachable, the hosts contacted, the robots meta, the privacy scan and the draw-time budget. No Python
+was changed, so the offline pytest suite was not re-run.</p>
+
+<h2 id="not-done">Not done, and what each would take</h2>
+<ul>
+  <li><b>Every MER source in view</b> (about 30 million in Q1), not only our 5,000. Either make cone queries to a
+  TAP service (IRSA or ESA's archive) as the view moves, which would send the viewed position to a third host and
+  must be said in "what leaves the page". Or pre-build HiPS catalogue tiles from the MER catalogue (Hipsgen-cat) and
+  host them alongside the explorer: about a day's work and a few GB.</li>
+  <li><b>SED and p(z) plots in the popup.</b> These need the per-object PHZ PDFs and the MER fluxes in the export
+  (a new per-object file, loaded on click) and a small plot. About half a day, plus the export change.</li>
+  <li><b>Our own tile pyramids</b>, for example DR1 tiles around the sparkly lenses, so that they show more than a
+  20″ stamp. Run Hipsgen on the DR1 MER mosaics we use, colour them like the explorer and host them. That means
+  several GB per field and a hosting decision.</li>
+  <li><b>A wider ground layer outside Q1.</b> CDS has Legacy Surveys DR10 HiPS, which would give context around the
+  DR1 lenses. It is one more entry in <code>LAYERS</code> plus its credit, but it is a different survey, so it should
+  be labelled as such.</li>
+  <li><b>Tiles CDS does not deliver.</b> CDS sometimes resets a tile request (HTTP/2 errors). Aladin then shows the
+  coarser parent tile until the view changes. A first take of the default view had such a triangle; the screenshots
+  here were retaken. A retry would have to go
+  into Aladin's tile loader.</li>
+  <li><b>404s before the coverage map loads.</b> In views outside Q1, Aladin asks for a few tiles before it has read
+  the MOC, and the console shows those 404s. They are harmless, and the tests ignore them.</li>
+  <li>Aladin sometimes raises an unhandled promise rejection with no message (<code>pageerror undefined</code>)
+  while tiles fail. It did not affect the page in any check.</li>
+</ul>
+</body>
+</html>

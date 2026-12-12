@@ -15,7 +15,10 @@
     <button type="button" role="tab" id="tab-umap" aria-controls="view-umap" aria-selected="true" data-icon="map">UMAP manifold</button>
     <button type="button" role="tab" id="tab-sparkly" aria-controls="view-sparkly" aria-selected="false" tabindex="-1" data-icon="lens">Sparkly lenses</button>
   </nav>
-  <a class="reports-link" href="reports/index.html"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Reports</a>
+  <span class="page-links">
+    <a class="reports-link" href="sky.html"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.6" ry="8"/><path d="M4 12h16"/></svg>Sky</a>
+    <a class="reports-link" href="reports/index.html"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Reports</a>
+  </span>
   <span id="export-info" class="top-end muted small"></span>
 </header>
 
@@ -171,6 +174,7 @@
   </div>
   <div id="cand-body"></div>
 </dialog>
+<script src="links.js"></script>
 <script src="colourby.js"></script>
 <script src="app.js"></script>
 </body>

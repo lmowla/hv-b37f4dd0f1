@@ -396,3 +396,4 @@ li[data-status="off"] .win, li[data-status="pending"] .win { fill: var(--greige)
 /* link to the build reports (reports/index.html, published beside the site) */
 .reports-link { display: inline-flex; align-items: center; gap: 6px; align-self: center; font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .reports-link:hover { color: var(--ink); }
+.page-links { display: inline-flex; align-items: center; gap: 18px; align-self: center; }

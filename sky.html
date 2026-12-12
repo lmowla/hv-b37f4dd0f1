@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-hive · Sky map</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="sky/sky.css">
+<script src="links.js"></script>
+<script type="module" src="sky/main.js"></script>
+</head>
+<body class="sky-page">
+<header class="top">
+  <a class="brand" href="index.html"><strong>e-hive</strong><span>Sky map</span></a>
+  <nav class="page-links sky-nav" aria-label="Pages">
+    <a class="reports-link" href="index.html" data-icon="map">Explorer</a>
+    <a class="reports-link" href="observe.html" data-icon="scope">Planner</a>
+    <a class="reports-link" href="reports/index.html" data-icon="chart">Reports</a>
+  </nav>
+  <span id="sky-status" class="top-end muted small" aria-live="polite"></span>
+</header>
+
+<main class="sky-main">
+  <div id="sky" class="sky" aria-label="Sky map: Euclid Q1 images with the e-hive catalogues on top"></div>
+
+  <!-- controls, top left: zoom, search, layers, overlays, about -->
+  <div class="sky-controls" role="toolbar" aria-label="Map controls" aria-orientation="vertical">
+    <button type="button" id="zoom-in" class="ctl" data-icon="plus" aria-label="Zoom in" title="Zoom in (twice as close)"></button>
+    <button type="button" id="zoom-out" class="ctl" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+    <span class="ctl-gap" aria-hidden="true"></span>
+    <button type="button" id="btn-search" class="ctl" data-icon="search" aria-label="Search" title="Go to coordinates or an object id"
+      aria-expanded="false" aria-controls="pop-search"></button>
+    <button type="button" id="btn-layers" class="ctl" data-icon="layers" aria-label="Image layers" title="Image layer"
+      aria-expanded="false" aria-controls="pop-layers"></button>
+    <button type="button" id="btn-overlays" class="ctl" data-icon="settings" aria-label="Overlays and settings"
+      title="Catalogue overlays and settings" aria-expanded="false" aria-controls="pop-overlays"></button>
+    <button type="button" id="btn-about" class="ctl" data-icon="info" aria-label="About this map" title="About this map"
+      aria-expanded="false" aria-controls="pop-about"></button>
+  </div>
+
+  <div id="pop-search" class="sky-pop" role="dialog" aria-label="Search" hidden>
+    <form id="search-form" autocomplete="off">
+      <input type="search" id="search-q" aria-label="Coordinates or object id" spellcheck="false"
+        placeholder="53.17 −27.82, 03:32:41 −27:49:16, or an id">
+      <button type="submit" class="primary">Go</button>
+    </form>
+    <p id="search-msg" class="small muted" aria-live="polite">Decimal or sexagesimal coordinates, a UMAP object id or a
+      lens id (EUCL-DR1-L…). Other names go to CDS Sesame.</p>
+  </div>
+
+  <div id="pop-layers" class="sky-pop" role="dialog" aria-label="Image layer" hidden>
+    <p class="pop-head">Image layer</p>
+    <div id="layer-list" class="opt-list" role="radiogroup" aria-label="Image layer"></div>
+  </div>
+
+  <div id="pop-overlays" class="sky-pop" role="dialog" aria-label="Overlays" hidden>
+    <p class="pop-head">Catalogue overlays</p>
+    <div id="overlay-list" class="opt-list"></div>
+    <p class="pop-head">Settings</p>
+    <div class="opt-list">
+      <label class="opt"><input type="checkbox" id="opt-grid"> <span class="opt-label">Coordinate grid</span></label>
+      <label class="opt"><input type="checkbox" id="opt-ellipses" checked> <span class="opt-label">Galaxies as MER ellipses
+        <span class="muted small">(off: circles)</span></span></label>
+    </div>
+  </div>
+
+  <div id="pop-about" class="sky-pop about" role="dialog" aria-label="About this map" hidden>
+    <p class="pop-head">About this map</p>
+    <p>Euclid Q1 images, served as HiPS tiles by CDS, drawn with Aladin Lite. The markers are the e-hive catalogues: the
+      5,000-object UMAP sample, its point-like controls, the 250 sparkly lens candidates and the VIS clumps found in
+      them. Click a marker for its catalogue information.</p>
+    <p>The lens candidates come from Euclid DR1, outside the Q1 fields: there the map shows each lens's own 20″ VIS
+      stamp from this site, placed on the sky by its WCS, and no Euclid tiles around it.</p>
+    <p><strong>What leaves this page:</strong> requests for the image tiles of the part of the sky in view (and the
+      survey's coverage map) go to CDS (alasky.cds.unistra.fr). A name typed in the search box that is neither
+      coordinates nor one of our ids goes to CDS Sesame to be resolved. Nothing else: no analytics, and Aladin Lite's
+      usage logging is turned off.</p>
+    <p class="muted small">Zoom n shows 0.05 × 2<sup>10−n</sup> arcsec per screen pixel: 10 is the VIS tiles' own pixel,
+      each step in is twice as close. Link to any view: <span class="mono">sky.html?ra=&lt;deg&gt;&amp;dec=&lt;deg&gt;&amp;zoom=&lt;n&gt;&amp;id=&lt;id&gt;&amp;layer=&lt;layer&gt;</span>;
+      the address bar follows the map.</p>
+  </div>
+
+  <div id="sky-note" class="sky-note" role="status" hidden></div>
+
+  <!-- bottom left: scale bar, cursor position and layer -->
+  <div class="sky-readout">
+    <div id="scalebar" class="scalebar" aria-hidden="true"><i></i><span></span></div>
+    <div id="cursor" class="cursor-pos mono"><span id="cursor-coo">RA —, Dec —</span> <span id="layer-name" class="layer-name"></span></div>
+  </div>
+  <!-- bottom right: credits (the Aladin logo stays at the bottom right, as its terms of use ask) -->
+  <p class="sky-credit">Images: ESA Euclid / Euclid Consortium / NASA, Q1 2025, CC BY-NC 3.0 IGO · HiPS: CDS Strasbourg ·
+    viewer: Aladin Lite</p>
+
+  <section id="popup" class="sky-popup" role="dialog" aria-labelledby="popup-title" hidden></section>
+</main>
+</body>
+</html>

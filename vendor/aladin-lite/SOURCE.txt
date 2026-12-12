@@ -1,0 +1,11 @@
+Aladin Lite 3.9.5 (LGPL-3.0-or-later), CDS Strasbourg, https://github.com/cds-astro/aladin-lite
+File: aladin.js, unmodified, from the npm package aladin-lite@3.9.5 (dist/aladin.js; the WebAssembly core is inlined)
+Tarball: https://registry.npmjs.org/aladin-lite/-/aladin-lite-3.9.5.tgz
+Tarball sha1: 258b37d686d7c6142364c68409eef48c64c53cbf (matches the registry's dist.shasum)
+Tarball sha512 (base64): GjuZIe7y4lT1X9mPYE03UduSJLgEBBYSHaHEYeLv1aPMK+CXjJKzPlixIqmDJf0b74sicJmEe5O6YBwqpiuklg==
+aladin.js sha256: b09213ee2e2a5f1a9d013d3d8a206af1c7c2fa2d3aded9bd9c442de9e7b2217b
+LICENSE is the GNU LGPL v3 and COPYING the GNU GPL v3 it builds on, both from the same tarball.
+The corresponding source is the v3.9.5 tag of the repository above.
+Terms of use (the package README): keep the Aladin logo and link intact at the bottom right of the view.
+Vendored 2026-12-11. The bundle is an ES module: import A from './vendor/aladin-lite/aladin.js'; await A.init.
+sky.js turns off its usage logging (option log: false), so the library sends nothing to CDS but tile requests.
