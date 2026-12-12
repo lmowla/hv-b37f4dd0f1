@@ -24,8 +24,8 @@ stroke-linecap:round;stroke-linejoin:round;flex:none}
 <code>ehive.clumps.fit_lens</code>) and the unchanged <code>prepare</code>/<code>detect</code> run on VIS − model
 (<code>prepare_lens</code>); <b>(2)</b> an isolated detection (no smooth arc under it) that sits in lens light is no longer
 a possible contaminant. Test 2b was re-run on all 250 candidates with both as defaults
-(<code>run_sparkly_clumps.py lens inject detect fpsmooth figures summary</code>); the outputs before are in
-<code>$EUCLID_DATA/tests/sparkly_before_mge/</code>. Provenance line of the new <code>summary.txt</code>:
+(<code>run_sparkly_clumps.py lens inject detect fpsmooth figures summary</code>); the outputs before were kept in
+<code>$EUCLID_DATA/tests/sparkly_before_mge/</code> (deleted later on 2026-12-11 to free disk; the re-runs in <code>data/runs/</code> reproduce them). Provenance line of the new <code>summary.txt</code>:
 <code>code: f689fca (this summary); stage outputs: noise_check.parquet not recorded, adopted_params.json not recorded, lens_models.parquet a5d36f5 + uncommitted changes, injection_recovery.parquet 8e3ee66, clump_summary.parquet 8e3ee66, clumps.parquet 8e3ee66, fp_smooth.parquet 8e3ee66</code>. Every figure is PNG at 130 dpi; every number is read from
 <code>data/</code> (scripts in <code>scripts/</code>).</p>
 
@@ -59,7 +59,7 @@ calibrated ones no longer hold to ±20% in every bin; the ranking's correlation 
 
 <nav><a href="#targets">1. Reference knots</a><a href="#lens">2. Lens fits</a><a href="#c1">3. Change 1</a>
 <a href="#c2">4. Change 2</a><a href="#counts">5. Counts and ranks</a><a href="#newly">6. Newly kept</a>
-<a href="#examples">7. Helps and fails</a><a href="#top">8. Top 20</a><a href="#fails">9. What still fails</a>
+<a href="#examples">7. Helps and fails</a><a href="#top">8. Top 20</a><a href="#faint">A less noisy faint limit</a><a href="#fails">9. What still fails</a>
 <a href="#code">10. Code, tests, data</a></nav>
 
 <h2 id="targets">1. The 8 reference knots</h2>
@@ -147,6 +147,89 @@ next to bright neighbours or in the ring-shaped residuals that a single-centre M
 <figure><img src="figures/f09_top20.png" alt="The top 20 by sparkle_rank after both changes: VIS and VIS − MGE with the detect"><figcaption>The top 20 by sparkle_rank after both changes: VIS and VIS − MGE with the detections; titles give n_rank and the rank and n_rank before. By eye (my judgement): most are rings or arcs with several knots on the arc light (L026474, L000867, L002239, L015763, L015411, L013376, L001617, L001367, L000141); L025719 and L003373 remain group-scale with compact galaxies in large masks; L000277, L013488 and L025254 count knots on the residual of an edge-on or disc lens.</figcaption></figure>
 
 
+<!-- faint:start -->
+<h2 id="faint">A less noisy faint limit (added 2026-12-11, after the build above)</h2>
+<p>The build above left three reference knots decided by the per-candidate faint limit m80 (n_rank counts a detection only if
+it is brighter than its candidate's m80). The user chose to make m80 less noisy: more injections, a smooth fitted completeness
+curve, and the limit kept as the cut. Pre-registered (the addendum to <code>data/preregistration.txt</code>, written before
+any new injection was run). The numbers in sections 1–9 are those of the build before this change.</p>
+<div class="warn"><b>Summary.</b> <b>Definition change: m80 is now the magnitude where the fitted completeness falls to 80% of
+its fitted plateau, not where the binned completeness first falls below an absolute 0.8.</b> For most candidates the plateau
+is 1 (median 1.00, 10th percentile 0.97), so the two agree; where
+injections are lost at every magnitude (group galaxies, bright arcs) the new m80 is fainter than an absolute 0.8 would give.
+The 1σ noise of m80 per candidate, measured with two independent seeds, fell from 0.26 to
+<b>0.086 mag</b> (target ≤ 0.10: PASS; plain std 0.103); the
+quoted errors are honest (pull σ 0.97). m80 moved by a median +0.08 mag; the ranking
+barely changed (ρ = 0.993; counted 353 → 364); the rankable
+synthetic false rate behind the 0.2 limit does not involve m80 and is unchanged
+(0.192 [0.144, 0.244]). Reference knots counted:
+4 → 7 of 8 (T1a, T4a, T4b now counted; T1b still missed).
+L003373's m80 is one of the least certain: 25.24 ± 0.21
+(plateau 0.89); T4a and T4b are at least
+0.67 mag (3σ) brighter than it.</div>
+
+<h3>Diagnosis: the old m80</h3>
+<p>m80 was the first crossing of 0.8 by the binned completeness of 10 point injections per 0.5 mag, linearly interpolated.
+A bootstrap of those outcomes gives a median 1σ of <b>0.32 mag</b> per candidate (90th percentile
+0.62); a repeat with a new seed measures 0.26 mag. Between the ring-median and
+MGE runs m80 moved by a median +0.75 mag (the MGE residual is cleaner), but with a scatter of
+0.74 mag, mostly this noise. L003373 (24.62 → 24.00): six of its
+injections at 24–25 mag were missed, all inside the counting zone on the group galaxies' light (20–85σ); one bin at 24.5 mag fell
+to 0.7 and the first crossing moved a whole bin. L005622 (25.17 → 25.25): its bright misses sit on the bright arc; the two runs
+differ by less than the noise. Over all candidates, bright injections are lost on bright light (0.99 recovered below 10σ,
+0.87 at 30–100σ, 0.65 above 100σ).</p>
+<figure><img src="figures/f10_m80_diagnosis.png" alt="Left: the stored completeness curves of all 250 candidates (10 injections a bin)"><figcaption>Left: the stored completeness curves of all 250 candidates (10 injections a bin) and the two named ones. Middle: bootstrap 1σ of the old m80. Right: the old m80 in the ring-median run against the MGE run.</figcaption></figure>
+
+<figure><img src="figures/f11_m80_missed_sites.png" alt="Left and middle: VIS with the stored injections at 23–25 mag (white: recovered; "><figcaption>Left and middle: VIS with the stored injections at 23–25 mag (white: recovered; terra: missed) and the counting zone (sage). Right: recovery of all candidates' injections at ≤ 24.5 mag against the light under them.</figcaption></figure>
+
+
+<h3>The new estimator</h3>
+<p>A logistic completeness curve with a plateau, p(m) = plateau / (1 + exp((m − m50)/width)), fitted by maximum likelihood to the
+binomial outcomes; <b>m80 is where p falls to 80% of the plateau</b> (m50 − width ln 4), with an error from the inverse Hessian;
+<code>ehive.clumps.faint_limit</code>. This changes the definition from an absolute 0.8 to 80% of the plateau: area lost at
+every magnitude (a group galaxy, a bright arc) lowers the plateau instead of moving the depth, so a few missed bright
+injections do not move m80. It falls back to the interpolation, flagged <code>interp_fallback</code>, when the fit fails or the
+plateau is below 0.5. Injections: <b>24 per 0.25 mag from 23 to 28 mag (504 per candidate; 110 before)</b>, chosen from a
+simulation with the stored curves' widths (1σ 0.078 mag at the median width, 0.102 at the 90th percentile).
+<b>Placement:</b> uniform in the counting zone (the search region off the soft edge and outside r_core + 1 FWHM, where a detection
+can be counted), not weighted by arc light: the arc-light map also holds the group galaxies' and bright arcs' light, so weighting
+by it would put more injections where recovery is worst. The counting zone is the whole search region for the median candidate,
+and the region placement gives m80 -0.011 mag different (robust σ 0.124). The stored 10-per-0.5-mag
+injections are unchanged and still give the completeness and flux tests. Old behaviour: <code>--faint-limit interp</code>
+(reproduces the stored m80 exactly; regression test) and <code>--inj-placement region</code>.</p>
+<figure><img src="figures/f12_m80_choose_n.png" alt="Simulated 1σ of the fitted m80 against the number of injections per 0.25 mag, fo"><figcaption>Simulated 1σ of the fitted m80 against the number of injections per 0.25 mag, for the median and 90th-percentile widths of the stored curves. Chosen before running: 24.</figcaption></figure>
+
+<figure><img src="figures/f14_m80_fits.png" alt="The four reference-knot candidates: depth injections per bin (slate, binomial er"><figcaption>The four reference-knot candidates: depth injections per bin (slate, binomial errors), the stored 10-per-bin points (sand), the fitted curve and m80 ± 1σ (terra band), and the m80 before (dashed sand).</figcaption></figure>
+
+
+<h3>The pre-registered test: repeat seeds</h3>
+<p>The depth injections were run a second time for all 250 candidates with an independent seed (and the old design too). Noise
+= 1.4826 × MAD(a − b)/√2. <b>Result: 0.086 mag against the target 0.10: PASS</b>
+(old 0.262). The quoted errors are calibrated: the
+pulls have a robust σ of 0.97 (expected 0.8–1.25). Fallbacks: 0.0% of the fits.</p>
+<table><tr><th>m80 estimate</th><th>1σ noise (robust; pre-registered)</th><th>1σ (plain std)</th><th>90th pct per candidate</th><th>|a − b| > 0.25 mag</th><th>quoted error (median)</th><th>pulls (robust σ; expect 0.8–1.25)</th></tr><tr><td>old: 10 per 0.5 mag in the search region, interpolated</td><td>0.262</td><td>0.321</td><td>0.530</td><td>46%</td><td>–</td><td>–</td></tr><tr><td>old injections, fitted (estimator alone)</td><td>0.211</td><td>0.232</td><td>0.363</td><td>39%</td><td>0.178</td><td>1.05</td></tr><tr><td><b>new: 24 per 0.25 mag in the counting zone, fitted</b></td><td><b>0.086</b></td><td>0.103</td><td>0.166</td><td>8%</td><td>0.083</td><td>0.97</td></tr></table>
+
+<figure><img src="figures/f13_m80_repeat_seeds.png" alt="m80 from two independent seeds, old design (left) and new (middle); right: the d"><figcaption>m80 from two independent seeds, old design (left) and new (middle); right: the differences, with the old injections fitted by the new estimator (the estimator alone, without more injections).</figcaption></figure>
+
+
+<h3>What it changes</h3>
+<p>Re-run: the <code>depth</code> stage (new; 15 s per candidate median,
+17 min for 250 candidates on 4 workers while another job shared the machine), then
+<code>detect</code>, <code>fpsmooth</code>, <code>figures</code>, <code>summary</code>. Detections are unchanged; only which
+ones are counted changes. The false rates without m80 (control masks, the rankable synthetic rate behind the 0.2 limit) do
+not involve m80 and are unchanged; the rows "brighter than m80" apply the cut to the injections and to the synthetic
+detections.</p>
+<table><tr><th></th><th>before (interpolated m80)</th><th>after (fitted m80)</th></tr><tr><td>m80, median over candidates</td><td>25.75</td><td>25.94</td></tr><tr><td>m80 change: median (10–90%)</td><td></td><td>+0.08 (-0.24 to +0.51)</td></tr><tr><td>detections counted in n_rank</td><td>353</td><td>364</td></tr><tr><td>candidates with n_rank ≥ 3</td><td>49</td><td>50</td></tr><tr><td>n_rank up / down / same</td><td></td><td>15 / 7 / 228</td></tr><tr><td>Spearman ρ with the previous sparkle_rank (n_rank)</td><td></td><td>0.993 (0.981)</td></tr><tr><td>top 20 / top 50 shared with the previous ranking</td><td></td><td>18 / 48</td></tr><tr><td>Spearman ρ(n_rank, mask area)</td><td>0.53</td><td>0.53</td></tr><tr><td>completeness, S/N ≥ 10 (detected; no m80)</td><td>0.940 [0.931, 0.948]</td><td>0.940 [0.931, 0.948]</td></tr><tr><td>rankable completeness (no m80; as in section 4)</td><td>0.892 [0.879, 0.904]</td><td>0.892 [0.879, 0.904]</td></tr><tr><td>rankable and brighter than m80 (counted-like)</td><td>0.824 [0.804, 0.843]</td><td>0.828 [0.810, 0.845]</td></tr><tr><td>false per arc mask, control (no m80)</td><td>0.120</td><td>0.120</td></tr><tr><td>synthetic lenses, rankable false per lens (the 0.2 limit; no m80)</td><td>0.192 [0.144, 0.244]</td><td>0.192 [0.144, 0.244]</td></tr><tr><td>synthetic lenses, rankable and brighter than m80</td><td>0.188 [0.140, 0.240]</td><td>0.192 [0.144, 0.244]</td></tr><tr><td>synthetic lenses with ≥ 1 such false</td><td>17.6%</td><td>18.0%</td></tr><tr><td>reference knots counted</td><td>4 of 8</td><td>7 of 8</td></tr></table>
+
+<figure><img src="figures/f15_m80_changes.png" alt="m80 before and after, its change, n_rank before and after (jittered) and the spa"><figcaption>m80 before and after, its change, n_rank before and after (jittered) and the sparkle_rank before and after.</figcaption></figure>
+
+<figure><img src="figures/f16_m80_placement.png" alt="Left: m80 from depth injections in the whole search region against the counting "><figcaption>Left: m80 from depth injections in the whole search region against the counting zone. Right: the fitted plateaus; L003373 and L005622 marked.</figcaption></figure>
+
+
+<h3>The 8 reference knots (reported, not used to choose anything)</h3>
+<table><tr><th>knot</th><th>lens</th><th>before</th><th>after</th></tr><tr><td>T1a</td><td>L005622</td><td>25.30 mag vs m80 25.25; fainter than m80</td><td>25.30 mag vs m80 25.86 ± 0.12; <b>counted</b></td></tr><tr><td>T1b</td><td>L005622</td><td>not detected</td><td>not detected</td></tr><tr><td>T2a</td><td>L001516</td><td>23.56 mag vs m80 25.50; <b>counted</b></td><td>23.56 mag vs m80 25.46 ± 0.09; <b>counted</b></td></tr><tr><td>T2b</td><td>L001516</td><td>23.92 mag vs m80 25.50; <b>counted</b></td><td>23.92 mag vs m80 25.46 ± 0.09; <b>counted</b></td></tr><tr><td>T2c</td><td>L001516</td><td>24.94 mag vs m80 25.50; <b>counted</b></td><td>24.94 mag vs m80 25.46 ± 0.09; <b>counted</b></td></tr><tr><td>T3</td><td>L000188</td><td>25.01 mag vs m80 25.75; <b>counted</b></td><td>25.01 mag vs m80 25.90 ± 0.08; <b>counted</b></td></tr><tr><td>T4a</td><td>L003373</td><td>24.33 mag vs m80 24.00; fainter than m80</td><td>24.33 mag vs m80 25.24 ± 0.21; <b>counted</b></td></tr><tr><td>T4b</td><td>L003373</td><td>24.57 mag vs m80 24.00; fainter than m80</td><td>24.57 mag vs m80 25.24 ± 0.21; <b>counted</b></td></tr></table>
+
+<!-- faint:end -->
 <h2 id="fails">9. What still fails</h2>
 <ul>
 <li><b>T1b</b> (L005622): missed before and after; it sits in the residual halo of the second nucleus, which the single-centre MGE
