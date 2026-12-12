@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow-up planner redesign, 2026-12-11</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css">
+<style>
+  .sw { display: inline-block; width: 28px; height: 28px; border: 1px solid #181812; vertical-align: middle; margin-right: 8px; }
+  td.l, th.l { text-align: left; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .pair figure { margin: 0; }
+  .phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
+  .scroll { max-height: 900px; overflow: auto; border: 1px solid #ddd; }
+  .scroll img { border: 0; }
+</style>
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a class="here" aria-current="page" href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a></nav><!--/ehive-nav-->
+<h1>Follow-up planner redesign</h1>
+<p>2026-12-11. <code>viz/observe.html</code> and <code>viz/observe/</code>, commit <code>160c766</code> on
+<code>euclid-laptop-tests</code> (not pushed). This is a change to how the page looks. The visibility calculations,
+the archive logic, the registry and <code>viz/data/followup.json</code> did not change.</p>
+
+<nav>
+  <a href="#main">Main view</a><a href="#design">Design</a><a href="#palette">Palette</a><a href="#icons">Icons</a>
+  <a href="#before-after">Before and after</a><a href="#details">Detail views</a><a href="#moved">What moved</a>
+  <a href="#dropped">What was dropped</a><a href="#tests">Tests</a>
+</nav>
+
+<h2 id="main">Main view</h2>
+<figure>
+  <img src="img/after_north_desktop.png" alt="Main view for EUCL-DR1-L001145: a headline naming Keck II and Gemini North, two numbered next steps, and an 18-month lane for each of eight telescopes">
+  <figcaption>EUCL-DR1-L001145 (Dec +77°), desktop. One headline answers the question. The numbered ochre markers
+  link each next step to its lane. Each lane shows a status word with its mark, the windows over 18 months and
+  one key fact. Every lane is a link to that telescope's detail page.</figcaption>
+</figure>
+<figure>
+  <img src="img/after_sparkly_desktop.png" alt="Main view for the sparkly lens EUCL-DR1-L012622: seven telescopes can observe it, three numbered steps, the lanes, and a circle with tonight's altitude curve">
+  <figcaption>EUCL-DR1-L012622, opened from the hive (sparkly). The circle below the lanes shows tonight's altitude
+  for the best ground telescope. It is the only secondary element on the page.</figcaption>
+</figure>
+
+<h2 id="design">How the design follows the references</h2>
+<p>The page follows the infographic approach of Information is Beautiful. It states one answer in a large
+sentence ("Keck II and Gemini North can observe it, with no data yet."), shows one graphic that supports it
+(the 18-month lanes) and moves everything else one click away. The colours and drawing style come from the
+gramophone poster, the main reference. Its colours are sampled and given fixed meanings: terracotta means
+observable, sage means data exist, ochre marks the numbered steps and greige is used for quiet fills. Near-black
+is kept for thin outlines. Several other poster devices are reused. Callouts use leader lines that end in white
+dots, from a lane's fact to the start of its window. Numbered ochre markers tie the summary list to the lanes.
+Greige circles work as magnifiers: tonight's curve and the large icon on each detail page. The only framed
+element is the double-ruled section label. Icons are flat and line-drawn, with one terracotta outline.
+Nothing from the artwork itself was copied: no ornaments, lettering or external fonts. The page uses the system
+font and four type sizes (12, 14, 18 and 36 px; 28 px on phones), on an 8 px spacing step. There is no panel
+grid, legend or filter bar. The settings are folded into a single line that ends in "Change".</p>
+
+<h2 id="palette">Palette</h2>
+<p>Every colour is a CSS custom property at the top of <code>viz/observe/observe.css</code>. Each role keeps one
+meaning everywhere on the page. Where a poster colour is too light for text, a darker tone of it is used.
+Contrast is measured against the background, #eae4d8.</p>
+<table>
+  <tr><th class="l">Swatch</th><th class="l">Property</th><th class="l">Hex</th><th class="l">Role</th><th>Contrast on bg</th></tr>
+  <tr><td><span class="sw" style="background:#eae4d8"></span></td><td class="l"><code>--bg</code></td><td class="l">#eae4d8</td><td class="l">cream page background</td><td>n/a</td></tr>
+  <tr><td><span class="sw" style="background:#2b2924"></span></td><td class="l"><code>--text</code></td><td class="l">#2b2924</td><td class="l">body text, headline</td><td>11.48:1</td></tr>
+  <tr><td><span class="sw" style="background:#5f594f"></span></td><td class="l"><code>--text-muted</code></td><td class="l">#5f594f</td><td class="l">secondary text, captions</td><td>5.48:1</td></tr>
+  <tr><td><span class="sw" style="background:#c66042"></span></td><td class="l"><code>--terracotta</code> (<code>--accent</code>, <code>--status-open</code>, <code>--icon-line</code>)</td><td class="l">#c66042</td><td class="l">main colour: observable windows, icon outlines, Unknown outline</td><td>3.22:1 (graphics only)</td></tr>
+  <tr><td><span class="sw" style="background:#9a4529"></span></td><td class="l"><code>--terracotta-text</code></td><td class="l">#9a4529</td><td class="l">links, section-label text</td><td>5.09:1</td></tr>
+  <tr><td><span class="sw" style="background:#72b48a"></span></td><td class="l"><code>--sage</code> (<code>--status-data</code>)</td><td class="l">#72b48a</td><td class="l">second colour: data exist (always outlined in near-black)</td><td>1.93:1 (fill only)</td></tr>
+  <tr><td><span class="sw" style="background:#3d7253"></span></td><td class="l"><code>--sage-text</code></td><td class="l">#3d7253</td><td class="l">sage as text or a line</td><td>4.45:1 (large text, lines)</td></tr>
+  <tr><td><span class="sw" style="background:#c09030"></span></td><td class="l"><code>--ochre</code></td><td class="l">#c09030</td><td class="l">numbered markers (number in --text: 5.03:1)</td><td>n/a</td></tr>
+  <tr><td><span class="sw" style="background:#ccc6b4"></span></td><td class="l"><code>--greige</code> (<code>--status-off</code>)</td><td class="l">#ccc6b4</td><td class="l">quiet fills, magnifier circles, Not observable ring</td><td>n/a</td></tr>
+  <tr><td><span class="sw" style="background:#181812"></span></td><td class="l"><code>--line</code></td><td class="l">#181812</td><td class="l">thin outlines, leader lines</td><td>n/a</td></tr>
+  <tr><td><span class="sw" style="background:#ffffff"></span></td><td class="l"><code>--white</code></td><td class="l">#ffffff</td><td class="l">leader-line end dots; text on dark buttons (14.53:1 on --text)</td><td>n/a</td></tr>
+</table>
+<p>Other shared properties: <code>--font</code> is the system stack (<code>system-ui, -apple-system, "Segoe UI", Roboto,
+"Helvetica Neue", sans-serif</code>) and <code>--space</code> is 8px. Derived properties include
+<code>--surface</code> #f6f2ea (inputs), <code>--grid</code> #d9d2c4 and <code>--axis</code> #b3ab9b. Ochre is used only as a fill (markers, warning bars), never as text. Status never
+depends on colour alone. Each status has a word and its own shape: a terracotta disc for Observable, a sage square
+for Data exist, a terracotta outline diamond for Unknown and a greige ring for Not observable.</p>
+
+<h2 id="icons">Icons</h2>
+<figure>
+  <img src="img/icon_sheet.png" alt="All 21 icons at 24 px and at 64 px, each with its name">
+  <figcaption>All icons in <code>viz/observe/icons.js</code>, at 24 px and at 64 px. The telescopes are JWST
+  (hexagonal mirror above a layered sunshield), HST (a tube with an aperture door and two solar panels), Euclid
+  (a barrel on its sunshield and panel body), ALMA (two offset dishes), Keck I and Keck II (twin domes; the filled
+  dome is the left one for Keck I and the right one for Keck II), and Gemini North and South (one dome with a wide
+  shutter; an ochre triangle points up for North and down for South). "dome" and "dish" are generic icons for the
+  extra Maunakea telescopes. The section icons are overview, visibility, data, instruments, AO, proposals, sources,
+  target, tonight and settings.</figcaption>
+</figure>
+<table>
+  <tr><th class="l">Grid</th><td class="l">24 × 24 px viewBox. The icons are shown at 20 px beside labels, 24 px in the sheet and 64 px in the detail-page magnifier</td></tr>
+  <tr><th class="l">Stroke</th><td class="l">1.5 px, one colour (<code>--icon-line</code>, terracotta)</td></tr>
+  <tr><th class="l">Corners</th><td class="l">round joins, and rectangles with slightly rounded corners (rx 0.5–2)</td></tr>
+  <tr><th class="l">Line caps</th><td class="l">round</td></tr>
+  <tr><th class="l">Fills</th><td class="l">flat palette fills only (terracotta, sage, ochre, greige, near-black) through CSS classes, with no gradients</td></tr>
+  <tr><th class="l">Use</th><td class="l">inline SVG drawn for this page, <code>aria-hidden="true"</code>, always next to a text label</td></tr>
+</table>
+
+<h2 id="before-after">Before and after</h2>
+<p>These are the same four targets as before. EUCL-DR1-L012622 is the sparkly lens opened from the hive.
+EUCL-DR1-L001145 is far north and has JWST, HST and Keck data. Abell 2744 is a southern cluster with many
+archive hits. The last is the empty page. The old page was 9,000 to 25,000 px tall on desktop and overflowed
+sideways on a phone. The new main view fits on about one screen.</p>
+<h3>Earlier soft-grey version, for comparison</h3>
+<figure>
+  <img src="img/earlier_softgrey_north_desktop.png" alt="The same main view in the earlier soft grey and teal palette, before the poster palette and icons">
+  <figcaption>The intermediate version (soft grey and teal, with no icons or numbered markers), for EUCL-DR1-L001145.
+  Compare it with the first image on this page.</figcaption>
+</figure>
+
+<h3>Desktop (1440 px)</h3>
+<div class="pair">
+  <figure><div class="scroll"><img src="img/before_sparkly_desktop.png" alt="Old planner for the sparkly lens, desktop"></div><figcaption>Before: sparkly lens</figcaption></figure>
+  <figure><img src="img/after_sparkly_desktop.png" alt="New planner for the sparkly lens, desktop"><figcaption>After: sparkly lens</figcaption></figure>
+  <figure><div class="scroll"><img src="img/before_north_desktop.png" alt="Old planner for EUCL-DR1-L001145, desktop"></div><figcaption>Before: EUCL-DR1-L001145</figcaption></figure>
+  <figure><img src="img/after_north_desktop.png" alt="New planner for EUCL-DR1-L001145, desktop"><figcaption>After: EUCL-DR1-L001145</figcaption></figure>
+  <figure><div class="scroll"><img src="img/before_a2744_desktop.png" alt="Old planner for Abell 2744, desktop"></div><figcaption>Before: Abell 2744</figcaption></figure>
+  <figure><img src="img/after_a2744_desktop.png" alt="New planner for Abell 2744, desktop"><figcaption>After: Abell 2744</figcaption></figure>
+  <figure><img src="img/before_empty_desktop.png" alt="Old empty page, desktop"><figcaption>Before: empty page</figcaption></figure>
+  <figure><img src="img/after_empty_desktop.png" alt="New empty page, desktop"><figcaption>After: empty page</figcaption></figure>
+</div>
+
+<h3>Phone (375 px)</h3>
+<p>Before:</p>
+<div class="phones">
+  <figure><div class="scroll"><img src="img/before_sparkly_phone.png" alt="Old planner, sparkly lens, phone"></div><figcaption>sparkly</figcaption></figure>
+  <figure><div class="scroll"><img src="img/before_north_phone.png" alt="Old planner, EUCL-DR1-L001145, phone"></div><figcaption>L001145</figcaption></figure>
+  <figure><div class="scroll"><img src="img/before_a2744_phone.png" alt="Old planner, Abell 2744, phone"></div><figcaption>Abell 2744</figcaption></figure>
+  <figure><div class="scroll"><img src="img/before_empty_phone.png" alt="Old empty page, phone"></div><figcaption>empty (465 px wide: overflowed)</figcaption></figure>
+</div>
+<p>After:</p>
+<div class="phones">
+  <figure><div class="scroll"><img src="img/after_sparkly_phone.png" alt="New planner, sparkly lens, phone"></div><figcaption>sparkly</figcaption></figure>
+  <figure><div class="scroll"><img src="img/after_north_phone.png" alt="New planner, EUCL-DR1-L001145, phone"></div><figcaption>L001145</figcaption></figure>
+  <figure><div class="scroll"><img src="img/after_a2744_phone.png" alt="New planner, Abell 2744, phone"></div><figcaption>Abell 2744</figcaption></figure>
+  <figure><div class="scroll"><img src="img/after_empty_phone.png" alt="New empty page, phone"></div><figcaption>empty</figcaption></figure>
+</div>
+
+<h2 id="details">Detail views</h2>
+<p>Each telescope has its own route, <code>observe.html?…#detail=&lt;id&gt;</code>, which can be linked directly.
+The browser's Back button and "All telescopes" both return to the main view. All the views below are for
+EUCL-DR1-L001145.</p>
+<div class="pair">
+  <figure><div class="scroll"><img src="img/detail_jwst_desktop.png" alt="JWST detail"></div><figcaption><code>#detail=jwst</code></figcaption></figure>
+  <figure><div class="scroll"><img src="img/detail_hst_desktop.png" alt="HST detail"></div><figcaption><code>#detail=hst</code></figcaption></figure>
+  <figure><div class="scroll"><img src="img/detail_keck1_desktop.png" alt="Keck I detail"></div><figcaption><code>#detail=keck1</code></figcaption></figure>
+  <figure><div class="scroll"><img src="img/detail_keck2_desktop.png" alt="Keck II detail"></div><figcaption><code>#detail=keck2</code>: visibility, data, instruments, AO guide stars and finder, proposals, sources</figcaption></figure>
+  <figure><div class="scroll"><img src="img/detail_gemini_north_desktop.png" alt="Gemini North detail"></div><figcaption><code>#detail=gemini_north</code></figcaption></figure>
+  <figure><div class="scroll"><img src="img/detail_gemini_south_desktop.png" alt="Gemini South detail"></div><figcaption><code>#detail=gemini_south</code></figcaption></figure>
+  <figure><div class="scroll"><img src="img/detail_alma_desktop.png" alt="ALMA detail"></div><figcaption><code>#detail=alma</code></figcaption></figure>
+  <figure><div class="scroll"><img src="img/detail_euclid_desktop.png" alt="Euclid detail"></div><figcaption><code>#detail=euclid</code></figcaption></figure>
+  <figure><div class="scroll"><img src="img/detail_target_desktop.png" alt="Target detail"></div><figcaption><code>#detail=target</code>: target facts, magnitudes, line coverage, all-telescope strip and space windows</figcaption></figure>
+  <figure><div class="phones" style="grid-template-columns:1fr 1fr"><div class="scroll"><img src="img/detail_keck2_phone.png" alt="Keck II detail on a phone"></div><div class="scroll"><img src="img/detail_target_phone.png" alt="Target detail on a phone"></div></div><figcaption>Keck II and target details at 375 px</figcaption></figure>
+</div>
+
+<h2 id="moved">What moved to the detail views</h2>
+<table>
+  <tr><th class="l">Before (main page)</th><th class="l">Now</th></tr>
+  <tr><td class="l">Summary table (tonight's hours, next window, semester totals, deadline, notes per telescope)</td><td class="l">One status word and one fact per lane. The rest is in each detail's Visibility key numbers and Proposals section</td></tr>
+  <tr><td class="l">Night altitude chart and its telescope picker</td><td class="l">Each ground telescope's detail page (Visibility). The main view keeps one small circle for the best telescope tonight</td></tr>
+  <tr><td class="l">18-month usable-hours strip for all telescopes</td><td class="l">One lane per telescope on the main view. The full strip with tooltips is in each detail page (its own row) and in the target detail (all telescopes)</td></tr>
+  <tr><td class="l">JWST/HST 3-year window chart and table</td><td class="l">The JWST and HST detail pages, and the target detail</td></tr>
+  <tr><td class="l">Existing-data verdict table, intro, groups table, archive links, footprint and ESASky coverage caveats, as-of dates, flag logic</td><td class="l">Each telescope's Existing data section, filtered to that telescope</td></tr>
+  <tr><td class="l">Line-coverage chart, source-z box, lens caveat, magnitudes, ecliptic latitude, link back to the hive</td><td class="l">Target detail (<code>#detail=target</code>)</td></tr>
+  <tr><td class="l">AO guide-star table, verdicts per mode and finder chart</td><td class="l">Keck I, Keck II, Gemini North and Gemini South details, filtered to each telescope's modes</td></tr>
+  <tr><td class="l">Proposal cards (periods, deadlines, access routes)</td><td class="l">Each detail's Proposals section</td></tr>
+  <tr><td class="l">Instruments per facility</td><td class="l">Each detail's Instruments section. The full Instruments tab is unchanged</td></tr>
+  <tr><td class="l">Night, airmass limit, darkness and extra-telescope controls</td><td class="l">One "Change" disclosure under the main view, which states the current settings</td></tr>
+</table>
+
+<h2 id="dropped">What was dropped or changed</h2>
+<p>No information was removed. Every fact is still on the page and the checks verify each one. These presentation
+elements went:</p>
+<ul>
+  <li>The night-chart picker buttons. Each telescope's own detail page replaces them.</li>
+  <li>The legends on the main page. Status is given in words next to each mark, so the main view needs no legend.
+  The charts on the detail pages keep their legends.</li>
+  <li>The "follow-up candidate" tag on the main page. It is now shown only in the Existing data section of a
+  detail page.</li>
+  <li>Comparing every telescope in a single tooltip. This now happens only in the target detail's all-telescope
+  strip.</li>
+  <li>The example targets on the empty page are now a plain list, and the observatory site sub-labels (such as
+  Maunakea) are now under each detail's Visibility and Sources.</li>
+</ul>
+
+<h2 id="tests">Tests</h2>
+<table>
+  <tr><th class="l">Suite</th><th>Result</th></tr>
+  <tr><td class="l"><code>node --test viz/observe/tests/</code></td><td>80 pass, 0 fail</td></tr>
+  <tr><td class="l"><code>viz/observe/tests/browser-checks.mjs</code> (all scenarios, including the new <code>deeplink</code>)</td><td>116 passed, 0 failed, 0 skipped</td></tr>
+  <tr><td class="l"><code>viz/tests/verify.mjs</code></td><td>90/90 passed</td></tr>
+</table>
+<p>The browser checks verify every fact the old checks covered, now on the page that holds it. New checks cover
+four things: the main view has one lane per telescope, each with a status; each detail page opens and holds its
+records, instruments, AO, windows and caveats; deep links such as <code>#detail=keck2</code> work, as do Back and
+an unknown id; and nothing overflows at 375 px (main view, Keck I, JWST, Euclid, target, empty page and the
+Instruments tab).</p>
+<p class="warn"><code>verify.mjs</code> was run on a clean worktree at HEAD with the planner files copied in.
+At the time of the test, the working tree held another task's uncommitted edits to <code>viz/app.js</code> and
+<code>viz/tests/verify.mjs</code>, and with those edits <code>verify.mjs</code> stopped on
+<code>imageGridChecks is not defined</code>.</p>
+
+<h2 id="observable-only">Only observable telescopes</h2>
+<p>The main view now draws a lane only for telescopes that can observe the target in the next 18 months, or that
+already have data. Telescopes whose status is "not observable" are left out and named in one quiet line under the
+lanes, each name a link to that telescope's detail page (which is unchanged). The headline and the numbered next
+steps already counted only observable telescopes, so they match the lanes shown. The planner's colours are now the
+house palette values used by the reports and the visualizer.</p>
+<figure>
+  <img src="img/observable_only_north.png" alt="Main view for a target at declination +70: six lanes, and the line Not observable from Gemini South, ALMA" style="max-width:100%;width:520px">
+  <figcaption>Target at dec +70: Gemini South and ALMA never reach it, so they appear only in the line below the lanes.</figcaption>
+</figure>
+<figure>
+  <img src="img/observable_only_south.png" alt="Main view for the sparkly example at declination -29: eight lanes and no line" style="max-width:100%;width:520px">
+  <figcaption>The sparkly example (dec -29): all eight lanes are shown and there is no line.</figcaption>
+</figure>
+</body>
+</html>

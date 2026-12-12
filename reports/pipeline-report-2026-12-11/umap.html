@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<title>Test 3: Euclid-only UMAP of 5,000 objects in the EDF-S patch</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a class="here" aria-current="page" href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a></nav><!--/ehive-nav-->
+<h1>Test 3: a Euclid-only UMAP of 5,000 objects, and a benchmark against a published MAE</h1>
+<p>This part of the pipeline asks what a deliberately simple, label-free representation of Euclid pixels organises. It
+takes 5,000 objects with VIS &lt; 22.5 in a 1.00° × 1.00° box of the Euclid Deep Field South around (RA, Dec) =
+(63.0°, −48.0°), cuts a 6.5″ stamp in each of VIS, Y, J and H from the Q1 MER mosaics, normalises the pixels, reduces the
+16,384 pixel values per object to 50 principal components (PCA) and projects those to two dimensions with UMAP. Two
+normalisations were run: <b>v1</b> (the canonical map; every band stretched and scaled on its own) and <b>v2</b> (a
+variant that keeps colour: all bands in µJy with one stretch and one scale per object, plus a cleaner point-source
+control). The maps are then validated (do neighbours share properties; do point sources separate; is the 2-D map
+faithful and stable) and compared with the masked-autoencoder (MAE) embedding of Wu &amp; Walmsley (2025). Data:
+<code>$EUCLID_DATA/tests/umap/</code> (<code>embedding.parquet</code>, <code>embedding_v2.parquet</code>,
+<code>viz_catalog.parquet</code>, <code>summary.txt</code>, <code>summary_v2.txt</code>, <code>mae_embeddings.parquet</code>,
+<code>mae_benchmark/</code>) and the stamp bundles <code>$EUCLID_DATA/cutouts/umap_patch_v1.h5</code> and
+<code>umap_controls_v2.h5</code>. 77 figures; the plotting scripts are in <code>scripts/umap/</code>.</p>
+
+<nav>
+<a href="#sample">1. Input sample</a>
+<a href="#preproc">2. Preprocessing</a>
+<a href="#pca">3. PCA</a>
+<a href="#umapset">4. UMAP settings</a>
+<a href="#maps">5. Maps, colour-coded</a>
+<a href="#where">6. What lives where</a>
+<a href="#valid">7. Validation</a>
+<a href="#mae">8. MAE benchmark</a>
+<a href="#recompute">9. What was recomputed</a>
+</nav>
+
+<div class="warn"><b>Headline caveats the figures show.</b> (1) Point-like controls do <i>not</i> separate from
+galaxies in either 2-D map (mean control fraction among 10 neighbours 0.359 for v1, 0.457 for v2; bar 0.5), although
+they do in the 50-dimensional PCA space (0.673 and 0.850). (2) Trustworthiness is 0.886–0.887, below its 0.9 bar.
+(3) The saved maps depend on the BLAS thread count: with one thread the same seed gives a different layout (largest
+point shift 6.5 against a map extent of 8.9), and the seed-stability check (c) moves by 0.02–0.03, enough to flip v2's
+verdict. (4) The MAE beats our pixel PCA on every property; three of those differences are only 1.9–2.8 interval
+half-widths from zero with intervals that are known to be too narrow. (5) Artifacts were never tested: there is no
+artifact sample.</div>
+
+<!-- ============================================================ -->
+<h2 id="sample">1. The input sample</h2>
+<div class="step"><b>Step: select 5,000 objects.</b> <code>scripts/run_umap_patch.py</code>, <code>select_sample()</code>.
+MER sources in the 1.00° box with VIS &lt; 22.5 that pass MER's galaxy cut (<code>point_like_flag</code> not 1,
+<code>spurious_flag</code> 0, <code>vis_det</code> 1): 16,840. Resolved means a MER Sérsic fit with R_e &gt; 0.1″ and
+0.305 &lt; n &lt; 5.45 (<code>ehive.catalogs.resolved_mask</code>). Kept: all 2,000 galaxies fitted in Test 1 ("fitted"),
+2,750 other resolved galaxies drawn with seed 42 ("other"), and 250 unresolved objects with a Sérsic fit as a
+point-like control (v1). v2 keeps the same 4,750 galaxies and replaces the control by 250 non-galaxies with MER
+<code>point_like_prob</code> ≥ 0.9 (<code>select_point_sources()</code>). Each pool is sorted by object_id before its
+seeded draw.</div>
+
+<figure><img src="figures/umap/01_selection_funnel.png" alt="selection funnel">
+<figcaption><b>Selection funnel</b> (numbers from <code>summary.txt</code> and <code>summary_v2.txt</code>; log
+scale). Grey bars are pools, coloured bars are what was embedded. The sample is not magnitude-complete: the 2,000 Test 1
+galaxies (VIS &lt; 21) are all kept while only 2,750 of 9,575 other resolved galaxies are, so bright galaxies are
+over-represented by a factor of about three relative to the box.</figcaption></figure>
+
+<figure><img src="figures/umap/02_sky_positions.png" alt="sky positions">
+<figcaption><b>Sky positions</b> of each group, v1 (left) and v2 (right); the dashed rectangle is the selection box.
+All groups cover the box; the Test 1 galaxies show the same clustering as the other galaxies (for example the overdensity
+near RA 62.8°, Dec −48.3°). Nothing here suggests a spatial selection effect.</figcaption></figure>
+
+<p>Summary statistics per group (N with a value / median / 16th–84th percentile). The v2 control has photo-z,
+stellar mass and Zoobot values only for the 10 objects it shares with the v1 control, because the visualiser catalogue
+(<code>viz_catalog.parquet</code>) was built for the v1 sample.</p>
+<table><tr><th>property</th><th>Test 1 fitted galaxies (2,000)<br>N / median / 16–84%</th><th>other resolved galaxies (2,750)<br>N / median / 16–84%</th><th>v1 control: unresolved (250)<br>N / median / 16–84%</th><th>v2 control: point_like_prob ≥ 0.9 (250)<br>N / median / 16–84%</th></tr>
+<tr><td>VIS magnitude [AB mag]</td><td>2000 / 20.5 / 19.7 – 20.8</td><td>2750 / 22 / 21.4 – 22.4</td><td>250 / 20.9 / 18.8 – 22.1</td><td>250 / 20.2 / 18.2 – 21.9</td></tr>
+<tr><td>VIS − H [mag]</td><td>1998 / 1.43 / 0.96 – 1.72</td><td>2746 / 1.34 / 0.755 – 1.93</td><td>246 / 1.25 / 0.275 – 1.77</td><td>244 / 1.06 / 0.106 – 1.59</td></tr>
+<tr><td>log10 R_e (MER Sérsic, VIS) [arcsec]</td><td>2000 / 0.034 / -0.219 – 0.281</td><td>2750 / -0.153 / -0.416 – 0.0864</td><td>250 / -2.24 / -2.71 – -0.354</td><td>250 / -2.55 / -2.73 – -1.79</td></tr>
+<tr><td>Sérsic n (MER, VIS)</td><td>2000 / 1.73 / 0.828 – 3.84</td><td>2750 / 1.23 / 0.668 – 3.06</td><td>250 / 5.5 / 5.49 – 5.5</td><td>250 / 5.5 / 5.5 – 5.5</td></tr>
+<tr><td>axis ratio q (MER, VIS)</td><td>2000 / 0.636 / 0.374 – 0.849</td><td>2750 / 0.602 / 0.344 – 0.833</td><td>250 / 0.565 / 0.0413 – 0.989</td><td>250 / 0.179 / 0.0321 – 1</td></tr>
+<tr><td>Gini (MER)</td><td>2000 / 0.635 / 0.563 – 0.721</td><td>2750 / 0.632 / 0.559 – 0.731</td><td>250 / 0.673 / 0.61 – 0.764</td><td>250 / 0.686 / 0.616 – 0.785</td></tr>
+<tr><td>M20 (MER)</td><td>1951 / -1.88 / -2.25 – -1.46</td><td>2671 / -1.74 / -2.03 – -1.37</td><td>197 / -1.68 / -2.06 – -1.2</td><td>201 / -1.65 / -1.88 – -1.13</td></tr>
+<tr><td>concentration C (MER)</td><td>2000 / 3.46 / 2.79 – 4.18</td><td>2750 / 2.97 / 2.53 – 3.56</td><td>250 / 2.4 / 2.15 – 3.94</td><td>250 / 2.32 / 2.15 – 2.82</td></tr>
+<tr><td>asymmetry A (MER)</td><td>2000 / 0.231 / 0.155 – 0.356</td><td>2750 / 0.261 / 0.168 – 0.406</td><td>250 / 0.587 / 0.309 – 0.766</td><td>250 / 0.598 / 0.396 – 0.748</td></tr>
+<tr><td>photo-z (PHZ median)</td><td>2000 / 0.35 / 0.2 – 0.49</td><td>2749 / 0.43 / 0.26 – 0.68</td><td>249 / 0.51 / 0.32 – 0.8</td><td>10 / 0.485 / 0.281 – 0.527</td></tr>
+<tr><td>log10 M* [M_sun] (PHZ)</td><td>1987 / 10.7 / 9.83 – 11.3</td><td>2710 / 10.1 / 9.27 – 10.8</td><td>110 / 10.8 / 9.68 – 11.7</td><td>4 / 10.6 / 9.72 – 11.6</td></tr>
+<tr><td>Zoobot featured fraction</td><td>1404 / 0.686 / 0.181 – 0.943</td><td>365 / 0.674 / 0.24 – 0.89</td><td>15 / 0.117 / 0.0771 – 0.337</td><td>1 / 0.288 / 0.288 – 0.288</td></tr>
+<tr><td>MER point_like_prob</td><td>1887 / 0 / 0 – 5.23e-10</td><td>2742 / 0.000275 / 3.25e-06 – 0.00138</td><td>235 / 0.956 / 0.00145 – 0.996</td><td>250 / 0.985 / 0.944 – 0.999</td></tr>
+</table>
+
+<figure><img src="figures/umap/03_hist_photometry.png" alt="photometry histograms">
+<figcaption><b>Photometry per group</b> (normalised histograms). The fitted galaxies stop at VIS = 21 by construction;
+the other galaxies pile up at the 22.5 limit. The controls span 16–22.5 with a bright tail (saturated stars, see section
+7). The colour columns VIS−Y, Y−J, J−H come from the visualiser catalogue and are missing for about 8% of objects; the
+v2 control is absent from those panels for that reason. MER FWHM and Kron radius separate the controls from the galaxies
+cleanly.</figcaption></figure>
+
+<figure><img src="figures/umap/04_hist_morphology.png" alt="morphology histograms">
+<figcaption><b>MER morphology per group.</b> The controls sit at log R_e ≈ −2.5 and Sérsic n = 5.5, i.e. at the edge
+of MER's fitting range: their Sérsic parameters are not measurements of a shape but the signature of a failed or
+degenerate fit, which is exactly what made them "unresolved". Their axis ratios are spread from 0 to 1 for the same
+reason. Gini and asymmetry are higher for the controls.</figcaption></figure>
+
+<figure><img src="figures/umap/05_hist_physical_flags.png" alt="physical and flag histograms">
+<figcaption><b>Photo-z, stellar mass, Zoobot, point-likeness and quality flags.</b> Groups with fewer than 30 values are
+left out. Of the v1 control, 235 have a <code>point_like_prob</code>, most near 1 but a clear group near 0 (resolved by
+MER's star–galaxy classifier but not by its Sérsic fit); 162 of 250 have ≥ 0.9. Stellar mass exists for only 110 of
+the v1 controls. The flag panels show the fraction of each group per flag value: a third of the galaxies carry
+<code>flag_vis</code> = 2, and most bright controls carry <code>det_quality_flag</code> = 386.</figcaption></figure>
+
+<figure><img src="figures/umap/06_scatter_relations.png" alt="scatter relations">
+<figcaption><b>Catalogue relations per group.</b> Top left: magnitude against size, with the controls far below the
+galaxy sequence. Top middle: <code>point_like_prob</code> (symmetric-log axis) against magnitude; the v2 control is by
+construction above 0.9. Note the step at VIS = 21: most Test 1 galaxies have
+<code>point_like_prob</code> exactly 0, while the other galaxies spread over 10⁻⁶–10⁻², a difference between the two
+selections, not a physical change at VIS = 21. Top right: the controls sit at n = 5.5 or at the lower n limit (0.3). The
+photo-z and stellar-mass panels show the usual relations for galaxies, with outliers (log M* up to 14.4, VIS − H down to
+−8) that are catalogue values, not plotting errors; the controls' photo-z values are not meaningful for stars.</figcaption></figure>
+
+<figure><img src="figures/umap/07_tiles_zeropoints.png" alt="tiles and zero points">
+<figcaption><b>MER tiles and photometric zero points.</b> The tile of each stamp is identified by the WCS reference
+point stored with it (9 tiles; recomputed from the bundle attributes). Every stamp of a band has the same zero point
+(VIS 24.6, Y 29.8, J 30.0, H 29.9), so v2's conversion to µJy is a single factor per band. 5,244 stamps are 65 × 65 px
+and 6 are 65 × 66 px; all are cropped to 65 px before the zoom.</figcaption></figure>
+
+<h3>Input stamps per group and band</h3>
+<p>Each montage shows the same 36 randomly chosen objects in the four bands, sorted by VIS magnitude (ochre label).
+These are the raw Q1 science stamps (0.1″ per pixel), displayed with an arcsinh stretch per stamp (softening 3 × the
+stamp's MAD); NaN pixels are shown black.</p>
+<figure><img src="figures/umap/08_montage_fitted.png" alt="montage fitted">
+<figcaption><b>Test 1 fitted galaxies.</b> Bright, well-resolved discs and spheroids; several fill most of the 6.5″
+stamp, so their outer light is cut off. Neighbours and companions are common in the frame.</figcaption></figure>
+<figure><img src="figures/umap/09_montage_other.png" alt="montage other">
+<figcaption><b>Other resolved galaxies.</b> Mostly faint (VIS 21–22.5) and compact; in Y, J and H many are barely
+resolved at this stretch.</figcaption></figure>
+<figure><img src="figures/umap/10_montage_control.png" alt="montage v1 control">
+<figcaption><b>v1 control (unresolved).</b> Bright stars with diffraction spikes, compact faint objects, close pairs and
+some obvious galaxies (e.g. VIS 20.4 and 20.5 in row 3). Look at J and H: the brightest stars have NaN holes at their
+centres (black blobs), which the pipeline sets to 0 and which therefore become a strong, artificial feature. One stamp
+(VIS 20.8) contains a cosmic-ray-like streak in VIS.</figcaption></figure>
+<figure><img src="figures/umap/11_montage_v2control.png" alt="montage v2 control">
+<figcaption><b>v2 control (point_like_prob ≥ 0.9).</b> Visibly cleaner: almost all are point sources, many bright.
+Some contain neighbours, and NaN cores again appear in the near-infrared bands of the brightest.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="preproc">2. Preprocessing: from stamps to the PCA input vector</h2>
+<div class="step"><b>Step: resample.</b> <code>src/ehive/embed.py</code>, <code>_resample()</code>. Each band's stamp is
+centre-cropped or padded to that band's median side (65 px) and zoomed to 64 × 64 px with
+<code>scipy.ndimage.zoom</code> (cubic spline), so 64 px span 6.5″ (0.1016″ per pixel). NaN holes and padding are set to
+0 and marked invalid.</div>
+<div class="step"><b>Step: normalise, v1.</b> <code>preprocess()</code> / <code>_prep_one()</code>: per band, MAD of the
+valid pixels, stretch arcsinh(image / 3 MAD), then divide by the band's own maximum |value|. Every band of every object
+therefore peaks at exactly 1: absolute flux, surface brightness and colour are removed.</div>
+<div class="step"><b>Step: normalise, v2.</b> <code>preprocess_colour()</code>: each band converted to µJy per pixel
+with its zero point (× 10^(−0.4 (zp − 23.9))), then per object one softening s = 3 × the median of the four bands' MADs,
+one stretch arcsinh(f / s) for all bands and one divisor S, the largest |value| over the four bands. Band ratios survive;
+absolute flux is still removed.</div>
+<div class="step"><b>Step: flatten and standardise.</b> <code>embed()</code>: the (4, 64, 64) array becomes a 16,384-vector;
+<code>sklearn.preprocessing.StandardScaler</code> then turns every pixel into a z-score across the 5,000 objects.</div>
+<p>The six worked examples below were recomputed for this report by calling these functions on the stored stamps.
+Each title gives the largest difference from the full-run input array; the 2.4 × 10⁻⁴ is the rounding of the float16
+copy kept for plotting, not a disagreement.</p>
+
+<figure><img src="figures/umap/12_preproc_example_1.png" alt="preprocessing example 1">
+<figcaption><b>A large, featured Test 1 galaxy, step by step</b> (rows: bands; columns: raw stamp, resampled, v1
+stretch, v1 input, v2 flux in µJy, v2 input, pixel histograms). The galaxy is larger than the stamp: its disc runs off
+both corners, so neither normalisation sees its full extent. In v1 every band reaches 1; in v2 the VIS band only reaches
+about 0.5 because H is brighter in µJy, which is how v2 encodes colour (histograms, right).</figcaption></figure>
+<figure><img src="figures/umap/13_preproc_example_2.png" alt="preprocessing example 2">
+<figcaption><b>A high-Sérsic-n Test 1 galaxy.</b> A concentrated, smooth profile; v1 and v2 inputs look alike apart from
+the VIS peak level.</figcaption></figure>
+<figure><img src="figures/umap/14_preproc_example_3.png" alt="preprocessing example 3">
+<figcaption><b>A mid-magnitude (VIS ≈ 21.3) other galaxy.</b> The noise is a large fraction of the stretched image,
+especially in VIS; after division by the maximum, noise and galaxy light have comparable weight in the input.</figcaption></figure>
+<figure><img src="figures/umap/15_preproc_example_4.png" alt="preprocessing example 4">
+<figcaption><b>A faint compact galaxy</b> (R_e &lt; 0.3″). After per-object normalisation it is hard to tell from a point
+source: a central peak on noise. This is the confusion that limits point-source separation (section 7).</figcaption></figure>
+<figure><img src="figures/umap/16_preproc_example_5.png" alt="preprocessing example 5">
+<figcaption><b>A v1 control object with low point_like_prob.</b> In fact a close pair, with an inclined galaxy at the
+lower left: an example of why the v1 control is impure. The Y, J and H stamps have a block of masked (NaN, set to 0)
+pixels at the left edge, which enters the input as a sharp feature. It is not in v2, so the v2 columns are shown only for illustration.</figcaption></figure>
+<figure><img src="figures/umap/17_preproc_example_6.png" alt="preprocessing example 6">
+<figcaption><b>A v2 point source</b> (not in v1; v1 columns for illustration). The VIS image shows a few masked pixels
+next to the core (dark specks), which survive into the input. The near-infrared point spread function is much broader
+than VIS, so in the input a point source looks like a small "galaxy" in Y, J and H.</figcaption></figure>
+
+<figure><img src="figures/umap/18_input_vectors.png" alt="input vectors">
+<figcaption><b>The vector that enters PCA</b>, for three examples, raw (top two) and after StandardScaler (bottom two).
+The comb pattern is the row-by-row flattening of each 64 × 64 image. After standardisation the large galaxy reaches
+z-scores of 5–10 in the outer pixels, because most objects show only sky there: the PCA is pulled strongly by how far
+light extends across the fixed 6.5″ frame.</figcaption></figure>
+
+<figure><img src="figures/umap/19_scaler_mean_std.png" alt="scaler mean and std">
+<figcaption><b>Per-pixel mean and standard deviation</b> over the 5,000 inputs, per band and variant (what
+StandardScaler removes; recomputed). The mean is centrally peaked. The standard deviation is a ring: low at the centre
+(in v1 almost every object peaks there) and lowest at the edges, which is why edge pixels get large z-scores. v2's VIS
+mean peaks at 0.78 against 0.95 in H, as colour is kept.</figcaption></figure>
+
+<figure><img src="figures/umap/20_v2_scales.png" alt="v2 scales">
+<figcaption><b>v2 normalisation diagnostics</b> (recomputed with <code>return_scales=True</code>). The softening s falls
+with magnitude for galaxies; the point sources sit lower at a given magnitude because their MAD is dominated by sky. In
+v2 the band that reaches 1 is H for about 80% of galaxies, VIS for most point sources. Right: the ratio of the H peak to
+the VIS peak tracks the catalogue VIS − H colour (Spearman 0.58), confirming that v2 keeps colour; a few catalogue
+colours below −2.5 are catalogue outliers.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="pca">3. PCA</h2>
+<div class="step"><b>Step: PCA to 50 dimensions.</b> <code>embed()</code>: <code>sklearn.decomposition.PCA(n_components=50,
+random_state=42)</code> on the standardised 5,000 × 16,384 matrix. Only PC1–PC5 are stored in the embedding files; all
+50 components and scores shown here were recomputed with the pipeline's own <code>embed()</code> (one BLAS thread) and
+checked against the stored five.</div>
+
+<figure><img src="figures/umap/21_pca_variance.png" alt="pca variance">
+<figcaption><b>Explained variance.</b> PC1 holds 17.4% in both variants; 50 components hold 67.5% (v1) and 67.4% (v2),
+the same as the summary files (crosses). The spectrum is flat after about 10 components: most of the variance is spread
+over many small modes (noise and neighbours).</figcaption></figure>
+
+<figure><img src="figures/umap/22_pca_reproduction.png" alt="pca reproduction">
+<figcaption><b>Recomputed against stored PC scores</b> (1:1 line; residual panel below). The largest difference is
+0.0067 on scores with standard deviations of 24–53: the same PCA, up to float rounding from the different thread count.
+That rounding is nevertheless enough to change the UMAP layout (section 7).</figcaption></figure>
+
+<figure><img src="figures/umap/23_pca_components_v1.png" alt="pca components v1">
+<figcaption><b>v1: the first 16 components as images</b> (4 bands each; diverging scale centred on zero). PC1 is a ring: light
+in the outer frame against the centre, i.e. apparent size. PC2 and PC4 are quadrupoles at 45° to each other
+(orientation of elongated objects), PC3 is round versus elongated (axis ratio), PC5/PC6 are gradients (off-centre
+neighbours). Higher components are higher-order shapes and neighbours. All components are nearly identical across the
+four bands: v1 sees the same shape four times.</figcaption></figure>
+<figure><img src="figures/umap/24_pca_components_v2.png" alt="pca components v2">
+<figcaption><b>v2: the first 16 components.</b> The same shapes as v1 (same order and similar variances); the band
+amplitudes now differ, which is where colour enters.</figcaption></figure>
+
+<figure><img src="figures/umap/25_pc_scores_v1.png" alt="pc score distributions v1">
+<figcaption><b>v1: PC1–PC8 score distributions per group.</b> PC1 separates the groups most: fitted galaxies high
+(large), other galaxies intermediate, controls lowest (compact). The controls also form narrow peaks in PC2 and PC4–PC8
+(they have little structure beyond a central peak) and sit low in PC3 and PC7: together these make them separable in
+PCA space. PC2 and PC4 (orientation) are symmetric for all groups, as they should be.</figcaption></figure>
+<figure><img src="figures/umap/26_pc_scores_v2.png" alt="pc score distributions v2">
+<figcaption><b>v2: the same</b>, with the v2 control in place of the v1 control.</figcaption></figure>
+
+<figure><img src="figures/umap/27_pc_correlations.png" alt="pc correlations">
+<figcaption><b>Spearman correlation of PC1–PC12 with catalogue properties</b> (all objects with a value). PC1 tracks
+size (ρ = 0.78 with log R_e), magnitude (−0.65) and point-likeness (−0.77); PC3 tracks Sérsic n and point-likeness;
+nothing correlates with VIS − H above |0.1| in either variant: colour is not in the leading components even in v2, only
+in the weaker ones (consistent with v2's VIS − H gain being in PCA-50 but not in the map).</figcaption></figure>
+
+<figure><img src="figures/umap/28_pc_vs_properties.png" alt="pc vs properties">
+<figcaption><b>Leading scores against the properties they track</b>, per group. PC1 against log R_e is the tightest
+relation; the controls form a separate clump at small R_e. PC2 against q has no trend in the mean, but its spread shrinks to zero as q → 1: PC2 encodes
+orientation, which round objects do not have. PC3 against VIS − H shows no trend. The controls in the magnitude panel lie
+below the galaxies at every magnitude (compact for their brightness).</figcaption></figure>
+
+<figure><img src="figures/umap/29_pc_extremes_v1.png" alt="pc extremes v1">
+<figcaption><b>v1: the six lowest and six highest objects on PC1–PC6</b> (VIS channel of the input). Low PC1 is compact
+and includes an artefact: a stamp with a satellite or cosmic-ray streak and one with a ring of masked pixels. High PC1
+is light filling the frame, including low-surface-brightness cases where the stretch amplifies faint, extended light.
+PC2 and PC4 are edge-on discs at ±45° and horizontal/vertical; PC3 high is face-on spirals; PC5 and PC6 are pairs and
+off-centre neighbours: the pixel PCA spends components on companions.</figcaption></figure>
+<figure><img src="figures/umap/30_pc_extremes_v2.png" alt="pc extremes v2">
+<figcaption><b>v2: the same.</b> The same kinds of objects define the extremes.</figcaption></figure>
+
+<figure><img src="figures/umap/31_pca_reconstruction.png" alt="pca reconstruction">
+<figcaption><b>What PCA-50 keeps</b>: input and reconstruction from 50 components (VIS and H, both variants;
+recomputed). The reconstruction keeps the overall shape and size but loses the noise, spiral structure and knots (top
+row) and blurs the VIS core towards the H profile: fine structure is largely gone before UMAP sees the data.</figcaption></figure>
+<figure><img src="figures/umap/32_pca_reconstruction_rms.png" alt="reconstruction rms">
+<figcaption><b>Reconstruction error per object</b> against VIS magnitude. The error rises for fainter objects, whose
+inputs are mostly noise; the bright tail with large error are objects with structure or neighbours.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="umapset">4. UMAP settings</h2>
+<div class="step"><b>Step: UMAP to 2-D.</b> <code>embed._umap()</code>: <code>umap.UMAP(n_neighbors=30, min_dist=0.1,
+random_state=42, compatibility_layout=True)</code> on the 50 PCA scores (Euclidean metric). A fixed seed makes UMAP
+single-threaded internally, but the PCA before it uses the BLAS library, whose thread count changes the scores at the
+level of rounding; the stored maps were made with 8 OpenBLAS threads. Validation uses k = 10 neighbours throughout.</div>
+<table>
+<tr><th>setting</th><th>v1</th><th>v2</th></tr>
+<tr><td>bands</td><td>VIS, Y, J, H</td><td>VIS, Y, J, H</td></tr>
+<tr><td>stamp → input</td><td>65 px (6.5″) → 64 × 64</td><td>same</td></tr>
+<tr><td>normalisation</td><td>per band arcsinh(x / 3 MAD) ÷ max</td><td>µJy; per object arcsinh(f / s) ÷ S</td></tr>
+<tr><td>PCA</td><td>StandardScaler, 50 components (67.5%)</td><td>same (67.4%)</td></tr>
+<tr><td>UMAP</td><td>30 neighbours, min_dist 0.1, seed 42</td><td>same</td></tr>
+<tr><td>control</td><td>250 unresolved (impure)</td><td>250 with point_like_prob ≥ 0.9</td></tr>
+<tr><td>map extent</td><td>8.9</td><td>9.2</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="maps">5. The maps, colour-coded</h2>
+<p>All panels use the stored map coordinates. Points are drawn in random order so that no value systematically hides
+another; grey points have no value; colour limits are the 1st–99th percentile (2nd–98th for colours), with arrows
+marking clipped values.</p>
+
+<figure><img src="figures/umap/33_map_v1_photometry.png" alt="v1 map photometry">
+<figcaption><b>v1 map: magnitudes and colours.</b> VIS and H magnitude change smoothly along the long axis: bright at
+the lower left, faint at the upper right. A thin strand of very bright objects (darkest plum: the magnitude maps run dark for bright and light for faint, VIS &lt; 18.8) runs through the
+faint upper half: these are 41 bright controls, all with <code>flag_vis</code> = 2 and almost all with
+<code>det_quality_flag</code> = 386 (saturated stars; 15 of them lack a <code>point_like_prob</code>). None of the four
+colours shows a large-scale gradient, except that J − H is low at the faint tip where the controls gather.</figcaption></figure>
+<figure><img src="figures/umap/34_map_v1_morphology.png" alt="v1 map morphology">
+<figcaption><b>v1 map: morphology.</b> R_e is the clearest gradient (large at lower left, compact at the upper-right
+tip). Sérsic n is highest at the tip (the controls with n = 5.5) and in a patch in the middle-right; concentration is
+high at the lower left (bright spheroids) and low at the tip. Axis ratio shows a large-scale pattern (round objects in a
+band through the middle, elongated at the edges). Gini, M20 and asymmetry show little organisation. Zoobot featured
+fraction exists only for brighter galaxies (lower half) and is highest at the lower left.</figcaption></figure>
+<figure><img src="figures/umap/35_map_v1_physical_position.png" alt="v1 map physical and position">
+<figcaption><b>v1 map: photo-z, stellar mass, point-likeness, size measures and sky position.</b> Photo-z and stellar
+mass follow the magnitude gradient only weakly. <code>point_like_prob</code> is high only at the tip and along the
+controls' trail. FWHM and Kron radius repeat the size gradient. RA and Dec show no structure, as they should: the map
+does not encode position on the sky.</figcaption></figure>
+<figure><img src="figures/umap/36_map_v1_categories.png" alt="v1 map categories">
+<figcaption><b>v1 map: groups, control, tile and flags.</b> Fitted galaxies fill the lower-left (bright) half and other
+galaxies the upper-right (faint) half: much of the magnitude gradient is the sample mix. The controls gather at the
+upper-right tip and trail down the right side, without forming an island. The tiles are fully mixed (no tile-dependent
+systematics in the inputs). <code>flag_vis</code> &gt; 0 and <code>det_quality_flag</code> &gt; 0 cover large parts of the
+map rather than a region, so the flags do not drive the layout. Test 1 fits that did not converge (231) are spread over
+the bright half, with a cluster at the bright tip.</figcaption></figure>
+
+<figure><img src="figures/umap/37_map_v2_photometry.png" alt="v2 map photometry">
+<figcaption><b>v2 map: magnitudes and colours.</b> The same overall shape and magnitude gradient as v1. Colour gradients
+are still hard to see by eye even though v2 keeps colour (its VIS − H neighbour R² in the map is 0.07).</figcaption></figure>
+<figure><img src="figures/umap/38_map_v2_morphology.png" alt="v2 map morphology">
+<figcaption><b>v2 map: morphology.</b> As in v1: size is the dominant gradient, Sérsic n is high at the tip, featured
+fraction high at the lower left.</figcaption></figure>
+<figure><img src="figures/umap/39_map_v2_physical_position.png" alt="v2 map physical">
+<figcaption><b>v2 map: photo-z, stellar mass, point-likeness, size and position.</b> The 240 v2 controls that are not in
+the visualiser catalogue are grey in the photo-z, mass, FWHM and Kron panels. Point-likeness is high in a broader region
+at the upper right than in v1.</figcaption></figure>
+<figure><img src="figures/umap/40_map_v2_categories.png" alt="v2 map categories">
+<figcaption><b>v2 map: groups, control, tile, flags.</b> The cleaner control sits more compactly at the upper-right tip
+and along a ridge below it, but still mixes with faint galaxies.</figcaption></figure>
+
+<figure><img src="figures/umap/41_map_v1_hexbin.png" alt="v1 hexbin">
+<figcaption><b>v1 map, binned</b>: object density (log) and the median of seven properties per hexagonal cell (cells
+with ≥ 3 objects; limits 5th–95th percentile). Density is fairly uniform, apart from the dense faint tip. The binned
+medians make the smooth magnitude and size gradients and the absence of a colour or photo-z gradient easy to see.</figcaption></figure>
+<figure><img src="figures/umap/42_map_v2_hexbin.png" alt="v2 hexbin">
+<figcaption><b>v2 map, binned.</b> The same picture; VIS − H shows slightly more cell-to-cell structure than in
+v1.</figcaption></figure>
+<figure><img src="figures/umap/43_map_v1_to_v2.png" alt="v1 to v2 correspondence">
+<figcaption><b>How the v1 and v2 layouts correspond</b>: the 4,750 shared galaxies coloured by their v1 map coordinates.
+The colour gradients carry over smoothly: v2 is close to v1 up to a small deformation, as expected from components that
+are almost identical (figures 23 and 24).</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="where">6. What lives where</h2>
+<div class="step"><b>Image mosaics.</b> The map is divided into a 26 × 26 grid; in each occupied cell the object
+nearest the cell centre is drawn at that position. <b>Regions.</b> Twelve region centres are placed by k-means on the
+map positions (seed 0; an objective choice, not a selection by eye); for each, the 12 nearest objects are shown and the
+50 nearest summarised. <b>Neighbours.</b> For the six example objects of section 2, the 10 nearest in PCA-50 and in the
+2-D map. All images are the pipeline's own inputs (what the map sees), not the raw stamps.</div>
+
+<figure><img src="figures/umap/44_mosaic_v1_VIS.png" alt="v1 mosaic">
+<figcaption><b>v1 map as an image mosaic</b> (VIS channel of the input; terracotta frame = control). Lower left: large
+edge-on and inclined discs and face-on spirals; centre: smaller round galaxies; upper right: compact objects on noise;
+the tip: point sources and compact galaxies side by side. Orientation is organised locally (rows of discs with the same
+position angle), which is what PC2 and PC4 encode: the map spends part of its layout on position angle, a nuisance
+variable.</figcaption></figure>
+<figure><img src="figures/umap/45_regions_v1_map.png" alt="v1 regions map">
+<figcaption><b>v1: the 12 region centres</b> and medians over the 50 nearest objects. Region K (lower left) is bright and
+large (VIS 19.7, log R_e 0.33); A, B, J are faint and compact; F has high Sérsic n (4.2) and the highest control
+fraction (0.22). Some centres (F, J) fall in sparse areas because k-means places centroids between dense
+lobes.</figcaption></figure>
+<figure><img src="figures/umap/46_regions_v1_montage.png" alt="v1 regions montage">
+<figcaption><b>v1: the 12 objects nearest each region centre.</b> Regions share brightness, size and often orientation
+(C and L: inclined discs at similar position angles). Some are morphologically coherent (H: face-on spirals; I: smooth,
+round, bright galaxies; K: the largest and brightest), others mixed (A, J: faint galaxies of all kinds). Row F puts two
+saturated stars with diffraction spikes next to faint compact galaxies; row G collects objects with neighbours in the
+frame.</figcaption></figure>
+<figure><img src="figures/umap/47_neighbours_v1_a.png" alt="v1 neighbours a">
+<figcaption><b>v1 nearest neighbours, examples 1–3.</b> For the large edge-on disc both spaces return similar inclined
+discs (6 of 10 shared). For the high-n spheroid the PCA neighbours are similar spheroids (one a control) but the 2-D map
+neighbours include faint spirals and low-n galaxies (1 of 10 shared). For the mid-magnitude galaxy only 1 of 10 is
+shared: in the map, neighbours share size and noise level but not structure.</figcaption></figure>
+<figure><img src="figures/umap/48_neighbours_v1_b.png" alt="v1 neighbours b">
+<figcaption><b>v1 nearest neighbours, examples 4–5</b> (example 6 is not in v1). The faint compact galaxy's 10 PCA-50
+neighbours are 8 controls and 2 compact galaxies: in PCA space it looks like a point source. Its 2-D map neighbours are
+faint compact galaxies plus 2 controls (2 of 10 shared). The control that is really a pair has pairs and objects with
+companions as neighbours in both spaces: the pixel representation groups by the configuration of light in the frame.</figcaption></figure>
+
+<figure><img src="figures/umap/49_mosaic_v2_VIS.png" alt="v2 mosaic VIS">
+<figcaption><b>v2 map as an image mosaic</b> (VIS channel). The same arrangement as v1; because VIS is no longer
+rescaled to 1, red galaxies look fainter in this channel.</figcaption></figure>
+<figure><img src="figures/umap/50_mosaic_v2_RGB.png" alt="v2 mosaic RGB">
+<figcaption><b>v2 map as a colour mosaic</b> (R = H, G = (Y+J)/2, B = VIS of the v2 input; linear). Almost everything
+is yellow-orange (H brightest), with bluer, clumpier galaxies mixed in rather than grouped: the map does not sort by
+colour. Point sources (framed) are whiter.</figcaption></figure>
+<figure><img src="figures/umap/51_regions_v2_map.png" alt="v2 regions map">
+<figcaption><b>v2: 12 region centres</b> with medians. Region B (the tip) holds most controls (fraction 0.34 among the
+50 nearest).</figcaption></figure>
+<figure><img src="figures/umap/52_regions_v2_montage.png" alt="v2 regions montage">
+<figcaption><b>v2: 12 nearest per region</b> (colour composites). Row B mixes point sources and compact galaxies; row E
+is pairs; K is large spirals and spheroids; C and L are inclined discs. Some objects show artefacts (coloured blocks
+from masked pixels in one band, rows G and J).</figcaption></figure>
+<figure><img src="figures/umap/53_neighbours_v2_a.png" alt="v2 neighbours a">
+<figcaption><b>v2 nearest neighbours, examples 1–3</b> (colour composites).</figcaption></figure>
+<figure><img src="figures/umap/54_neighbours_v2_b.png" alt="v2 neighbours b">
+<figcaption><b>v2 nearest neighbours, examples 4 and 6</b> (example 5 is not in v2). In v2's PCA-50 the faint compact
+galaxy again has 9 point sources among its 10 neighbours (0 shared with the map). The point source's PCA-50 neighbours
+are all point sources; in the 2-D map only 4 of 10 are, the rest being faint compact galaxies: the separation the PCA has
+is lost in the projection.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="valid">7. Validation</h2>
+<div class="step"><b>Checks</b> (<code>run_umap_patch.validate()</code>; thresholds fixed before the maps were computed).
+(a) Neighbour R²: each resolved galaxy's property predicted as the mean over its 10 nearest resolved galaxies
+(<code>embed.knn_r2</code>), compared with a shuffled baseline (≈ −0.10); bar: R² ≥ 0.3 in the map for VIS magnitude and
+log R_e. Separation: mean fraction of each control's 10 nearest neighbours that are controls (chance 0.05; bar 0.5;
+<code>embed.neighbour_fraction</code>). (b) Trustworthiness of the map with respect to PCA-50 ≥ 0.9
+(<code>embed.trust_continuity</code>). (c) Mean 10-neighbour overlap between the seed-42 map and maps with seeds 1, 2, 3
+≥ 0.5 (<code>embed.umap_stability</code>).</div>
+<table>
+<tr><th>check</th><th>v1</th><th>v2</th></tr>
+<tr><td>separation ≥ 0.5</td><td>0.359 FAIL</td><td>0.457 FAIL</td></tr>
+<tr><td>(a) map R² ≥ 0.3, VIS mag and log R_e</td><td>0.447, 0.588 PASS</td><td>0.468, 0.544 PASS</td></tr>
+<tr><td>(b) trustworthiness ≥ 0.9</td><td>0.886 FAIL</td><td>0.887 FAIL</td></tr>
+<tr><td>(c) seed overlap ≥ 0.5 (8 threads, as stored)</td><td>0.503 PASS</td><td>0.482 FAIL</td></tr>
+<tr><td>(c) the same with 1 BLAS thread (recomputed)</td><td>0.522</td><td>0.513</td></tr>
+</table>
+
+<figure><img src="figures/umap/55_r2_bars.png" alt="r2 bars">
+<figcaption><b>Neighbour-prediction R² per property</b> in four spaces, with the shuffled baselines (ink dashes). The
+values are the stored ones; recomputing them here from the recomputed PCA and the stored maps gives the same numbers to
+&lt; 0.001. Size and magnitude are well organised; Sérsic n and q lose most of their information in the projection
+(0.35 → 0.12 and 0.60 → 0.39 for v1); colour, photo-z and stellar mass are close to zero in the maps. v2 raises VIS − H in
+PCA-50 from 0.07 to 0.28, but only to 0.07 in its map.</figcaption></figure>
+<figure><img src="figures/umap/56_r2_pred_vs_true_v1.png" alt="pred vs true v1">
+<figcaption><b>v1: neighbour-predicted against true value</b> for VIS magnitude and log R_e (hexbin, log counts; 1:1 in
+terracotta; residuals below). The magnitude predictions are compressed towards the middle (slope well below 1): bright
+galaxies are predicted too faint by up to 2 mag and faint ones too bright. log R_e is tighter (NMAD 0.11–0.13 dex) with
+a milder compression.</figcaption></figure>
+<figure><img src="figures/umap/57_r2_pred_vs_true_v2.png" alt="pred vs true v2">
+<figcaption><b>v2: the same.</b> Similar compression; v2 is slightly better for magnitude and slightly worse for size in
+the map.</figcaption></figure>
+<figure><img src="figures/umap/58_r2_pred_vs_true_weak.png" alt="pred vs true weak">
+<figcaption><b>The weakly organised properties</b>: VIS − H and photo-z in the v1 map and in v2's PCA-50 (where they are
+best). The v1 map predicts nearly the sample mean for every galaxy (a horizontal band); v2's PCA-50 shows a weak trend for
+VIS − H.</figcaption></figure>
+
+<figure><img src="figures/umap/59_controls_on_maps.png" alt="controls on maps">
+<figcaption><b>Where the point-like controls sit</b>, coloured by the control fraction among their own 10 map neighbours
+(left, middle), and the v1 control coloured by <code>point_like_prob</code> (right). Only the controls at the very tip
+have mostly-control neighbours; the trail down the side has 0.2–0.6; the scattered ones in the galaxy body have 0. The
+scattered ones are largely those with low <code>point_like_prob</code> (resolved by MER's classifier, i.e. galaxies or
+pairs), which is why the v1 control is impure.</figcaption></figure>
+<figure><img src="figures/umap/60_control_fraction_hist.png" alt="control fraction histograms">
+<figcaption><b>Distribution of the per-control fraction</b>, in each 2-D map and each PCA-50 space (recomputed; the means
+match the stored values exactly). In PCA-50 most controls have nearly all-control neighbours (v2: median near 1); in the
+2-D maps the distribution is broad and the mean falls below the 0.5 bar. The projection, not the representation, loses
+most of the separation.</figcaption></figure>
+<figure><img src="figures/umap/61_control_fraction_vs_mag.png" alt="control fraction vs mag">
+<figcaption><b>Which controls fail.</b> In the 2-D maps, failures are spread over all magnitudes, with the faintest
+(VIS &gt; 21) doing best because they sit in the compact tip. In PCA-50, failures are mostly fainter than VIS 19. In the
+v1 control, the objects with low <code>point_like_prob</code> (left edge, right panel) have lower control fractions
+than the point-like ones in both spaces.</figcaption></figure>
+<figure><img src="figures/umap/62_ablation.png" alt="ablation">
+<figcaption><b>2 × 2 ablation</b> (normalisation × control sample; numbers from <code>summary_v2.txt</code>, the four
+maps were not stored). Changing the control raises the separation by about 0.1–0.14; changing the normalisation changes
+it by less than 0.05. Trustworthiness is 0.886–0.888 in all four cells, below the 0.9 bar.</figcaption></figure>
+<figure><img src="figures/umap/63_trustworthiness.png" alt="trustworthiness">
+<figcaption><b>Trustworthiness and continuity against k</b> (stored maps against the recomputed PCA-50; the k = 10 values
+match the summary files), and per object, the fraction of its 10 map neighbours that are among its 10 PCA-50 neighbours
+(mean 0.183 for v1, 0.184 for v2, matching <code>metrics.json</code>). Continuity (0.95) is higher than trustworthiness
+(0.89): the map keeps PCA neighbours close but adds false neighbours. Preservation is best at the edges of the map and
+worst in its dense interior.</figcaption></figure>
+<figure><img src="figures/umap/64_seed_thread_stability.png" alt="seed and thread stability">
+<figcaption><b>Seed stability and its dependence on the BLAS thread count.</b> Left group: the stored values (8 threads):
+v1 0.503 (PASS), v2 0.482 (FAIL). Middle: seeds 1, 2, 3 run with one thread and compared with the stored maps, as
+<code>--validate-only</code> does with <code>OMP_NUM_THREADS=1</code>; recomputed here: 0.522 and 0.513, exactly the
+numbers the write-up reports, so v2 would pass. Right: one-thread seeds against the one-thread seed-42 map: 0.531 and
+0.527. Procrustes disparity is small throughout (0.01–0.04): the global shape is stable, the individual neighbours are
+not.</figcaption></figure>
+<figure><img src="figures/umap/65_thread_dependence.png" alt="thread dependence">
+<figcaption><b>The same seed, different threads</b>: the stored map (8 threads) beside the map recomputed with one thread
+from PCA scores that differ only by float rounding. The raw coordinates move by up to 6.50 (v1) and 7.73 (v2), as the
+write-up states, but after Procrustes alignment the median shift is about 1% of the extent: the layout is the same up to
+a reflection/rotation, and only about half of each object's 10 neighbours are the same (mean 0.52 and 0.51).</figcaption></figure>
+<div class="warn">The v1-over-v2 choice rests on check (c), which v2 misses by 0.018 with 8 threads and passes with one
+thread. The thread count moves (c) by 0.02–0.03, so the choice between the two maps is a tie within numerical
+noise.</div>
+
+<!-- ============================================================ -->
+<h2 id="mae">8. Benchmark against the Euclid MAE</h2>
+<div class="step"><b>Step: benchmark.</b> <code>scripts/benchmark_mae.py</code>: Galaxy-Zoo-style VIS + Y jpgs are rebuilt
+from Q1 stamps for the 5,000 v1 objects and v2's other 240 controls, with the field of view set from MER size columns
+(<code>gz_width_arcsec</code>); they are encoded by the MAE of Wu &amp; Walmsley (2025; checkpoints RR2 and DR1). MAE
+neighbours use cosine distance (L2-normalised embeddings); its own 2-D map is a UMAP with 30 neighbours, min_dist 0.1,
+cosine metric. Our side is the PCA-50 recomputed by the benchmark (it matches the stored PC1–5 to 0.007). R² differences
+come with a paired bootstrap (1,000 resamples of objects, neighbour sets held fixed). Inputs:
+<code>mae_embeddings.parquet</code>, <code>mae_benchmark/metrics.json</code>, <code>validation.json</code>,
+<code>exploratory.json</code>.</div>
+
+<figure><img src="figures/umap/66_mae_maps_mag_vis_log_re_sersic_n.png" alt="mae maps 1">
+<figcaption><b>Our maps beside the MAE's own map: VIS magnitude, log R_e, Sérsic n</b> (same colour limits per row; axes
+stretched to fill the panels, as UMAP axes have no scale). The MAE map also orders magnitude and size along its long
+axis, more cleanly, and has small separate islands at the left and right ends (compact and point-like objects with high
+Sérsic n).</figcaption></figure>
+<figure><img src="figures/umap/67_mae_maps_q_vis_h_featured.png" alt="mae maps 2">
+<figcaption><b>Axis ratio, VIS − H, featured fraction.</b> The MAE map has a clean axis-ratio gradient across its
+width (round to elongated); ours show axis ratio only in patches. No map shows an obvious VIS − H gradient by eye. In
+all three, featured galaxies sit with the bright, large objects; in the MAE map, smooth and featured galaxies form more
+distinct patches.</figcaption></figure>
+<figure><img src="figures/umap/68_mae_maps_photz_mstar_plp.png" alt="mae maps 3">
+<figcaption><b>Photo-z, stellar mass, point_like_prob.</b> High <code>point_like_prob</code> objects form a compact
+group at one end of the MAE map; in ours they are a tip plus a trail.</figcaption></figure>
+<figure><img src="figures/umap/69_mae_maps_groups_width.png" alt="mae groups and width">
+<figcaption><b>Groups on each map, and the MAE input's field of view on its map.</b> In the MAE map the controls form a
+separate thin island at the left end and a small one at the right, rather than a tip plus a trail. The field of view
+varies smoothly along the MAE map: the MAE is told each object's size by its framing, which our fixed 6.5″ stamps do
+not provide (see figure 75).</figcaption></figure>
+
+<figure><img src="figures/umap/70_mae_r2_all_spaces.png" alt="r2 all spaces">
+<figcaption><b>Neighbour-prediction R² in every space</b> (4,750 resolved galaxies). The MAE embeddings (RR2, DR1) are
+best on every property; the MAE's own 2-D map loses much of its advantage for Sérsic n, VIS − H and photo-z, as our maps
+do, but keeps magnitude, size and axis ratio well.</figcaption></figure>
+<figure><img src="figures/umap/71_mae_r2_differences.png" alt="r2 differences">
+<figcaption><b>R²(MAE RR2) − R²(ours PCA-50) with 95% intervals</b>, v1 (left) and v2 (right), with the distance from
+zero in interval half-widths. No interval touches zero. Thirteen rows are 5.2–14.7 half-widths from zero. Three are tight
+(slate): v1 photo-z +0.167 [0.114, 0.231] (2.8), v2 VIS − H +0.100 [0.045, 0.152] (1.9) and v2 photo-z
++0.100 [0.064, 0.143] (2.5).</figcaption></figure>
+<div class="warn">The bootstrap resamples objects while holding each object's neighbours fixed, so it ignores the
+variability of the neighbour sets themselves and the intervals are too narrow by an amount that was not measured. The
+three tight rows, above all v2 VIS − H, may not be distinguishable from zero.</div>
+
+<figure><img src="figures/umap/72_mae_control_separation.png" alt="control separation all spaces">
+<figcaption><b>Point-source separation in every space.</b> For the clean v2 control our PCA-50 (0.850) is about as good
+as MAE RR2 (0.864), its PCA-50 (0.908) and DR1 (0.914). The difference is in 2-D: the MAE's own map keeps 0.649 of its 0.657 for the v1
+control, our map keeps 0.359 of 0.673. The MAE 2-D map was not computed for the v2 control.</figcaption></figure>
+<figure><img src="figures/umap/73_mae_overlap.png" alt="overlap">
+<figcaption><b>Neighbour-set overlap.</b> Left: the MAE's 10 nearest neighbours share 0.079 with ours in PCA-50 (random
+0.002; the declared bar of 0.10 is not reached); RR2 and DR1 share 0.53 with each other; our map shares 0.18 with our
+own PCA-50. Right: agreement is highest for controls (0.15) and bright galaxies (0.14 at VIS &lt; 20) and lowest for
+faint ones (0.035).</figcaption></figure>
+<figure><img src="figures/umap/74_mae_overlap_per_object.png" alt="overlap per object">
+<figcaption><b>Per-object overlap</b> between MAE RR2 and our v1 PCA-50 (recomputed; mean 0.0786, as stored). About half
+of the objects share no neighbour at all (note the log axis) and only a handful share more than half. The trend with
+magnitude is weak in this view (figure 73, right, gives the binned means); on our map, objects with higher overlap are
+scattered rather than confined to one region.</figcaption></figure>
+<figure><img src="figures/umap/75_mae_framing.png" alt="framing">
+<figcaption><b>How much the MAE's framing alone tells it</b> (exploratory analysis). Left: the jpg field of view alone
+predicts VIS magnitude with R² 0.65 and log R_e with 0.57; the three MER numbers that set it predict them with 0.88 and
+0.83, as well as the MAE itself. Right: within field-of-view terciles our PCA-50 has no information on magnitude at all
+(R² ≈ −0.1 to 0.03) while the MAE keeps 0.55–0.76: our magnitude information comes entirely through apparent size,
+whereas the MAE's lead for magnitude and size is partly framing. Its lead for Sérsic n, colour, featured fraction and
+mass persists within terciles.</figcaption></figure>
+<figure><img src="figures/umap/76_mae_field_of_view.png" alt="field of view">
+<figcaption><b>The MAE's input field of view</b> against magnitude and size, per group (dashed: our 6.5″). For most
+fitted galaxies the MAE frame is larger than our stamp; for faint compact objects and the controls it is smaller (down
+to about 1.4″). For the 5,000 objects, 1,973 jpgs needed new, larger stamps (<code>mae_inputs_v1</code>), 3,027 were cut
+from our own stamps.</figcaption></figure>
+<figure><img src="figures/umap/77_mae_replica_gz_sample.png" alt="replica and gz sample">
+<figcaption><b>Replica check and the public Galaxy Zoo sample.</b> Left: median cosine similarity of our re-encoded jpgs
+to the public embedding table, per checkpoint, view and block (<code>validation.json</code>); the checkpoint behind the
+public table reproduces it at 0.986–0.999 (bar 0.95), the RR2 release at 0.93–0.96. Right: R² among the 2,849 resolved
+galaxies in the public sample: the public table's own embeddings give somewhat lower R² than our re-encoding of the
+same checkpoint (e.g. VIS magnitude 0.69 against 0.76), but far above our PCA-50 on every property, so the benchmark's
+conclusion does not depend on our jpg pipeline. In this brighter subsample our PCA-50 predicts magnitude with R² of only
+0.19. Caveat (write-up): the public table's own neighbours sit at median cosine 0.992, so a high
+cosine does not discriminate much.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="recompute">9. What was recomputed for this report</h2>
+<table>
+<tr><th>product</th><th>how</th><th>check against stored</th></tr>
+<tr><td>v1 and v2 input arrays (5,000 × 4 × 64 × 64)</td><td><code>embed.preprocess</code>, <code>embed.preprocess_colour</code> (via <code>run_umap_patch._stamps_from</code>)</td><td>per-step example recomputation agrees to float16 rounding</td></tr>
+<tr><td>PCA-50 scores, components, scaler</td><td><code>embed.embed</code> and the same sklearn calls, 1 BLAS thread</td><td>PC1–5 max |Δ| 0.0067 (v1), 0.0051 (v2); variance ratios match the summaries</td></tr>
+<tr><td>1-thread seed-42 maps</td><td><code>embed.embed</code></td><td>differ from stored (max 6.50 / 7.73), as documented</td></tr>
+<tr><td>seed stability at 1 thread</td><td><code>embed.umap_stability</code></td><td>0.522 / 0.513, as documented</td></tr>
+<tr><td>trustworthiness vs k</td><td><code>embed.trust_continuity</code> on stored maps</td><td>k = 10: 0.886 / 0.887, as stored</td></tr>
+<tr><td>neighbour R², control fractions, MAE overlap</td><td><code>embed.knn_r2</code>, k-NN as in the pipeline</td><td>agree with stored to &lt; 0.001</td></tr>
+<tr><td>tile of each stamp</td><td>WCS reference point stored with each stamp</td><td>—</td></tr>
+</table>
+<p>Scripts: <code>scripts/umap/compute.py</code> (recomputation; run first, it rebuilds the input arrays that <code>s2_procedure.py</code> and <code>s4_where.py</code> read), then <code>s1_sample.py</code> … <code>s6_mae.py</code> and <code>compute_stab2.py</code>. <p>Not available: the four maps of the 2 × 2 ablation and the 8-thread seed-1/2/3 maps were not stored, so only their
+summary numbers are shown. No artifact sample exists, so the specification's "artifacts separate from galaxies" could
+not be shown.</p>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* Shared style of the e-hive build reports; same palette as reports/index.html. */
+:root { --cream: #EFEAE0; --ink: #2E2925; --soft: #6E665D; --terra: #C4573D; --sage: #5FA583;
+  --ochre: #C2922B; --greige: #D8D0C0; --white: #FBF9F4; }
+body { font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink); background: var(--cream); max-width: 1200px; margin: 0 auto; padding: 40px 32px 96px; }
+h1 { font-size: 26px; margin: 0 0 8px; color: var(--terra); letter-spacing: .04em; }
+h2 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--terra);
+  display: table; margin: 64px 0 12px; padding: 6px 16px; border: 1px solid var(--terra);
+  outline: 1px solid var(--terra); outline-offset: 3px; }
+h3 { font-size: 17px; margin: 32px 0 6px; color: var(--ink); }
+p { margin: 8px 0; max-width: 860px; }
+a { color: var(--terra); }
+nav { padding: 12px 0; margin: 16px 0; border-top: 1px solid var(--greige); border-bottom: 1px solid var(--greige); }
+nav a { margin-right: 18px; white-space: nowrap; text-decoration: none; font-size: 14px; line-height: 2; }
+nav a:hover, nav a:focus { text-decoration: underline; }
+figure { margin: 20px 0 36px; }
+figure img { max-width: 100%; height: auto; background: none; border: 0; }
+figcaption { font-size: 14px; color: var(--soft); max-width: 860px; margin-top: 8px; }
+.step { border-left: 3px solid var(--sage); padding: 4px 16px; margin: 16px 0; max-width: 860px; }
+.warn { border-left: 3px solid var(--ochre); padding: 4px 16px; margin: 16px 0; max-width: 860px; }
+table { border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th, td { border-bottom: 1px solid var(--greige); padding: 6px 14px; text-align: right; }
+th { color: var(--soft); font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+td:first-child, th:first-child { text-align: left; padding-left: 0; }
+code { background: var(--greige); padding: 1px 5px; border-radius: 3px; font-size: 13px; }

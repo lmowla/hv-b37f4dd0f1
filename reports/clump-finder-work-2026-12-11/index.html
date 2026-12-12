@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html><head><meta name="robots" content="noindex, nofollow, noarchive"><meta charset="utf-8"><title>Clump finder: lens subtraction and compact-knot detection</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css"></head><body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a class="here" aria-current="page" href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a></nav><!--/ehive-nav-->
+<h1>Clump finder work: lens-subtracted images and compact knots</h1>
+<p>Response to: <i>"the clump finder needs more work. are there lensing galaxy subtracted images available? these are the objects that
+i am interested in finding as clumps."</i> Data: the 250 sparkly candidates (<code>cutouts/sparkly_v1.h5</code>, VIS + NISP Y/J/H,
+VIS rms maps and PSFs) and the stored run in <code>tests/sparkly/</code>. The package (<code>src/ehive</code>) was not modified; every new
+method is a prototype in <code>scripts/</code> here, importing it. 27 figures. All PNG at 130 dpi.</p>
+
+<div class="warn"><b>Summary.</b>
+(1) Lens-subtracted images now exist for all 250 in VIS, Y, J, H: the current pipeline's (<code>data/lens_subtracted_current.h5</code>)
+and a better model's (<code>data/lens_subtracted_best.h5</code>, MGE), with a <a href="gallery/page01.html">gallery</a>.
+(2) Of the 8 circled objects the stored finder detects 7; 6 count toward the ranking. T1b (L005622, below the lens, right) is lost at the
+S/N threshold: statistical S/N 4.4, but the 0.05 × smooth-light floor brings it to
+2.73 at the target position (2.78 at the finder's nearest peak). T1a is detected but flagged as an isolated "possible contaminant" because the smooth-arc map
+under it is below 2.5σ: it sits in lens light, not on an arc.
+(3) Fitted, PSF-convolved lens models (two Sérsics, or a multi-Gaussian expansion) beat the current ring median by the rule fixed in
+advance: median core dipole 0.0067 → 0.0030. Isophotes failed on
+154 of 250.
+(4) The better lens model changes the targets' local S/N by only ~10% (T1b 7.4 →
+8.1), but running the unchanged finder on VIS − MGE (D3) raises completeness on the pipeline's own
+injections at expected S/N ≥ 10 from 0.814 to 0.938, with the control-region false rate per mask
+0.118 → 0.121, and 0.27 against 0.13 false detections per
+clump-free synthetic lens. It finds 7 of 8 targets (not T1b). <b>This is the recommended change.</b>
+(5) A PSF-matched filter (MF) or DoG on the residual finds all 8 targets and 0.940 of the injections and passes the
+pre-set rule on empty sky, but on clump-free synthetic lenses it makes 2.80 false detections per lens: it fires on smooth arcs.
+Not usable as it stands.
+(6) The MGE model transferred to NISP is worse in the core than the per-band ring median; the NISP colour residuals are only reliable away from the lens core.</div>
+
+<nav><a href="#targets">1. Targets</a><a href="#weak">2. Known weaknesses</a><a href="#trace">3. Trace</a>
+<a href="#current">4. Current products</a><a href="#lens">5. Lens subtraction</a><a href="#nisp">5b. NISP</a>
+<a href="#detect">6. Detection</a><a href="#colour">7. Colour</a><a href="#rec">8. Recommendation</a><a href="#products">9. Products</a>
+<a href="gallery/page01.html">Gallery</a></nav>
+
+<h2 id="targets">1. The reference targets</h2>
+<div class="step">Each circled object in the screenshot (fig. 112 of the pipeline report: VIS beside VIS − deflector model) was located by
+converting its position in the screenshot crop to stamp pixels, then moving to the maximum of the PSF-smoothed VIS − deflector image within
+4 px (<code>scripts/s01_locate.py</code>, <code>s02_trace.py</code>). Pixel positions are 0-based (x = column, y = row) in the
+<code>sparkly_v1.h5</code> VIS stamp; sky positions from the stamp's TAN WCS (<code>ehive.clumps.pix_to_sky</code>).</div>
+<figure><img src="figures/01_reference_targets.png" alt="01_reference_targets.png"><figcaption>The 8 reference targets on their stamps (top, VIS) and on the current deflector residual (bottom). All lie inside the search annulus at 0.77–1.57 θE. T1a/T1b and T4a/T4b sit in the lens (or group) light, T2a–c and T3 on arcs.</figcaption></figure>
+
+<figure><img src="figures/02_target_zooms.png" alt="02_target_zooms.png"><figcaption>2.4″ zooms of each target in VIS, VIS − deflector and the finder's own residual (VIS − tangential median). T1b is the faintest: a few-σ bump on the lens halo.</figcaption></figure>
+
+<table><tr><th>target</th><th>candidate</th><th>where</th><th>x (px)</th><th>y (px)</th><th>RA (deg)</th><th>Dec (deg)</th><th>ΔRA-dir x (&quot;)</th><th>Δy (&quot;)</th><th>r / θE</th></tr><tr><td>T1a</td><td>EUCL-DR1-L005622</td><td>below lens, left</td><td>91.68</td><td>72.30</td><td>143.839772</td><td>71.609821</td><td>-0.98</td><td>-2.27</td><td>0.79</td></tr><tr><td>T1b</td><td>EUCL-DR1-L005622</td><td>below lens, right</td><td>119.80</td><td>72.57</td><td>143.837296</td><td>71.609821</td><td>+1.83</td><td>-2.24</td><td>0.92</td></tr><tr><td>T2a</td><td>EUCL-DR1-L001516</td><td>arc lower left, outer</td><td>50.17</td><td>91.35</td><td>67.365449</td><td>-20.428087</td><td>-5.10</td><td>-0.73</td><td>1.57</td></tr><tr><td>T2b</td><td>EUCL-DR1-L001516</td><td>arc lower left, middle</td><td>69.33</td><td>78.97</td><td>67.364881</td><td>-20.428430</td><td>-3.18</td><td>-1.97</td><td>1.14</td></tr><tr><td>T2c</td><td>EUCL-DR1-L001516</td><td>arc lower left, inner</td><td>79.59</td><td>76.09</td><td>67.364577</td><td>-20.428510</td><td>-2.16</td><td>-2.26</td><td>0.95</td></tr><tr><td>T3</td><td>EUCL-DR1-L000188</td><td>arc right of lens</td><td>131.96</td><td>106.88</td><td>280.418438</td><td>74.235055</td><td>+3.12</td><td>+0.67</td><td>1.24</td></tr><tr><td>T4a</td><td>EUCL-DR1-L003373</td><td>upper right of lens</td><td>104.31</td><td>127.57</td><td>73.262809</td><td>-27.745370</td><td>+0.96</td><td>+2.99</td><td>0.77</td></tr><tr><td>T4b</td><td>EUCL-DR1-L003373</td><td>lower right of lens</td><td>125.09</td><td>79.34</td><td>73.262154</td><td>-27.746708</td><td>+3.04</td><td>-1.83</td><td>0.87</td></tr></table>
+<p>Offsets are from the pipeline's refined lens centre, in stamp x and y (x increases to the west in these stamps, cd1_1 &lt; 0). Saved as <code>data/reference_targets.csv</code>.</p>
+
+<h2 id="weak">2. The known weaknesses, checked</h2>
+<div class="step">Each weakness listed in the brief was recomputed from the stored run and the cache of intermediates (<code>scripts/s15_verify_known.py</code>).</div>
+<figure><img src="figures/08_known_weaknesses.png" alt="08_known_weaknesses.png"><figcaption>(1) 8 deflector fits at the grid edge q = 0.4 (confirmed). The core dipole is measured for all 250 in section 5. (2) The rms map is 1.49× the measured pixel scatter (confirmed). (3) Pull robust std with the quoted flux errors per arc-brightness bin: 1.23, 1.95, 2.19, 1.77, 1.52 (confirmed, 1.2–2.2×). (4) Point-source completeness at 25–26 mag falls from 0.97 on faint light to 0.09 at M/σ 50–150 and 0.00 above; extended clumps are recovered at 0.53, 0.20, 0.03 at 24, 25, 26 mag (confirmed). (5) 64% of the 1287 control-region detections have H-band S/N &gt; 3 in a 0.5″ aperture, so most are real sources; the rest are fainter in H, not necessarily spurious (largely confirmed). (6) n_rank correlates with the arc-mask area, Spearman ρ = 0.49 (confirmed). (7) Clipped stamps: row 144 VIS: 202x114 px, 56% of 20 arcsec; row 229 VIS: 203x188 px, 93% of 20 arcsec; row 79 J: 147x202 px, 73% of 20 arcsec; row 229 H: 203x188 px, 93% of 20 arcsec; row 79 H: 147x202 px, 73% of 20 arcsec (confirmed: row 144 VIS, row 229 VIS/H, row 79 only in J and H).</figcaption></figure>
+
+
+<h2 id="trace">3. Each target through the current finder</h2>
+<div class="step">The finder (<code>ehive.clumps.prepare</code> + <code>detect</code>, adopted parameters: tangential median, window 4 FWHM,
+ε = 0.05, S/N ≥ 5) was rerun for these candidates with the pipeline's own functions (the report's <code>recompute_all.py</code> cache, shown
+there to reproduce the stored run exactly). Steps: (1) centre and annulus; (2) ring-median deflector model; (3) VIS − deflector;
+(4) smoothed light map and its 2.5σ footprint; (5) search region = annulus and footprint − core − edge; (6) pass-1 tangential median and
+pass-1 clump masks; (7) pass-2 smooth model; (8) residual; (9) PSF-filtered residual and its peaks (pre-screen S/N_stat ≥ 3, minimum
+separation 1 FWHM); (10) aperture S/N map with the ε floor; (11) final catalogue and flags. Numbers at each target are in the table and
+the text panel of each figure.</div>
+<figure><img src="figures/03_trace_005622.png" alt="03_trace_005622.png"><figcaption>L005622 (double nucleus). T1a and T1b are inside the footprint and the region. T1a: peak kept, S/N 12.8, detected, but <code>on_arc</code> is false (the smooth-model arc map is below 2.5σ there), so it is flagged <code>flag_isolated</code> → possible contaminant, and at 25.30 mag it is also fainter than this candidate's m80 (25.17): not counted. T1b: its peak survives the pre-screen and the minimum separation, but it was not in the pass-1 mask, the smooth light under it is 25σ, and the floor ε × model light (0.021) exceeds its statistical noise (0.017): S/N 2.78 &lt; 5. Lost at the threshold step.</figcaption></figure>
+
+<figure><img src="figures/04_trace_001516.png" alt="04_trace_001516.png"><figcaption>L001516. The deflector model sits at the grid edge (q = 0.4, PA = 0°) and is visibly wrong (panel 2), but the targets are on a bright arc well outside the core, so all three (T2a–c) are detected at S/N 29–70 and counted.</figcaption></figure>
+
+<figure><img src="figures/05_trace_000188.png" alt="05_trace_000188.png"><figcaption>L000188. T3 on the long arc: detected at S/N 19.9 and counted. The core shows the typical ring-median dipole.</figcaption></figure>
+
+<figure><img src="figures/06_trace_003373.png" alt="06_trace_003373.png"><figcaption>L003373 (group lens). T4a and T4b in the lens halo: detected at S/N 18.7 and 20.6 and counted. This candidate is rank 2, partly because its large mask holds several group galaxies.</figcaption></figure>
+
+<figure><img src="figures/07_target_numbers.png" alt="07_target_numbers.png"><figcaption>Detection S/N with and without the smooth-light floor, the smooth light under each target, and how deep each sits in lens light (lens model / knot flux in the aperture). Only T1a and T1b have more lens light than knot light in the aperture.</figcaption></figure>
+
+<table><tr><th>target</th><th>in search region</th><th>distance inside region edge (px)</th><th>in pass-1 mask</th><th>light map / σ</th><th>smooth model in ap / σ</th><th>lens light / knot flux</th><th>S/N stat</th><th>S/N with floor</th><th>peak kept</th><th>verdict</th></tr><tr><td>T1a</td><td>True</td><td>4.2</td><td>True</td><td>19.0</td><td>19.8</td><td>1.28</td><td>17.6</td><td>12.55</td><td>True</td><td>detected but not counted (flag_isolated, fainter than m80)</td></tr><tr><td>T1b</td><td>True</td><td>3.6</td><td>False</td><td>6.2</td><td>25.4</td><td>3.98</td><td>4.4</td><td>2.73</td><td>True</td><td>lost: S/N 2.78 &lt; 5</td></tr><tr><td>T2a</td><td>True</td><td>3.0</td><td>True</td><td>75.5</td><td>7.8</td><td>0.04</td><td>75.2</td><td>70.13</td><td>True</td><td>detected</td></tr><tr><td>T2b</td><td>True</td><td>5.0</td><td>True</td><td>57.1</td><td>12.6</td><td>0.05</td><td>65.6</td><td>55.51</td><td>True</td><td>detected</td></tr><tr><td>T2c</td><td>True</td><td>4.5</td><td>True</td><td>22.8</td><td>12.5</td><td>0.12</td><td>33.9</td><td>28.73</td><td>True</td><td>detected</td></tr><tr><td>T3</td><td>True</td><td>5.4</td><td>True</td><td>29.6</td><td>17.6</td><td>0.25</td><td>22.4</td><td>16.80</td><td>True</td><td>detected</td></tr><tr><td>T4a</td><td>True</td><td>5.4</td><td>True</td><td>40.7</td><td>26.8</td><td>0.60</td><td>31.1</td><td>18.62</td><td>True</td><td>detected</td></tr><tr><td>T4b</td><td>True</td><td>6.1</td><td>True</td><td>35.3</td><td>18.4</td><td>0.41</td><td>27.9</td><td>20.53</td><td>True</td><td>detected</td></tr></table>
+<div class="warn">So the current finder is not blind to these objects: 7 of 8 are detected. The two losses are specific: the ε floor scales
+with <i>all</i> smooth light under a knot, including the lens's, so faint knots in lens light are suppressed (T1b); and the contaminant flag
+treats any detection off the smooth-arc map as isolated, so knots in lens light are dropped from the ranking (T1a).</div>
+
+<h2 id="current">4. The current lens-subtracted images, saved</h2>
+<div class="step"><code>scripts/s05_save_current.py</code> wrote <code>data/lens_subtracted_current.h5</code> (435 MB, gzip). One group
+per candidate (<code>/EUCL-DR1-Lxxxxxx/</code>) with attributes row_id, RA/Dec, θE, centre, core/annulus radii, deflector q/PA, PSF FWHM,
+magzero and the stamp's TAN WCS (crval, crpix, cd); pixel scale 0.1″; units ADU/s (AB mag = magzero − 2.5 log10). <code>VIS/</code>:
+<code>model</code> (<code>ehive.clumps.deflector_model</code>, the ring median computed inside <code>prepare</code>), <code>residual</code>,
+<code>valid</code>, <code>arc_region</code> (the search mask), <code>arc_footprint</code>, <code>core</code>, <code>finder_residual</code> (VIS −
+the tangential median, the image the finder detects on). <code>Y/ J/ H/</code>: <code>model</code> (the same function run on each band
+alone, same centre and radii), <code>residual</code>, <code>valid</code>, and <code>iso_residual</code> (the pipeline's NISP product
+<code>band_residual</code>: image − 2.5″ isotropic median). The image is residual + model. The file attribute <code>produced_by</code>
+names the scripts and the git commit.</div>
+
+<h2 id="lens">5. Better lens subtraction</h2>
+<div class="step">Prototypes in <code>scripts/lensfit.py</code>, fitted to every VIS stamp (<code>s04_fit_all.py</code>). Fit box ±(r_out + 25) px
+(at most ±90); weights 1/rms; pixels of the pipeline's arc/compact-light footprint outside the core are masked (the same mask for every
+model, and for all metrics). <b>S1</b>: one elliptical Sérsic + sky, PSF-convolved (the stamp's DR1 PSF, 5× oversampled centre), Huber loss.
+<b>S2</b>: two concentric Sérsics with free Re, n, q, PA each, started from S1. <b>S2N</b>: S2 plus up to 5 bright neighbours picked on the
+S2 residual (segments peaking above 10% of the lens peak, outside the core, not arc-like: b/a &lt; 0.5 with the long axis within 45° of
+tangential are left alone), fitted by alternating each neighbour alone (with its amplitude solved linearly) and the lens with neighbours fixed,
+two rounds. <b>MGE</b>: 12 concentric Gaussians with fixed widths 0.5 px to 0.8 × box, common centre, q, PA (Nelder–Mead), amplitudes
+by non-negative least squares, one 5σ clip. <b>MGEN</b>: MGE after subtracting the S2N neighbour models. <b>ISO</b>: photutils isophotes on
+the masked image (strict settings, then two looser ones). AstroPhot was not used: these small scipy fits run in seconds and their failure modes
+are visible. The rule for "clearly better" was written down before the fits (<code>data/comparison_rules.txt</code>, part A).</div>
+<figure><img src="figures/10_lens_methods_reference.png" alt="10_lens_methods_reference.png"><figcaption>The four reference candidates. Every fitted model removes most of the current core dipole. L005622 (two nuclei): only the models with a fitted neighbour (S2N, MGEN) take out the second nucleus; the others leave it. L000188: all leave a quadrupole in the core (structure no smooth elliptical model has). ISO over-subtracts the halo of L003373.</figcaption></figure>
+
+<figure><img src="figures/11_lens_methods_cur_failures.png" alt="11_lens_methods_cur_failures.png"><figcaption>The 7 candidates where the current model fails worst. Fitted models fix L015018, L015678 and L011955 largely; L014548 (a disc with a bar/merger) and L015579 stay poor for every model; ISO fails outright on most of these.</figcaption></figure>
+
+<figure><img src="figures/12_lens_methods_best_failures.png" alt="12_lens_methods_best_failures.png"><figcaption>The 7 candidates where MGE leaves the largest core residual: disturbed, edge-on or double systems where a smooth, single-centre model cannot work.</figcaption></figure>
+
+<figure><img src="figures/13_lens_methods_random.png" alt="13_lens_methods_random.png"><figcaption>Six random candidates: the typical case. MGE has a lower core dipole than the ring median in all six (in-panel numbers); disc or ring structure (L014977, L014465) and the second galaxy of L014771 remain under every model, and isophotes failed on four of the six.</figcaption></figure>
+
+<figure><img src="figures/14_lens_metric_cdfs.png" alt="14_lens_metric_cdfs.png"><figcaption>Distributions over all 250 of the core dipole, core |residual| fraction, and the residual scatter inside 2θE off the arcs (robust NMAD and plain rms, in sky-σ units). ISO's curves stop at 39%: it failed on the rest.</figcaption></figure>
+
+<figure><img src="figures/15_lens_dipole_paired.png" alt="15_lens_dipole_paired.png"><figcaption>Core dipole per candidate, each model against the current one, with the median log ratio, its NMAD and the win rate. S1 is worse than the current model; S2, S2N, MGE and MGEN are better in 70–80% of candidates.</figcaption></figure>
+
+<figure><img src="figures/16_lens_scatter_paired.png" alt="16_lens_scatter_paired.png"><figcaption>Residual scatter inside 2θE (off arcs, outside the core) against the current model. The robust scatter improves modestly; the rms (fig. 14) improves more, because the current model's large structured residuals are what drive it.</figcaption></figure>
+
+<figure><img src="figures/17_lens_failures_time.png" alt="17_lens_failures_time.png"><figcaption>Failures (no model, or core Σ|res|/Σlight &gt; 0.3), run time including prerequisite fits, mean residual off the arcs (the current model over-subtracts: ring medians include arc light), and the win rates against the 60% rule.</figcaption></figure>
+
+<figure><img src="figures/18_lens_targets.png" alt="18_lens_targets.png"><figcaption>Do the targets stand out more? Local S/N (aperture minus the median in a 2–4 FWHM annulus) changes by at most ~10% between lens models; the knot-to-model-light contrast is set by the lens light, not by the model.</figcaption></figure>
+
+<h3>Rule A applied (all 250)</h3>
+<table><tr><th>model</th><th>fits</th><th>median core dipole</th><th>median core Σ|res|/Σ</th><th>median scatter ratio</th><th>median rms ratio</th><th>failures</th><th>median time (s)</th><th>dipole better than CUR</th><th>scatter better than CUR</th><th>clearly better (rule A)</th></tr><tr><td>CUR</td><td>250</td><td>0.0067</td><td>0.0669</td><td>1.298</td><td>1.936</td><td>11</td><td>–</td><td>–</td><td>–</td><td>–</td></tr><tr><td>S1</td><td>250</td><td>0.0090</td><td>0.0540</td><td>1.291</td><td>1.683</td><td>8</td><td>0.43</td><td>0.44</td><td>0.48</td><td>False</td></tr><tr><td>S2</td><td>250</td><td>0.0035</td><td>0.0303</td><td>1.177</td><td>1.370</td><td>3</td><td>1.80</td><td>0.73</td><td>0.81</td><td>True</td></tr><tr><td>S2N</td><td>250</td><td>0.0036</td><td>0.0303</td><td>1.178</td><td>1.396</td><td>3</td><td>3.65</td><td>0.70</td><td>0.78</td><td>True</td></tr><tr><td>MGE</td><td>250</td><td>0.0030</td><td>0.0370</td><td>1.238</td><td>1.380</td><td>2</td><td>5.79</td><td>0.80</td><td>0.69</td><td>True</td></tr><tr><td>MGEN</td><td>250</td><td>0.0032</td><td>0.0363</td><td>1.250</td><td>1.407</td><td>1</td><td>9.26</td><td>0.77</td><td>0.66</td><td>True</td></tr><tr><td>ISO</td><td>97</td><td>0.0036</td><td>0.0523</td><td>1.108</td><td>1.163</td><td>154</td><td>2.27</td><td>0.26</td><td>0.20</td><td>False</td></tr></table>
+<p>chosen by rule A from ['S2', 'S2N', 'MGE', 'MGEN']; lowest median dipole MGE 0.002987; within 10%: ['MGE', 'MGEN']; fastest of those: MGE. The time criterion counts each model's prerequisite fits (S2 needs S1;
+MGEN needs S1, S2, S2N). Times are wall-clock on a heavily shared laptop (load ~30 on 8 cores) and are upper limits. ISO's medians are over
+the 97 stamps where it produced a model.</p>
+<h3>Local S/N of the targets in each residual</h3>
+<table><tr><th>label</th><th>CUR</th><th>S1</th><th>S2</th><th>S2N</th><th>MGE</th><th>MGEN</th><th>ISO</th></tr><tr><td>T1a</td><td>19.2</td><td>19.4</td><td>19.2</td><td>19.7</td><td>19.8</td><td>19.8</td><td>19.1</td></tr><tr><td>T1b</td><td>7.4</td><td>7.7</td><td>7.7</td><td>8.0</td><td>8.1</td><td>8.2</td><td>8.7</td></tr><tr><td>T2a</td><td>77.2</td><td>77.2</td><td>77.3</td><td>77.5</td><td>77.3</td><td>77.5</td><td>77.5</td></tr><tr><td>T2b</td><td>71.8</td><td>72.4</td><td>72.3</td><td>72.4</td><td>72.4</td><td>72.4</td><td>72.4</td></tr><tr><td>T2c</td><td>40.6</td><td>41.7</td><td>41.7</td><td>41.7</td><td>41.7</td><td>41.7</td><td>41.5</td></tr><tr><td>T3</td><td>24.2</td><td>24.7</td><td>24.2</td><td>24.2</td><td>24.6</td><td>24.7</td><td>24.8</td></tr><tr><td>T4a</td><td>35.4</td><td>35.7</td><td>35.6</td><td>35.5</td><td>35.7</td><td>35.7</td><td>35.5</td></tr><tr><td>T4b</td><td>30.7</td><td>30.4</td><td>30.6</td><td>30.6</td><td>30.3</td><td>30.3</td><td>29.8</td></tr></table>
+
+<h2 id="nisp">5b. The same model in NISP</h2>
+<div class="step"><code>scripts/nisp_transfer.py</code>, <code>s11_best_products.py</code>. The MGE component shapes are fixed from VIS
+(for MGE: three groups of Gaussians, σ &lt; 2 px, 2–8 px, &gt; 8 px, each keeping its VIS internal weights). In each NISP band they are
+convolved with a Gaussian PSF of fitted FWHM (no NISP PSF in the bundle), shifted by a fitted offset (≤ 3 px), and the group amplitudes and
+sky are refitted by non-negative least squares, so the lens can have a colour gradient. Same arc mask, grown 3 px; uniform weights (no NISP rms
+map in the bundle). Row 79's J and H stamps are clipped (147 rows) and were skipped.</div>
+<figure><img src="figures/19_nisp_residuals_reference.png" alt="19_nisp_residuals_reference.png"><figcaption>Current (ring median run on each band) and transferred lens subtraction in all four bands for the reference candidates, with RGB composites of image and residual.</figcaption></figure>
+
+<figure><img src="figures/20_nisp_transfer_stats.png" alt="20_nisp_transfer_stats.png"><figcaption>Fitted NISP FWHM (median Y 0.442″, J 0.467″, H 0.487″), core residual against the per-band ring median (median Y 0.070 → 0.090, H 0.060 → 0.085), and the fitted shifts. <b>The transfer is worse than the ring median in the core</b>: better in only 97 (Y), 97 (J) and 98 (H) of 250, 249, 249 candidates; 62 of 748 band fits sit at the 0.2″ lower FWHM bound. A Gaussian PSF of fitted width is not good enough; real NISP PSFs are needed.</figcaption></figure>
+
+
+<h2 id="detect">6. Detection tuned to compact knots</h2>
+<div class="step"><b>Variants</b> (<code>scripts/detect2.py</code>, <code>s08_detect_eval.py</code>, <code>s09_d3_eval.py</code>).
+<b>D0</b>: the current finder as stored. <b>MF</b>: on a lens residual, subtract a running median (box 4 FWHM; removes smooth arc light),
+correlate with the PSF, and divide by a local robust noise measured on that filtered map (1.4826 × the median absolute deviation in a 31 px box,
+from 3×3-binned medians); peaks ≥ 5 in the pipeline's search region, ≥ 1 FWHM apart. <b>DOG</b>: Gaussian(σ_PSF) − Gaussian(3σ_PSF) of the
+residual, same local noise and threshold. Both run on the current residual (VIS − ring median) and on VIS − MGE. <b>D3</b>: the current
+finder unchanged, run on VIS − MGE model (centre fixed at the pipeline's). <b>Evaluation</b>, fixed beforehand (<code>data/comparison_rules.txt</code>,
+part B): the pipeline's own injections (same sites, fluxes and runs: 16505 point sources at expected statistical S/N ≥ 10, plus
+the extended ones), recovered if a detection lies within 1 FWHM at S/N ≥ 5; the control-region false rate × median mask area, as the
+pipeline computes it; a variant beats D0 if it gains ≥ 0.03 in completeness with a 95% bootstrap interval (over candidates) above 0 and
+its expected false per mask is ≤ max(0.2, D0's). The targets were not used to set anything: thresholds are 5 in each variant's own noise
+units, and the box sizes were set from the PSF before any result.</div>
+<table><tr><th>variant</th><th>description</th><th>candidates</th><th>injections (S/N≥10)</th><th>completeness</th><th>D0 on same</th><th>gain</th><th>gain 2.5%</th><th>gain 97.5%</th><th>false / arcsec²</th><th>median mask (arcsec²)</th><th>expected false / mask</th><th>detections / cand.</th><th>C 25–26 mag</th><th>C extended</th><th>beats D0 (rule B)</th></tr><tr><td>D0</td><td>D0 current finder</td><td>250</td><td>16505</td><td>0.814</td><td>0.814</td><td>+0.000</td><td>+0.000</td><td>+0.000</td><td>0.0165</td><td>7.15</td><td>0.118</td><td>1.56</td><td>0.562</td><td>0.250</td><td>False</td></tr><tr><td>MF_CUR</td><td>MF on current residual</td><td>250</td><td>16505</td><td>0.945</td><td>0.814</td><td>+0.131</td><td>+0.115</td><td>+0.148</td><td>0.0245</td><td>7.14</td><td>0.175</td><td>5.95</td><td>0.871</td><td>0.608</td><td>True</td></tr><tr><td>DOG_CUR</td><td>DoG on current residual</td><td>250</td><td>16505</td><td>0.936</td><td>0.814</td><td>+0.122</td><td>+0.105</td><td>+0.138</td><td>0.0208</td><td>7.14</td><td>0.149</td><td>5.54</td><td>0.848</td><td>0.574</td><td>True</td></tr><tr><td>MF_MGE</td><td>MF on MGE residual</td><td>250</td><td>16505</td><td>0.940</td><td>0.814</td><td>+0.126</td><td>+0.111</td><td>+0.142</td><td>0.0253</td><td>7.14</td><td>0.181</td><td>6.39</td><td>0.861</td><td>0.603</td><td>True</td></tr><tr><td>DOG_MGE</td><td>DoG on MGE residual</td><td>250</td><td>16505</td><td>0.928</td><td>0.814</td><td>+0.114</td><td>+0.099</td><td>+0.131</td><td>0.0222</td><td>7.14</td><td>0.158</td><td>5.74</td><td>0.837</td><td>0.561</td><td>True</td></tr><tr><td>D3_MGE</td><td>current finder on VIS − MGE</td><td>250</td><td>16505</td><td>0.938</td><td>0.814</td><td>+0.124</td><td>+0.109</td><td>+0.141</td><td>0.0185</td><td>6.53</td><td>0.121</td><td>2.84</td><td>0.803</td><td>0.498</td><td>True</td></tr></table>
+<p>By rule B, the variants that beat D0 are: <b>MF_CUR, DOG_CUR, MF_MGE, DOG_MGE, D3_MGE</b>. The injections are held at fixed lens models
+(an injected knot falls in the masked arc region, which no lens fit uses), so the lens-residual variants' completeness does not include lens
+refitting noise.</p>
+<figure><img src="figures/30_detections_reference.png" alt="30_detections_reference.png"><figcaption>Detections of every variant on the reference candidates over the MGE residual. Note the row of MF and DoG detections along the smooth arc of L000188; the synthetic-lens test below shows that detections of this kind are mostly false.</figcaption></figure>
+
+<figure><img src="figures/31_detections_random.png" alt="31_detections_random.png"><figcaption>The same for six random candidates: MF and DoG find many more compact features along arcs and in residual structure than D0.</figcaption></figure>
+
+<figure><img src="figures/32_completeness_curves.png" alt="32_completeness_curves.png"><figcaption>Completeness against magnitude, expected S/N and for extended clumps, all on the same injections.</figcaption></figure>
+
+<figure><img src="figures/33_completeness_by_light.png" alt="33_completeness_by_light.png"><figcaption>Completeness against magnitude in bins of the light under the injection. The gain of MF/DoG is largest on bright arc light, where D0's ε floor raises its threshold.</figcaption></figure>
+
+<figure><img src="figures/34_detection_summary.png" alt="34_detection_summary.png"><figcaption>Completeness with the 95% interval of the paired gain, expected false per mask (rule limit dashed), detections per candidate, and extended-clump completeness.</figcaption></figure>
+
+<figure><img src="figures/35_detections_per_candidate.png" alt="35_detections_per_candidate.png"><figcaption>Detections per candidate: the new detectors make 3–4× more.</figcaption></figure>
+
+<h3>False detections on clump-free synthetic lenses</h3>
+<div class="step">Added after the rule was written, as a check (not part of rule B): the control region is empty sky, so it cannot show false
+detections made by arc light. <code>s16_fp_smooth.py</code> rebuilds the pipeline's own clump-free synthetic lens for every candidate
+(<code>run_sparkly_clumps.synthetic_lens</code>, same seed, same noise recipe; these are ~2× noisier than the real stamps in apertures, as the
+pipeline notes) and counts detections at S/N ≥ 5 in the search region. For MF/DoG on MGE, the MGE model is refitted to each synthetic.</div>
+<figure><img src="figures/36_fp_smooth.png" alt="36_fp_smooth.png"><figcaption>False detections per clump-free synthetic lens for each variant (mean with 95% bootstrap interval, N = 250) and their distribution per candidate.</figcaption></figure>
+
+<table><tr><th>variant</th><th>mean</th><th>lo</th><th>hi</th><th>frac_ge1</th><th>delta_vs_D0</th><th>dlo</th><th>dhi</th></tr><tr><td>D0</td><td>0.128</td><td>0.084</td><td>0.176</td><td>0.112</td><td>+0.000</td><td>+0.000</td><td>+0.000</td></tr><tr><td>D3_MGE</td><td>0.268</td><td>0.212</td><td>0.328</td><td>0.248</td><td>+0.140</td><td>+0.100</td><td>+0.184</td></tr><tr><td>DOG_CUR</td><td>2.436</td><td>2.136</td><td>2.772</td><td>0.984</td><td>+2.308</td><td>+2.004</td><td>+2.660</td></tr><tr><td>DOG_MGE</td><td>2.436</td><td>2.152</td><td>2.764</td><td>0.976</td><td>+2.308</td><td>+2.012</td><td>+2.648</td></tr><tr><td>MF_CUR</td><td>2.784</td><td>2.472</td><td>3.132</td><td>0.984</td><td>+2.656</td><td>+2.352</td><td>+2.996</td></tr><tr><td>MF_MGE</td><td>2.796</td><td>2.488</td><td>3.136</td><td>0.980</td><td>+2.668</td><td>+2.332</td><td>+3.004</td></tr><tr><td>D0_rankable</td><td>0.116</td><td>0.076</td><td>0.164</td><td>0.104</td><td>–</td><td>–</td><td>–</td></tr><tr><td>D3_MGE_rankable</td><td>0.180</td><td>0.132</td><td>0.232</td><td>0.168</td><td>–</td><td>–</td><td>–</td></tr></table>
+<p>Columns: mean false detections per synthetic lens with its 95% bootstrap interval (lo, hi), the fraction of lenses with at least one, and the paired
+difference from D0 with its interval. <b>MF and DoG fail this test badly</b> (2.80 and 2.44 per lens; a false detection in
+98% of lenses), so their rule-B pass reflects the empty-sky control region only. D3 doubles D0's rate, from 0.13 to
+0.27 (rankable subset 0.116 → 0.180); the rankable rate, which is what the pipeline caps, stays under its 0.2 limit.</p>
+<p>D0_rankable is the pipeline's FP_smooth definition (on arc, not near core, not edge); D0 itself was selected to keep it ≤ 0.2.</p>
+<h3>The reference targets in each variant</h3>
+<table><tr><th>label</th><th>uid</th><th>D0</th><th>MF_CUR</th><th>DOG_CUR</th><th>MF_MGE</th><th>DOG_MGE</th><th>D3_MGE</th></tr><tr><td>T1a</td><td>EUCL-DR1-L005622</td><td>detected but not counted (flag_isolated, fainter than m80)</td><td>found, S/N 18.3</td><td>found, S/N 14.3</td><td>found, S/N 19.9</td><td>found, S/N 15.4</td><td>found, S/N 17.6</td></tr><tr><td>T1b</td><td>EUCL-DR1-L005622</td><td>lost: S/N 2.78 &lt; 5</td><td>found, S/N 6.5</td><td>found, S/N 6.3</td><td>found, S/N 6.9</td><td>found, S/N 6.8</td><td>missed (S/N 3.7)</td></tr><tr><td>T2a</td><td>EUCL-DR1-L001516</td><td>detected</td><td>found, S/N 83.6</td><td>found, S/N 54.5</td><td>found, S/N 77.5</td><td>found, S/N 53.6</td><td>found, S/N 77.0</td></tr><tr><td>T2b</td><td>EUCL-DR1-L001516</td><td>detected</td><td>found, S/N 85.6</td><td>found, S/N 61.1</td><td>found, S/N 86.1</td><td>found, S/N 57.8</td><td>found, S/N 62.0</td></tr><tr><td>T2c</td><td>EUCL-DR1-L001516</td><td>detected</td><td>found, S/N 40.4</td><td>found, S/N 29.3</td><td>found, S/N 44.8</td><td>found, S/N 30.4</td><td>found, S/N 33.0</td></tr><tr><td>T3</td><td>EUCL-DR1-L000188</td><td>detected</td><td>found, S/N 16.4</td><td>found, S/N 9.8</td><td>found, S/N 18.9</td><td>found, S/N 9.7</td><td>found, S/N 19.8</td></tr><tr><td>T4a</td><td>EUCL-DR1-L003373</td><td>detected</td><td>found, S/N 50.8</td><td>found, S/N 38.4</td><td>found, S/N 65.1</td><td>found, S/N 39.7</td><td>found, S/N 33.2</td></tr><tr><td>T4b</td><td>EUCL-DR1-L003373</td><td>detected</td><td>found, S/N 51.4</td><td>found, S/N 38.6</td><td>found, S/N 52.1</td><td>found, S/N 39.8</td><td>found, S/N 28.9</td></tr></table>
+
+<h2 id="colour">7. Colour as a discriminator</h2>
+<div class="step"><code>scripts/s13_colour.py</code>, on the MGE residuals in all four bands, VIS convolved to each NISP band's fitted
+FWHM. Knots: 0.5″ aperture minus the median of a 0.7–1.2″ annulus (the local arc light). Arcs: residual summed over the search region.
+Lenses: the lens model within 1″. AB magnitudes.</div>
+<figure><img src="figures/40_colours.png" alt="40_colours.png"><figcaption>Colour–colour diagrams of lenses (grey), whole arcs (terracotta), all knots detected by MF on MGE (sage) and the targets (ochre stars), and each target's VIS − H minus its own arc's and its own lens's. Medians: lens VIS − H 1.64, arc 1.26, knot 1.03.</figcaption></figure>
+
+<table><tr><th>target</th><th>knot_VIS_H</th><th>arc_VIS_H</th><th>lens_VIS_H</th><th>knot_minus_arc</th><th>knot_minus_lens</th></tr><tr><td>T1a</td><td>+0.20</td><td>+1.63</td><td>+1.82</td><td>-1.43</td><td>-1.61</td></tr><tr><td>T1b</td><td>+1.08</td><td>+1.63</td><td>+1.82</td><td>-0.55</td><td>-0.73</td></tr><tr><td>T2a</td><td>-0.29</td><td>+1.29</td><td>+2.07</td><td>-1.58</td><td>-2.36</td></tr><tr><td>T2b</td><td>-0.07</td><td>+1.29</td><td>+2.07</td><td>-1.36</td><td>-2.14</td></tr><tr><td>T2c</td><td>-0.21</td><td>+1.29</td><td>+2.07</td><td>-1.50</td><td>-2.28</td></tr><tr><td>T4a</td><td>+1.00</td><td>+1.45</td><td>+1.49</td><td>-0.46</td><td>-0.50</td></tr><tr><td>T4b</td><td>+0.91</td><td>+1.45</td><td>+1.49</td><td>-0.54</td><td>-0.58</td></tr><tr><td>T3</td><td>+1.47</td><td>+1.75</td><td>+1.87</td><td>-0.28</td><td>-0.40</td></tr></table>
+
+<h2 id="rec">8. Recommendation</h2>
+<div class="step">
+<p><b>Change 1: replace the deflector model and detect on VIS − lens (variant D3).</b> In <code>src/ehive/clumps.py</code>, replace
+<code>deflector_model</code> (the elliptical ring median with the q/PA grid) by a PSF-convolved fit with the arc footprint masked: the
+12-Gaussian MGE from <code>scripts/lensfit.py</code> (<code>fit_S1</code> for the start, then <code>fit_mge</code>), or the two-Sérsic
+<code>fit_S2</code>, which was nearly as good and 3× faster. Then run the existing <code>prepare</code> + <code>detect</code> on
+VIS − model with <code>refine=False</code>, so the tangential median, the ε floor and the arc map only see arc light, not lens light.
+This is the only change that passed both pre-set rules with the pipeline's false-detection rate unchanged.</p>
+<ul>
+<li>Lens model: median core dipole 0.0067 → 0.0030, better in 80% of candidates; failures 11 → 2 (rule A, N = 250).</li>
+<li>Detection: completeness 0.814 → 0.938 on the pipeline's own 16,505 point injections at expected S/N ≥ 10 (paired gain +0.124,
+95% interval 0.109–0.141). Completeness at 25–26 mag rises from 0.562 to 0.804, and for extended clumps from 0.250 to 0.498.
+Expected false detections per arc mask: 0.118 → 0.121. Detections per candidate: 1.56 → 2.84.</li>
+<li>Clump-free synthetic lenses (FP_smooth): 0.13 → 0.27 detections per lens in the whole search region. In the rankable subset
+(on arc, not near the core, not at the edge) it is 0.116 → 0.180, still inside the pipeline's 0.2 limit but a real increase.</li>
+<li>Reference targets: 7 of 8 found (T1b missed, S/N 3.7).</li>
+<li>Cost: the MGE fit takes a median of 5.8 s per candidate, including the S1 start, timed on a heavily loaded laptop; S2 takes 1.8 s.
+This is added to the current <code>prepare</code>/<code>detect</code> once per candidate. The injection runs reuse the fixed model, so
+injections add no extra fitting cost.</li>
+</ul>
+<p><b>Change 2: stop flagging knots in lens light as isolated.</b> <code>flag_isolated</code> (not <code>on_arc</code>) drops T1a, a 12.8σ
+knot sitting in the lens halo. Base <code>on_arc</code> on the footprint of VIS − lens, or keep the flag but do not exclude such
+detections from <code>n_rank</code>. This was not tested on the injections. It changes which detections are counted, not which are
+found.</p>
+<p><b>Not recommended as they stand: the matched filter and DoG detectors.</b> They pass rule B on the empty-sky control region
+(completeness 0.945 and 0.936; expected false per mask 0.175 and 0.149) and recover all 8 targets, including T1b at S/N 6.3–6.9. But
+on clump-free synthetic lenses they make 2.4–2.8 false detections per lens, against 0.13 for the current finder, and at least one in
+98% of lenses. They fire on the smooth curvature of arcs (see L000188 in fig. 30). The control region cannot show this, so rule B
+was too lenient for these detectors. A matched filter needs a noise or threshold term that scales with arc light, which is the role
+the ε floor already plays, before it can be used.</p>
+<p><b>Lens model in NISP: do not use the transfer yet.</b> With the shapes fixed from VIS and a Gaussian PSF of fitted width, the core
+residual is worse than the per-band ring median in all three bands (median Y 0.070 → 0.090, J 0.065 → 0.092, H 0.060 → 0.085; better
+in only 97–98 of 249–250). 62 of 748 band fits run into the 0.2″ lower FWHM bound. This needs the real NISP PSFs, which are not in the
+bundle. Until then the colour residuals (section 7) are usable for knots well outside the lens core only.</p>
+<p><b>What still fails</b></p>
+<ul>
+<li>T1b (L005622) under D3: the knot sits in the residual halo of the second nucleus. Only the neighbour-fitting models remove that
+nucleus, and D3 used plain MGE.</li>
+<li>Disturbed, disc, bar or merger lenses (L014548, L015579, L014977, L014465): no smooth single-centre model works, and ring or
+disc residuals remain in every model.</li>
+<li>Isophote fitting failed on 154 of 250 stamps and hung on one. It is not usable here.</li>
+<li>D3 still recovers only 0.50 of extended clumps. Under the brightest arc light (M/σ &gt; 150), among the 330 point injections fainter
+than 25.5 mag, D3 recovers 0.07, the matched filter 0.28 and D0 none.</li>
+<li>The ranking bias with mask area (Spearman ρ = 0.49) and the 1.2–2.2× underestimate of flux errors are untouched by these changes.</li>
+<li>Colour separates the targets from their own lens (all 8 are 0.40–2.36 mag bluer in VIS − H, and 0.28–1.58 mag bluer than their own arc). But the detected knots overall overlap
+the arcs and lenses in colour, so colour is a supporting cue, not a filter.</li>
+</ul>
+</div>
+
+
+<h2 id="products">9. Products</h2>
+<p><a href="gallery/page01.html"><b>Gallery of all 250</b></a> (25 pages, sparkle-rank order): VIS | current model | current residual |
+MGE model | MGE residual | RGB image | RGB residual.</p>
+<p><code>data/lens_subtracted_current.h5</code> (435 MB): described in section 4.</p>
+<p><code>data/lens_subtracted_best.h5</code> (259 MB): the MGE model. Per candidate <code>VIS/ Y/ J/ H/</code> each with
+<code>model</code> (lens, PSF-convolved), <code>neighbours</code> (zero for MGE), <code>residual</code> = image − model − neighbours − sky,
+<code>valid</code>; VIS also <code>fit_mask</code>; attributes <code>sky</code>, <code>magzero</code>, <code>psf_fwhm_px</code> (NISP: fitted),
+<code>shift_x_px</code>/<code>shift_y_px</code> (NISP), and on the group the WCS, centre, θE and <code>model_variant</code>. Units ADU/s.</p>
+<p>Tables in <code>data/</code>: <code>reference_targets.csv</code>, <code>lens_metrics.csv</code> (per candidate and model),
+<code>rule_A.csv</code>, <code>lens_target_snr.csv</code>, <code>nisp_transfer_MGE.csv</code>, <code>det_*_{summary,detections,targets,inj}.csv</code>,
+<code>detection_comparison.csv</code>, <code>target_recovery.csv</code>, <code>fp_smooth.csv</code>, <code>fp_smooth_summary.csv</code>, <code>colours.csv</code>,
+<code>known_weaknesses.json</code>, <code>control_detections_nisp.csv</code>, <code>comparison_rules.txt</code>. Scripts in <code>scripts/</code>
+(run order: s01, s02, s04, s04b, s05, s06, s07, s07b, s08, s09, s10, s11, s12, s13, s14, s15, s16, s16b, s17, s20).</p>
+</body></html>

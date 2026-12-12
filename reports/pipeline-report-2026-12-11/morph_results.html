@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex, nofollow, noarchive"><meta charset="utf-8">
+<title>Test 1 morphology: results and comparison with the Euclid MER catalogue</title>
+<link rel="stylesheet" href="report.css"></head><body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a class="here" aria-current="page" href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a></nav><!--/ehive-nav-->
+<h1>Test 1 morphology: results, fit quality and comparison with the Euclid MER catalogue</h1>
+<p>This page shows what the morphology measurement produced for 2,000 non-lensed galaxies in the Euclid Deep Field South
+(a 1°×1° box centred on RA 63.0°, Dec −48.0°, MER galaxies with VIS &lt; 21 that MER fits as resolved: R<sub>e</sub> &gt; 0.1″ and
+0.305 &lt; n &lt; 5.45, 2,000 drawn with seed 42). Each galaxy has a single-Sérsic fit to its VIS image made with AstroPhot
+(set up like MER's own SourceXtractor++ fit: PSF-convolved, pixel-integrated, centre fixed at the catalogue position, neighbours masked,
+fitted on the central 101 px = 10.1″), and the non-parametric statistics Gini, M20, concentration C, asymmetry A and smoothness S
+measured on MER's segmentation map (with a second Sérsic fit from statmorph). Everything here is compared with the Q1 MER
+morphology catalogue for the same objects. The inputs and the per-object intermediate products are on the companion
+procedure page; this page holds the statistics.</p>
+<p>All points come from the stored run outputs: <code>$EUCLID_DATA/tests/morph/measurements.parquet</code> (one row per galaxy,
+MER columns included), <code>outliers.csv</code>, <code>sersic_models.h5</code> (the stored PSF-convolved models), the VIS stamps in
+<code>cutouts/morph_vis_owntile_v2.h5</code>, and the stored per-object table of the neighbour-mask trial (<code>trial.parquet</code>,
+which also records how much of each target the default mask removed). Nothing was re-fitted for this page. "Converged" means the official rule:
+the Levenberg–Marquardt (LM) optimiser reported success (including "success by immobility") and the reduced χ² (χ²ν) is below 10.
+NMAD is the normalised median absolute deviation, 1.4826 × median(|x − median(x)|). The plotting scripts are in
+<code>scripts/morph_results/</code>.</p>
+<nav><b>Sections:</b>
+<a href="#sum">1. Summary statistics</a> <a href="#conv">2. Convergence and fit quality</a>
+<a href="#mer">3. Comparison with MER</a> <a href="#trend">3b. Differences against galaxy properties</a>
+<a href="#dq">3c. det_quality_flag split</a> <a href="#out">3d. Outliers</a>
+<a href="#prob">4. Known problem areas</a> <a href="#science">5. Science checks</a> <a href="#mont">6. Montages</a></nav>
+<h2 id="sum">1. Summary statistics of every measured parameter</h2><div class="step"><b>What is summarised.</b> Every numeric column the run wrote: the AstroPhot Sérsic parameters
+(<code>src/ehive/morph.py</code>, <code>fit_sersic</code>), the non-parametric statistics and the statmorph Sérsic fit
+(<code>src/ehive/nonparam.py</code>, <code>measure_nonparametric</code>), and the stamp, segment and mask diagnostics
+(<code>scripts/run_morph_test.py</code>, <code>measure</code>). The histograms mark the median (solid), the 16th/84th (dashed) and
+5th/95th (dotted) percentiles, and give the number of finite and missing values. Our fits store no parameter uncertainties;
+MER's quoted errors are shown instead.</div>
+<figure id="f01"><img src="figures/morph_results/01_hist_sersic.png" alt="Figure 1"><figcaption><b>Figure 1.</b> Distributions of the nine AstroPhot Sérsic outputs for all 2,000 galaxies (1,999 finite: one fit raised an error).
+Look for pile-ups at the bounds: n has a spike of 49 fits at the upper bound 5.5 and 6 at the lower bound 0.3; q has 44 fits at exactly 1.0.
+The position angle is flat, as it should be for a random sample. The fitted centre is uniform within ±0.5 px of the stamp centre because it is
+held fixed at the catalogue position (Figure 17); the spread is the sub-pixel position of the catalogue coordinate, not a fitted offset.
+χ²ν runs from 0.42 to 9,979; the long tail above 10 is the 119 unconverged fits.</figcaption></figure>
+<figure id="f02"><img src="figures/morph_results/02_hist_nonparam.png" alt="Figure 2"><figcaption><b>Figure 2.</b> Distributions of the non-parametric statistics and their ingredients for all 2,000 galaxies (M20 is
+non-finite for 6, which are the 6 objects with non-parametric flag 1). Radii r20, r50, r80 and the Petrosian radius are in VIS pixels
+(0.1″). "A before noise correction" and "A background term" are the two parts of the asymmetry: A = raw − background. Nothing here is
+out of the ordinary range for VIS &lt; 21 galaxies.</figcaption></figure>
+<figure id="f03"><img src="figures/morph_results/03_hist_statmorph.png" alt="Figure 3"><figcaption><b>Figure 3.</b> The second Sérsic fit, made by statmorph inside <code>ehive.nonparam</code> (n in [0.3, 5.5], centre fixed,
+pixel-centre model). Its n distribution has a larger spike at 5.5 than ours: 101 of the 215 statmorph fits flagged as suspect sit on that
+bound. The statmorph angle is in radians in statmorph's own convention.</figcaption></figure>
+<figure id="f04"><img src="figures/morph_results/04_hist_diagnostics.png" alt="Figure 4"><figcaption><b>Figure 4.</b> Diagnostics: the moment-based semi-major axis, ellipticity and angle of the MER segment, the segment
+size, the stamp side (101–600 px, 19 capped at 600), the per-tile sky σ used in the asymmetry noise term (9 tiles, hence 9 spikes), and two
+crowding measures used throughout this page: the fraction of the galaxy's own MER segment that the default neighbour mask removes
+(median 2.5%, but &gt; 10% for 568 galaxies), and the fraction of the 10″ fit field that it masks (median 3.1%).</figcaption></figure>
+<figure id="f05"><img src="figures/morph_results/05_hist_mer_uncertainties.png" alt="Figure 5"><figcaption><b>Figure 5.</b> MER's quoted uncertainties for the same galaxies (log axes). Our fits store no uncertainties,
+so this is the only error information available. MER gives no Gini error (all 2,000 null). MER's σ(q) has 29 values that are zero or
+null and a few vanishingly small values, which is why its axis reaches 10⁻²⁸. MER's Sérsic errors are small (median σ(n) 0.012); Figure 32
+shows they are several times smaller than the scatter between our fit and theirs.</figcaption></figure>
+<h3>Table 1. Summary statistics of every measured column</h3>
+<p>Percentiles over all finite values; the last column is the median over the 1,880 converged fits. Units as in the quantity name; radii without a unit are in pixels (0.1″).</p>
+<table>
+<tr><th>group</th><th>quantity (column)</th><th>N finite</th><th>missing</th><th>5%</th><th>16%</th><th>median</th><th>84%</th><th>95%</th><th>mean</th><th>std</th><th>median, converged</th></tr>
+<tr><td>Sérsic (AstroPhot)</td><td>Sérsic index n (<code>sersic_n</code>)</td><td>1999</td><td>1</td><td>0.6586</td><td>0.8471</td><td>1.755</td><td>3.966</td><td>4.982</td><td>2.236</td><td>1.425</td><td>1.775</td></tr>
+<tr><td>Sérsic (AstroPhot)</td><td>R_e (semi-major) [arcsec] (<code>sersic_r_eff_arcsec</code>)</td><td>1999</td><td>1</td><td>0.4218</td><td>0.6055</td><td>1.071</td><td>1.842</td><td>2.873</td><td>1.707</td><td>15.16</td><td>1.032</td></tr>
+<tr><td>Sérsic (AstroPhot)</td><td>axis ratio q = b/a (<code>sersic_q</code>)</td><td>1999</td><td>1</td><td>0.2629</td><td>0.3746</td><td>0.635</td><td>0.8483</td><td>0.9398</td><td>0.6225</td><td>0.2117</td><td>0.6334</td></tr>
+<tr><td>Sérsic (AstroPhot)</td><td>position angle [deg, pixel frame] (<code>pa_deg</code>)</td><td>1999</td><td>1</td><td>9.585</td><td>29.44</td><td>89.74</td><td>151.5</td><td>170.9</td><td>90.16</td><td>52.1</td><td>90.29</td></tr>
+<tr><td>Sérsic (AstroPhot)</td><td>total VIS mag (analytic) [AB] (<code>sersic_mag</code>)</td><td>1999</td><td>1</td><td>17.73</td><td>18.79</td><td>19.77</td><td>20.29</td><td>20.51</td><td>19.54</td><td>0.9243</td><td>19.81</td></tr>
+<tr><td>Sérsic (AstroPhot)</td><td>total VIS flux [µJy] (<code>sersic_flux_ujy</code>)</td><td>1999</td><td>1</td><td>22.63</td><td>27.72</td><td>45.01</td><td>110.8</td><td>293.2</td><td>137.9</td><td>1423</td><td>43.25</td></tr>
+<tr><td>Sérsic (AstroPhot)</td><td>reduced chi² (per unmasked px) (<code>chi2nu</code>)</td><td>1999</td><td>1</td><td>0.5415</td><td>0.6649</td><td>1.252</td><td>3.693</td><td>11.31</td><td>8.631</td><td>223.4</td><td>1.175</td></tr>
+<tr><td>Sérsic (AstroPhot)</td><td>fitted centre x in fit field [px] (<code>sersic_x</code>)</td><td>1999</td><td>1</td><td>49.55</td><td>49.67</td><td>49.99</td><td>50.32</td><td>50.44</td><td>49.99</td><td>0.2776</td><td>49.99</td></tr>
+<tr><td>Sérsic (AstroPhot)</td><td>fitted centre y in fit field [px] (<code>sersic_y</code>)</td><td>1999</td><td>1</td><td>49.55</td><td>49.67</td><td>50</td><td>50.33</td><td>50.45</td><td>50</td><td>0.2809</td><td>50</td></tr>
+<tr><td>Non-parametric</td><td>Gini G (<code>gini</code>)</td><td>2000</td><td>0</td><td>0.4919</td><td>0.5258</td><td>0.5918</td><td>0.6439</td><td>0.6796</td><td>0.5888</td><td>0.06186</td><td>0.59</td></tr>
+<tr><td>Non-parametric</td><td>M20 (<code>m20</code>)</td><td>1994</td><td>6</td><td>-2.47</td><td>-2.31</td><td>-2.022</td><td>-1.671</td><td>-1.422</td><td>-1.99</td><td>0.3314</td><td>-2.02</td></tr>
+<tr><td>Non-parametric</td><td>concentration C (<code>concentration</code>)</td><td>2000</td><td>0</td><td>2.404</td><td>2.615</td><td>3.307</td><td>4.131</td><td>4.605</td><td>3.361</td><td>0.6943</td><td>3.298</td></tr>
+<tr><td>Non-parametric</td><td>asymmetry A (<code>asymmetry</code>)</td><td>2000</td><td>0</td><td>0.1143</td><td>0.1534</td><td>0.2251</td><td>0.3302</td><td>0.459</td><td>0.2479</td><td>0.1222</td><td>0.2223</td></tr>
+<tr><td>Non-parametric</td><td>smoothness S (<code>smoothness</code>)</td><td>2000</td><td>0</td><td>0.1526</td><td>0.1662</td><td>0.1924</td><td>0.2399</td><td>0.2952</td><td>0.2049</td><td>0.05483</td><td>0.192</td></tr>
+<tr><td>Non-parametric</td><td>r20 [px] (<code>r20</code>)</td><td>2000</td><td>0</td><td>1.971</td><td>2.585</td><td>4.505</td><td>8.068</td><td>11.71</td><td>5.477</td><td>3.949</td><td>4.298</td></tr>
+<tr><td>Non-parametric</td><td>r50 [px] (<code>r50</code>)</td><td>2000</td><td>0</td><td>4.655</td><td>6.222</td><td>10.32</td><td>17.64</td><td>26.35</td><td>12.37</td><td>8.278</td><td>9.892</td></tr>
+<tr><td>Non-parametric</td><td>r80 [px] (<code>r80</code>)</td><td>2000</td><td>0</td><td>10.07</td><td>13.13</td><td>20.88</td><td>35.72</td><td>53.97</td><td>25.06</td><td>16.55</td><td>20.26</td></tr>
+<tr><td>Non-parametric</td><td>Petrosian radius [px] (<code>np_petrosian_radius</code>)</td><td>2000</td><td>0</td><td>8.389</td><td>10.96</td><td>18.15</td><td>30.05</td><td>43.3</td><td>21.02</td><td>13.09</td><td>17.51</td></tr>
+<tr><td>Non-parametric</td><td>A before noise correction (<code>np_asymmetry_raw</code>)</td><td>2000</td><td>0</td><td>0.1846</td><td>0.227</td><td>0.3035</td><td>0.4112</td><td>0.5523</td><td>0.3262</td><td>0.1265</td><td>0.3019</td></tr>
+<tr><td>Non-parametric</td><td>A background term (<code>np_asymmetry_bkg</code>)</td><td>2000</td><td>0</td><td>0.04105</td><td>0.05207</td><td>0.07524</td><td>0.1037</td><td>0.1271</td><td>0.07831</td><td>0.02744</td><td>0.07607</td></tr>
+<tr><td>Non-parametric</td><td>total flux used for C [counts] (<code>np_total_flux</code>)</td><td>2000</td><td>0</td><td>43.98</td><td>54.22</td><td>89.26</td><td>223.7</td><td>561.9</td><td>218.1</td><td>1529</td><td>84.5</td></tr>
+<tr><td>statmorph Sérsic</td><td>statmorph Sérsic n (<code>sm_sersic_n</code>)</td><td>2000</td><td>0</td><td>0.6598</td><td>0.8791</td><td>1.89</td><td>4.041</td><td>5.5</td><td>2.316</td><td>1.467</td><td>1.893</td></tr>
+<tr><td>statmorph Sérsic</td><td>statmorph R_e [arcsec] (<code>sm_re</code>)</td><td>2000</td><td>0</td><td>0.4086</td><td>0.5904</td><td>1.084</td><td>1.964</td><td>3.039</td><td>1.337</td><td>1.058</td><td>1.041</td></tr>
+<tr><td>statmorph Sérsic</td><td>statmorph q = 1 − ellip (<code>sm_q</code>)</td><td>2000</td><td>0</td><td>0.2617</td><td>0.3803</td><td>0.6354</td><td>0.8589</td><td>1</td><td>0.628</td><td>0.2184</td><td>0.6354</td></tr>
+<tr><td>statmorph Sérsic</td><td>statmorph angle [rad] (<code>sm_sersic_theta</code>)</td><td>2000</td><td>0</td><td>0.1754</td><td>0.5409</td><td>1.556</td><td>2.615</td><td>2.979</td><td>1.579</td><td>0.8947</td><td>1.555</td></tr>
+<tr><td>statmorph Sérsic</td><td>statmorph flux [counts] (<code>sm_sersic_flux</code>)</td><td>2000</td><td>0</td><td>43.48</td><td>53.73</td><td>89.48</td><td>228.7</td><td>579.1</td><td>195.8</td><td>584.2</td><td>85.34</td></tr>
+<tr><td>statmorph Sérsic</td><td>statmorph amplitude [counts/px] (<code>sm_sersic_amplitude</code>)</td><td>2000</td><td>0</td><td>0.02431</td><td>0.04455</td><td>0.09687</td><td>0.2255</td><td>0.4262</td><td>0.1476</td><td>0.1772</td><td>0.09598</td></tr>
+<tr><td>Diagnostics</td><td>segment semi-major axis [px] (<code>np_semimajor_axis</code>)</td><td>2000</td><td>0</td><td>5.095</td><td>6.559</td><td>9.98</td><td>16.47</td><td>24.36</td><td>11.82</td><td>7.34</td><td>9.677</td></tr>
+<tr><td>Diagnostics</td><td>segment ellipticity (<code>np_ellipticity</code>)</td><td>2000</td><td>0</td><td>0.05619</td><td>0.1243</td><td>0.3129</td><td>0.5463</td><td>0.6754</td><td>0.3319</td><td>0.1916</td><td>0.3125</td></tr>
+<tr><td>Diagnostics</td><td>segment PA [deg] (<code>np_position_angle</code>)</td><td>2000</td><td>0</td><td>9.104</td><td>28.93</td><td>90.92</td><td>153.3</td><td>170.8</td><td>90.71</td><td>52.67</td><td>91.18</td></tr>
+<tr><td>Diagnostics</td><td>MER segment size [px] (<code>np_n_seg</code>)</td><td>2000</td><td>0</td><td>818</td><td>1137</td><td>2180</td><td>5257</td><td>1.175e+04</td><td>3983</td><td>7980</td><td>2082</td></tr>
+<tr><td>Diagnostics</td><td>stamp side [px] (<code>stamp_side_px</code>)</td><td>2000</td><td>0</td><td>101</td><td>112</td><td>159.7</td><td>250.7</td><td>360.7</td><td>185</td><td>89.78</td><td>155.7</td></tr>
+<tr><td>Diagnostics</td><td>tile sky sigma [counts] (<code>sky_sigma_tile</code>)</td><td>2000</td><td>0</td><td>0.002481</td><td>0.002495</td><td>0.002529</td><td>0.002639</td><td>0.002696</td><td>0.002563</td><td>6.899e-05</td><td>0.002529</td></tr>
+<tr><td>Diagnostics</td><td>own MER segment masked by default mask (<code>own_masked_frac</code>)</td><td>2000</td><td>0</td><td>0</td><td>0</td><td>0.02492</td><td>0.2093</td><td>0.4342</td><td>0.09445</td><td>0.1467</td><td>0.02146</td></tr>
+<tr><td>Diagnostics</td><td>fit field masked by default mask (<code>field_masked_frac</code>)</td><td>2000</td><td>0</td><td>0.001269</td><td>0.005376</td><td>0.03059</td><td>0.1359</td><td>0.2955</td><td>0.07366</td><td>0.1098</td><td>0.02843</td></tr>
+</table>
+<figure id="f06"><img src="figures/morph_results/06_corner_ours.png" alt="Figure 6"><figcaption><b>Figure 6.</b> Corner plot of our main measurements (non-parametric flag 0, N = 1,994): Sérsic n, log R<sub>e</sub>,
+q and magnitude, then G, M20, C, log A and S. Each off-diagonal panel is a hexbin density with a log colour scale and the Spearman rank
+correlation ρ. Look for the expected structure: C, G and M20 track n tightly (ρ = +0.92, +0.71, −0.81), size and magnitude are
+anticorrelated (ρ = −0.65), and A is nearly independent of everything else. One less expected trend: S anticorrelates with q (ρ = −0.46),
+so edge-on galaxies look smoother by this measure.</figcaption></figure>
+<figure id="f07"><img src="figures/morph_results/07_corner_mer.png" alt="Figure 7"><figcaption><b>Figure 7.</b> The same corner plot for MER's catalogue values of the same 2,000 galaxies (MER's Sérsic magnitude from
+FLUX_VIS_SERSIC). Compare with Figure 6 panel by panel. The Sérsic panels look alike. MER's Gini spreads much more widely at low n, and
+its G–n and M20–n relations are weaker than ours (Figure 55 compares them directly).</figcaption></figure>
+<figure id="f08"><img src="figures/morph_results/08_spearman_matrix.png" alt="Figure 8"><figcaption><b>Figure 8.</b> Spearman rank-correlation matrix of our measurements and of context quantities (MER VIS magnitude,
+MER S/N, the two crowding fractions, Zoobot featured fraction), using pairwise finite values. χ²ν correlates with size (+0.64 with R<sub>e</sub>)
+and with the masked fraction of the field (+0.46), which is the pattern of the convergence failures in section 2. The featured fraction
+anticorrelates with n, C and G, as it should.</figcaption></figure>
+<figure id="f09"><img src="figures/morph_results/09_flag_counts.png" alt="Figure 9"><figcaption><b>Figure 9.</b> Counts of every missing, failed or flagged value (of 2,000). The largest groups are MER's
+det_quality_flag ≠ 0 (843, not cut from the sample), galaxies without a Zoobot prediction (596), galaxies where the default mask removes
+more than 10% of their own segment (568), and statmorph Sérsic fits flagged as suspect (215). The official non-convergence count is 120:
+119 fits finished with χ²ν ≥ 10 and one raised an error.</figcaption></figure>
+<figure id="f10"><img src="figures/morph_results/10_det_quality_flag.png" alt="Figure 10"><figcaption><b>Figure 10.</b> MER's det_quality_flag for the sample, as values (log scale) and as bits. Most of the non-zero flags
+are value 2 (747 galaxies; bit 1). The rest combine bit 1 with bits 7, 8 and 9 (values 130–898). This page does not interpret the bits;
+it only splits the comparison by flag 0 against non-zero (section 3c).</figcaption></figure>
+<h2 id="conv">2. Convergence and fit quality</h2><div class="step"><b>What is tested.</b> The spec asks that more than 90% of the fits converge. The run's rule (defined in
+<code>scripts/run_morph_test.py</code>, <code>convergence</code>) counts a fit as converged when the LM optimiser reports success,
+including "success by immobility" (it stopped moving), and χ²ν &lt; 10. χ²ν is the robust-loss reduced χ² per unmasked pixel of the
+10″ field. Counts under each rule: optimiser plain success 1988; success including immobility
+1999; χ²ν &lt; 10 1880; plain success and χ²ν &lt; 10 1869;
+official rule 1880 (94.0%).</div>
+<figure id="f11"><img src="figures/morph_results/11_convergence_rules.png" alt="Figure 11"><figcaption><b>Figure 11.</b> Left: the fraction of the 2,000 galaxies that converge under each rule, against the spec's 90% bar
+(dashed). Right: the LM exit messages (log scale): 1,988 plain successes, 11 "success by immobility" and 1 error. The optimiser almost
+never fails. Every fit that fails the official rule does so on χ²ν, apart from the one error.</figcaption></figure>
+<figure id="f12"><img src="figures/morph_results/12_chi2_distribution.png" alt="Figure 12"><figcaption><b>Figure 12.</b> χ²ν of the 1,999 finished fits (left, log–log; the 11 immobility exits in ochre) and its
+cumulative distribution (right). The median is 1.25. Note that χ²ν ~ 0.4 is the floor for pure sky, because the resampled mosaics have
+correlated noise and the rms map does not include it, so the absolute χ²ν scale is not a clean goodness-of-fit measure. 94.0% lie below 10.
+The single fit at χ²ν ≈ 10⁴ is the brightest object (VIS 15.7, MER R<sub>e</sub> 134″).</figcaption></figure>
+<figure id="f13"><img src="figures/morph_results/13_convergence_vs_properties.png" alt="Figure 13"><figcaption><b>Figure 13.</b> Convergence fraction (official rule in terracotta, optimiser alone in slate) in bins of MER
+magnitude, MER R<sub>e</sub>, MER n, the fraction of the fit field masked, the fraction of the galaxy's own segment masked, and MER S/N.
+Bars are 68% binomial intervals; grey numbers are the bin counts. Look at what drives the official rule: brightness (below 50% at
+VIS &lt; 18.5), size (below 60% above R<sub>e</sub> ≈ 3″) and masking. These are the galaxies where one Sérsic component leaves
+structured residuals that χ²ν penalises; the optimiser itself converges at all sizes. The S/N panel falls at high S/N for the same reason.
+Sérsic n has little effect.</figcaption></figure>
+<figure id="f14"><img src="figures/morph_results/14_chi2_vs_properties.png" alt="Figure 14"><figcaption><b>Figure 14.</b> Our χ²ν against MER magnitude, size, n, masked fraction, S/N and MER's own VIS+NIR reduced χ²
+(terracotta: not converged; dashed: χ²ν = 10). Our χ²ν rises steadily with brightness and size. It correlates with MER's own χ² (bottom right):
+galaxies that a single Sérsic fits badly fit badly in both pipelines.</figcaption></figure>
+<figure id="f15"><img src="figures/morph_results/15_failures_where.png" alt="Figure 15"><figcaption><b>Figure 15.</b> Where the 120 non-converged fits sit. Left: in the MER magnitude–size plane, they are the bright, large
+galaxies (terracotta); the one error (×) is a diffuse galaxy with MER R<sub>e</sub> 13.7″ whose deblended mask covered almost the whole field; the
+11 immobility exits (ochre circles) are ordinary faint galaxies that converged under the rule. Right: on the sky, failures follow the
+galaxies and do not cluster on one tile.</figcaption></figure>
+<figure id="f16"><img src="figures/morph_results/16_bounds.png" alt="Figure 16"><figcaption><b>Figure 16.</b> Fits with parameters on their bounds. n sits on a bound for 55 fits (49 at 5.5, 6 at 0.3). Most at 5.5 have
+MER n above 4, but a few have MER n near 1–2, which are the |Δn| &gt; 1 outliers of section 3d. q is within 0.001 of a bound for 44 fits,
+all at q = 1, with MER q between 0.6 and 1. Right: both kinds are spread over magnitude and are not confined to bright galaxies.</figcaption></figure>
+<figure id="f17"><img src="figures/morph_results/17_centres.png" alt="Figure 17"><figcaption><b>Figure 17.</b> Centres. Left: the Sérsic centre is fixed at the catalogue position. The stored centre equals it to
+7×10⁻¹⁵ px (floating-point rounding), so there is no fitted centre offset to report. Middle and right: the centre that minimises the
+asymmetry (used for A) lies a median 0.053″ from the catalogue position; 23 galaxies have it more than 0.5″ away (disturbed or
+multiple-nucleus galaxies, or a bright neighbour inside the segment).</figcaption></figure>
+<figure id="f18"><img src="figures/morph_results/18_chi2_selfmask_dqflag.png" alt="Figure 18"><figcaption><b>Figure 18.</b> Left: χ²ν against the fraction of the galaxy's own MER segment removed by the default mask
+(terracotta: not converged). Fits that lose more of the target have higher χ²ν, and most unconverged fits lose more than 10%. Right: the
+convergence rate by MER det_quality_flag: 96.9% for flag 0 (1,157), 90.6% for value 2 (747), 85.4% for other non-zero values (96). The
+optimiser alone converges for 99–100% in all three groups.</figcaption></figure>
+<h2 id="mer">3. Comparison with the MER catalogue, parameter by parameter</h2><div class="step"><b>How the comparison is made.</b> Sérsic parameters are compared over the 1,880 converged fits; the 119 unconverged
+fits that have parameters are overplotted as terracotta crosses and left out of the statistics. MER's VIS Sérsic columns are
+<code>sersic_sersic_vis_index</code>, <code>_radius</code> (semi-major, arcsec), <code>_axis_ratio</code> and <code>sersic_angle</code>.
+Non-parametric statistics are compared over the 1,994 galaxies with flag 0 (statistics in <code>nonparam_agreement</code> of the run
+script). Each figure has a 1:1 line and a residual panel with binned medians ± NMAD (10 equal-count bins); the box gives the median and
+NMAD of the residual. Magnitudes come in two definitions: our analytic total, and our model truncated the way SourceXtractor++ truncates
+and renormalises its profile (<code>mer_def_flux_fraction</code>), which is what MER's <code>FLUX_VIS_SERSIC</code> measures.</div>
+<figure id="f20"><img src="figures/morph_results/20_n_vs_mer.png" alt="Figure 19"><figcaption><b>Figure 19.</b> Sérsic index, ours against MER. Converged: median Δn +0.004, NMAD 0.079 (|median| &lt; NMAD, the spec
+criterion, passes). Agreement is very tight below n ≈ 2 and the scatter widens with n. Along the top edge sit fits that hit our bound of 5.5
+while MER stays below its own 5.45 limit. The unconverged fits (terracotta) scatter more but are not biased in one direction.</figcaption></figure>
+<figure id="f21"><img src="figures/morph_results/21_re_vs_mer.png" alt="Figure 20"><figcaption><b>Figure 20.</b> Effective radius (semi-major axis), ours against MER on log axes; the residual is log10(ours/MER).
+Median ratio −0.0012 dex, NMAD 0.0096 dex (about 2%). Agreement holds from 0.15″ to about 10″. The unconverged fits (terracotta) are the
+largest galaxies and scatter more, mostly towards larger sizes.</figcaption></figure>
+<figure id="f22"><img src="figures/morph_results/22_q_vs_mer.png" alt="Figure 21"><figcaption><b>Figure 21.</b> Axis ratio. Median Δq −0.0013, NMAD 0.006. Note the column of points at our q = 1 with MER q 0.6–1: these
+are fits on the upper bound of q (Figure 16).</figcaption></figure>
+<figure id="f23"><img src="figures/morph_results/23_pa_vs_mer.png" alt="Figure 22"><figcaption><b>Figure 22.</b> Position angle for galaxies with MER q &lt; 0.8 (rounder galaxies have no meaningful angle); colour is
+MER q. Our angle is in AstroPhot's pixel frame, which equals MER's convention (checked: median axial difference
++0.007°). Our angle is unwrapped to within 90° of MER's. NMAD 0.66°; 31 of
+1426 differ by more than 10°, and those are mostly the rounder galaxies (median MER q 0.73).</figcaption></figure>
+<figure id="f24"><img src="figures/morph_results/24_mag_vs_mer.png" alt="Figure 23"><figcaption><b>Figure 23.</b> Magnitude. Left: our analytic total magnitude against MER's FLUX_VIS_SERSIC: median −0.006, NMAD 0.030,
+with ours brighter for bright, high-n galaxies whose Sérsic wings extend far beyond any finite raster. Right: the same model truncated
+as SE++ does: median +0.003, NMAD 0.016. The remaining difference is consistent with zero, which shows that the analytic-total
+offset comes from the flux definition and not from the fit.</figcaption></figure>
+<div class="warn"><b>Gini, M20 and smoothness do not match MER object by object (Figures 25, 26, 29 and section 4).</b> C and A reproduce MER
+(r = 0.93 and 0.95). Gini (r 0.23) and S (r 0.79) are offset even as distributions; M20 matches as a distribution but has r 0.51.
+MER's adapted code for these statistics is not public, and the Q1 Explanatory Supplement (15.2.3.2) itself reports poorer
+correlation for Gini, M20 and smoothness.</div>
+<h3>Table 2. Non-parametric statistics against MER (flag 0)</h3>
+<table><tr><th>statistic</th><th>Pearson r</th><th>median ours − MER</th><th>NMAD</th><th>N</th><th>target |median| (0.1 std MER)</th><th>distribution</th><th>object by object (r ≥ 0.9)</th></tr><tr><td>C</td><td>0.931</td><td>-0.0335</td><td>0.1467</td><td>1994</td><td>0.0639</td><td>matched</td><td>yes</td></tr><tr><td>A</td><td>0.951</td><td>-0.0013</td><td>0.0037</td><td>1994</td><td>0.0143</td><td>matched</td><td>yes</td></tr><tr><td>M20</td><td>0.512</td><td>-0.0076</td><td>0.1145</td><td>1946</td><td>0.0398</td><td>matched</td><td>no</td></tr><tr><td>Gini</td><td>0.230</td><td>-0.0201</td><td>0.0423</td><td>1994</td><td>0.0080</td><td>NOT matched</td><td>no</td></tr><tr><td>S</td><td>0.791</td><td>+0.0133</td><td>0.0414</td><td>1994</td><td>0.0074</td><td>NOT matched</td><td>no</td></tr></table>
+<figure id="f25"><img src="figures/morph_results/25_gini_vs_mer.png" alt="Figure 24"><figcaption><b>Figure 24.</b> Gini, ours against MER; colour is MER Sérsic n. The two agree along the 1:1 line up to MER Gini ≈ 0.65.
+Beyond that MER's Gini keeps rising while ours stays at 0.5–0.6, and the galaxies there are low-n (pale) disks. The residual falls to
+−0.2 at MER Gini 0.8. So the disagreement is not noise: MER assigns high Gini values to many disk galaxies that our measurement,
+which follows the public ASTErIsM definitions, does not.</figcaption></figure>
+<figure id="f26"><img src="figures/morph_results/26_m20_vs_mer.png" alt="Figure 25"><figcaption><b>Figure 25.</b> M20, ours against MER; colour is MER n. A tight core along 1:1 and a broad wing where MER's M20 is
+higher (less negative) than ours, populated by galaxies of every n. The median offset is within target (−0.008), but r = 0.51.</figcaption></figure>
+<figure id="f27"><img src="figures/morph_results/27_concentration_vs_mer.png" alt="Figure 26"><figcaption><b>Figure 26.</b> Concentration C = 5 log10(r80/r20), ours against MER; colour MER n. r = 0.93. The offset
+changes sign with n: ours lower for disks (−0.10 at MER n &lt; 1), higher for spheroids (+0.10 at n 4–5.5). The cloud below the line
+at MER C 3–4 holds low-n galaxies.</figcaption></figure>
+<figure id="f28"><img src="figures/morph_results/28_asymmetry_vs_mer.png" alt="Figure 27"><figcaption><b>Figure 27.</b> Asymmetry on log axes, ours against MER; colour MER n. r = 0.95, median −0.0013, NMAD 0.0037.
+This is the best-matched statistic. The small negative tail at high A comes from strongly asymmetric galaxies, where the centre search
+and the noise correction matter most.</figcaption></figure>
+<figure id="f29"><img src="figures/morph_results/29_smoothness_vs_mer.png" alt="Figure 28"><figcaption><b>Figure 28.</b> Smoothness, ours against MER; colour MER n. The residual has a strong slope: ours is higher than
+MER's for small S, which are mostly low-n galaxies (+0.03), and lower for large S (−0.07). The overall median +0.013 is outside the target
+of 0.0074, so S is matched neither as a distribution nor object by object.</figcaption></figure>
+<figure id="f30"><img src="figures/morph_results/30_statmorph_n.png" alt="Figure 29"><figcaption><b>Figure 29.</b> The statmorph Sérsic fit. Left: statmorph n against MER for its good fits (flag 0, N 1,785; the 215
+suspect fits in terracotta pile up at its n = 5.5 bound): median +0.041, NMAD 0.145, about twice the scatter of our AstroPhot fit against MER.
+Right: the two fits of the same pixels against each other (N 1,683). They differ from each other (NMAD 0.155) about as much as statmorph differs from MER,
+mostly at high n. statmorph evaluates the model at pixel centres without integration and uses its own mask.</figcaption></figure>
+<figure id="f31"><img src="figures/morph_results/31_statmorph_re_q.png" alt="Figure 30"><figcaption><b>Figure 30.</b> statmorph R<sub>e</sub> (half-light radius) and q = 1 − ellipticity against MER (flag 0, N 1,785).
+R<sub>e</sub>: median ratio +0.0005 dex, NMAD 0.009 dex; q: median −0.0003, NMAD 0.009. Size and shape agree as well as ours do; the
+index is the hard parameter.</figcaption></figure>
+<figure id="f32"><img src="figures/morph_results/32_pulls.png" alt="Figure 31"><figcaption><b>Figure 31.</b> Differences ours − MER divided by MER's quoted error, for n, R<sub>e</sub> and q (converged; clipped at ±50,
+so the end bins collect the tails). The median |pull| is 3.5 for n, 3.0 for R<sub>e</sub> and 2.2 for q, and the NMAD of the pulls is 3–5.
+MER's quoted Sérsic errors are therefore three to five times smaller than the actual scatter between two careful fits of the same
+data. The errors are statistical only and do not include modelling choices such as the mask and the fit box.</figcaption></figure>
+<h3 id="trend">3b. Differences against galaxy properties</h3><div class="step"><b>What these panels show.</b> For each quantity, the difference ours − MER against eight properties: MER VIS magnitude,
+MER R<sub>e</sub>, MER n, MER q, MER Sérsic S/N (flux over its error), the fraction of the fit field the default mask removes (neighbour
+contamination), the fraction of the galaxy's own MER segment it removes, and the MER segment area. Points are faint; the lines are
+equal-count binned medians with the NMAD as a shaded band, separately for det_quality_flag 0 (slate) and non-zero (ochre).
+The masked fractions use fixed bins (0, 0.005, 0.02, 0.05, 0.1, 0.2, 0.4, 1). The x-axis range follows the full data, so a few
+extreme objects stretch some axes.</div>
+<figure id="f33"><img src="figures/morph_results/33_dn_trends.png" alt="Figure 32"><figcaption><b>Figure 32.</b> Δn. Flat against magnitude, size, q and S/N. Against MER n the flag-0 median stays within ±0.03, but the
+non-zero-flag median rises to +0.12 above n 3. The clearest trend is with masking: once more than 20% of the fit field is masked, Δn
+rises: binned medians (fixed bins) are +0.04 at 10–20% of the field masked, +0.08 at 20–40% and +0.36 above 40%
+(only 20 galaxies), with a wide spread.</figcaption></figure>
+<figure id="f34"><img src="figures/morph_results/34_dre_trends.png" alt="Figure 33"><figcaption><b>Figure 33.</b> log10 of the size ratio. Flat within ±0.01 dex nearly everywhere. Galaxies that lose more of their own
+segment to the default mask come out smaller (−0.043 dex when more than 40% of it is masked), as expected when the outer light is masked away.</figcaption></figure>
+<figure id="f35"><img src="figures/morph_results/35_dq_trends.png" alt="Figure 34"><figcaption><b>Figure 34.</b> Δq. Flat within ±0.005 against every property except masking, where heavily masked flagged galaxies
+drift to positive Δq.</figcaption></figure>
+<figure id="f36"><img src="figures/morph_results/36_dpa_trends.png" alt="Figure 35"><figcaption><b>Figure 35.</b> ΔPA (MER q &lt; 0.8, N 1,426). Flat within a fraction of a degree. The scatter grows only for heavily
+masked fields.</figcaption></figure>
+<figure id="f37"><img src="figures/morph_results/37_dmag_merdef_trends.png" alt="Figure 36"><figcaption><b>Figure 36.</b> Δmag in MER's flux definition. Flat in magnitude and S/N. It rises with size (+0.015 above MER R<sub>e</sub> 1.2″,
++0.024 above 3″) and steeply with self-masking (+0.027 at 10–20% of the own segment masked, +0.14 above 40%). This is the "+0.015 mag above R<sub>e</sub> 1.2″" limitation in the
+write-up: our model of large or masked galaxies is fainter than MER's.</figcaption></figure>
+<figure id="f38"><img src="figures/morph_results/38_dmag_total_trends.png" alt="Figure 37"><figcaption><b>Figure 37.</b> Δmag for our analytic total. It falls with MER n, to −0.041 in the n 3–4 bin and −0.086 in the n 4–5.5 bin, which is the
+flux in the extended high-n wings that MER's truncated raster leaves out. Figure 37 removes this trend.</figcaption></figure>
+<figure id="f39"><img src="figures/morph_results/39_dgini_trends.png" alt="Figure 38"><figcaption><b>Figure 38.</b> ΔGini. The offset depends on the galaxy's shape: strongly negative for low MER n (−0.1 below n ≈ 1) and
+for flattened galaxies (−0.10 for MER q &lt; 0.3), and close to zero for round, high-n galaxies. It also deepens with size (−0.06 at MER
+R<sub>e</sub> 2–3″).</figcaption></figure>
+<figure id="f40"><img src="figures/morph_results/40_dm20_trends.png" alt="Figure 39"><figcaption><b>Figure 39.</b> ΔM20. Close to zero on median against all properties, with a large spread (NMAD 0.1–0.15) everywhere,
+which is what r = 0.51 means: no single property explains the disagreement.</figcaption></figure>
+<figure id="f41"><img src="figures/morph_results/41_dconcentration_trends.png" alt="Figure 40"><figcaption><b>Figure 40.</b> ΔC. It rises with MER n (−0.1 to +0.1) and is strongly negative for flattened galaxies (−0.49 for
+MER q &lt; 0.3, −0.30 at q 0.3–0.4), so our C is lower than MER's for edge-on disks. MER may measure C in elliptical apertures and ours in circular ones; this is
+untested.</figcaption></figure>
+<figure id="f42"><img src="figures/morph_results/42_dasymmetry_trends.png" alt="Figure 41"><figcaption><b>Figure 41.</b> ΔA. Within ±0.002 against everything except masking and the very brightest objects. The asymmetry
+agrees with MER.</figcaption></figure>
+<figure id="f43"><img src="figures/morph_results/43_dsmoothness_trends.png" alt="Figure 42"><figcaption><b>Figure 42.</b> ΔS. It falls with MER n (+0.035 at n &lt; 1 to −0.025 at n 4.5) and is negative for the most
+flattened galaxies. Flag-0 galaxies sit about 0.015 higher than flagged ones at every magnitude.</figcaption></figure>
+<h3 id="dq">3c. Split by MER det_quality_flag</h3><div class="step">The sample was not cut on <code>det_quality_flag</code> (non-zero for 843 of 2,000). Here the differences are shown for
+flag 0 and non-zero separately (Sérsic: converged fits; non-parametric: flag 0).</div>
+<table><tr><th>quantity (ours − MER)</th><th>det_quality_flag 0: median</th><th>NMAD</th><th>N</th><th>flag ≠ 0: median</th><th>NMAD</th><th>N</th></tr>
+<tr><td>Δn</td><td>+0.0000</td><td>0.0532</td><td>1121</td><td>+0.0300</td><td>0.1393</td><td>759</td></tr>
+<tr><td>log10 R_e ratio</td><td>-0.0022</td><td>0.0050</td><td>1121</td><td>+0.0015</td><td>0.0178</td><td>759</td></tr>
+<tr><td>Δq</td><td>-0.0012</td><td>0.0041</td><td>1121</td><td>-0.0018</td><td>0.0099</td><td>759</td></tr>
+<tr><td>Δmag (MER def)</td><td>+0.0046</td><td>0.0106</td><td>1121</td><td>-0.0014</td><td>0.0293</td><td>759</td></tr>
+<tr><td>ΔGini</td><td>-0.0214</td><td>0.0410</td><td>1155</td><td>-0.0154</td><td>0.0422</td><td>839</td></tr>
+<tr><td>ΔM20</td><td>-0.0024</td><td>0.0985</td><td>1126</td><td>-0.0177</td><td>0.1370</td><td>820</td></tr>
+<tr><td>ΔC</td><td>-0.0287</td><td>0.1332</td><td>1155</td><td>-0.0421</td><td>0.1735</td><td>839</td></tr>
+<tr><td>ΔA</td><td>-0.0011</td><td>0.0033</td><td>1155</td><td>-0.0014</td><td>0.0040</td><td>839</td></tr>
+<tr><td>ΔS</td><td>+0.0189</td><td>0.0380</td><td>1155</td><td>+0.0050</td><td>0.0428</td><td>839</td></tr>
+</table><figure id="f44"><img src="figures/morph_results/44_dqflag_split_hists.png" alt="Figure 43"><figcaption><b>Figure 43.</b> Distributions (normalised) of each difference for det_quality_flag 0 (slate) and non-zero
+(ochre); values beyond the axis range are piled into the end bins. For every Sérsic quantity the flagged galaxies have 2–3× the scatter
+(Δn NMAD 0.053 against 0.139; R<sub>e</sub> 0.005 against 0.018 dex; Δmag 0.011 against 0.029). For the non-parametric statistics the
+flag matters little, except that Gini and S offsets are slightly larger for flag 0.</figcaption></figure>
+<figure id="f45"><img src="figures/morph_results/45_dqflag_nbins.png" alt="Figure 44"><figcaption><b>Figure 44.</b> Median Δn (left) and size ratio (right) ± NMAD in MER-n bins for all converged, flag 0 and non-zero
+(bin counts printed at the bottom). The high-n offset of the full sample (+0.05 and +0.06 in the two highest bins) comes mostly from the
+flagged galaxies: flag 0 gives +0.02 and +0.01 there.</figcaption></figure>
+<h3 id="out">3d. Outliers</h3><div class="step"><code>outliers.csv</code> (written by <code>run_morph_test.py --outliers-only</code> from the stored measurements) lists the
+44 converged fits with |Δn| &gt; 1 (35), R<sub>e</sub> &gt; 3× MER's (2) or R<sub>e</sub> &gt; 5″ (11); an object can be in more than
+one class. The table numbers match the labels in Figure 46 and the panels of Figure 88. <code>own_masked_frac</code> is added from the
+trial table.</div>
+<figure id="f46"><img src="figures/morph_results/46_outliers_marked.png" alt="Figure 45"><figcaption><b>Figure 45.</b> The 44 outliers on the n and R<sub>e</sub> one-to-one planes (sand: all converged). Numbers are table
+rows. Most |Δn| &gt; 1 outliers lie above the line (our n higher), many at our bound 5.5. The R<sub>e</sub> &gt; 5″ group lies on the line
+in size: these are large galaxies where both catalogues agree, flagged only because they fill half the fit field.</figcaption></figure>
+<figure id="f47"><img src="figures/morph_results/47_outlier_properties.png" alt="Figure 46"><figcaption><b>Figure 46.</b> Properties of the outliers (terracotta) against the other converged fits (sand, normalised). The
+outliers are brighter and larger than typical. Above all they are more heavily masked: median 11% of their own segment masked against 2%
+for the rest. Only 9 of the 44 have det_quality_flag 0.</figcaption></figure>
+<h3>Table 3. The outliers (outliers.csv)</h3>
+<div style='overflow-x:auto'><table>
+<tr><th>#</th><th>object_id</th><th>mag_vis</th><th>mer_n</th><th>sersic_n</th><th>dn</th><th>sersic_n_at_bound</th><th>mer_r_eff_arcsec</th><th>sersic_r_eff_arcsec</th><th>re_ratio</th><th>mer_q</th><th>sersic_q</th><th>chi2nu</th><th>det_quality_flag</th><th>dn_gt_1</th><th>re_gt_3x_mer</th><th>re_gt_field</th><th>own_masked_frac</th></tr>
+<tr><td>1</td><td>-636938382479638002</td><td>18.227</td><td>0.966</td><td>5.500</td><td>4.534</td><td>yes</td><td>0.477</td><td>2.115</td><td>4.440</td><td>0.809</td><td>0.814</td><td>4.088</td><td>2</td><td>yes</td><td>yes</td><td></td><td>0.016</td></tr>
+<tr><td>2</td><td>-624741567478208496</td><td>20.935</td><td>0.658</td><td>4.084</td><td>3.425</td><td></td><td>1.852</td><td>3.593</td><td>1.940</td><td>0.915</td><td>0.664</td><td>1.688</td><td>2</td><td>yes</td><td></td><td></td><td>0.578</td></tr>
+<tr><td>3</td><td>-628114319480137562</td><td>20.984</td><td>2.116</td><td>5.500</td><td>3.384</td><td>yes</td><td>0.779</td><td>7.892</td><td>10.130</td><td>0.775</td><td>0.671</td><td>0.417</td><td>386</td><td>yes</td><td>yes</td><td>yes</td><td>0.000</td></tr>
+<tr><td>4</td><td>-630854124475951632</td><td>19.643</td><td>2.153</td><td>5.500</td><td>3.347</td><td>yes</td><td>3.317</td><td>8.757</td><td>2.640</td><td>0.825</td><td>0.860</td><td>5.434</td><td>2</td><td>yes</td><td></td><td>yes</td><td>0.595</td></tr>
+<tr><td>5</td><td>-630771545478959718</td><td>20.335</td><td>1.033</td><td>4.161</td><td>3.128</td><td></td><td>1.695</td><td>1.699</td><td>1.000</td><td>0.733</td><td>0.767</td><td>1.577</td><td>0</td><td>yes</td><td></td><td></td><td>0.623</td></tr>
+<tr><td>6</td><td>-626152423484939452</td><td>20.875</td><td>1.773</td><td>4.716</td><td>2.943</td><td></td><td>0.446</td><td>0.860</td><td>1.930</td><td>0.502</td><td>0.506</td><td>1.464</td><td>258</td><td>yes</td><td></td><td></td><td>0.008</td></tr>
+<tr><td>7</td><td>-627143676476865464</td><td>20.676</td><td>1.263</td><td>3.672</td><td>2.409</td><td></td><td>0.455</td><td>0.863</td><td>1.900</td><td>0.589</td><td>0.645</td><td>2.872</td><td>2</td><td>yes</td><td></td><td></td><td>0.130</td></tr>
+<tr><td>8</td><td>-637404946480535070</td><td>20.855</td><td>3.462</td><td>5.500</td><td>2.038</td><td>yes</td><td>0.474</td><td>0.749</td><td>1.580</td><td>0.749</td><td>0.758</td><td>0.767</td><td>2</td><td>yes</td><td></td><td></td><td>0.019</td></tr>
+<tr><td>9</td><td>-633733490483857667</td><td>20.759</td><td>2.036</td><td>4.025</td><td>1.989</td><td></td><td>0.583</td><td>0.567</td><td>0.970</td><td>0.532</td><td>0.756</td><td>1.482</td><td>0</td><td>yes</td><td></td><td></td><td>0.337</td></tr>
+<tr><td>10</td><td>-624334441476319315</td><td>20.418</td><td>4.040</td><td>2.154</td><td>-1.887</td><td></td><td>20.535</td><td>4.626</td><td>0.230</td><td>0.355</td><td>0.623</td><td>3.467</td><td>386</td><td>yes</td><td></td><td></td><td>0.001</td></tr>
+<tr><td>11</td><td>-622708185479829688</td><td>20.164</td><td>2.487</td><td>4.271</td><td>1.784</td><td></td><td>1.012</td><td>1.058</td><td>1.050</td><td>0.715</td><td>0.905</td><td>8.044</td><td>512</td><td>yes</td><td></td><td></td><td>0.464</td></tr>
+<tr><td>12</td><td>-622904411481336119</td><td>20.434</td><td>2.874</td><td>4.621</td><td>1.747</td><td></td><td>1.510</td><td>1.510</td><td>1.000</td><td>0.707</td><td>0.675</td><td>1.888</td><td>0</td><td>yes</td><td></td><td></td><td>0.389</td></tr>
+<tr><td>13</td><td>-635406665481667675</td><td>20.065</td><td>0.466</td><td>2.210</td><td>1.744</td><td></td><td>2.499</td><td>2.398</td><td>0.960</td><td>0.871</td><td>0.599</td><td>4.421</td><td>0</td><td>yes</td><td></td><td></td><td>0.797</td></tr>
+<tr><td>14</td><td>-628206138483161890</td><td>20.950</td><td>3.852</td><td>5.500</td><td>1.648</td><td>yes</td><td>0.552</td><td>1.218</td><td>2.210</td><td>0.698</td><td>0.687</td><td>3.732</td><td>2</td><td>yes</td><td></td><td></td><td>0.040</td></tr>
+<tr><td>15</td><td>-628003072483247968</td><td>20.892</td><td>3.533</td><td>5.135</td><td>1.602</td><td></td><td>0.407</td><td>0.529</td><td>1.300</td><td>0.728</td><td>1.000</td><td>1.453</td><td>2</td><td>yes</td><td></td><td></td><td>0.100</td></tr>
+<tr><td>16</td><td>-629215319479806663</td><td>20.624</td><td>1.380</td><td>2.919</td><td>1.539</td><td></td><td>0.760</td><td>1.268</td><td>1.670</td><td>0.347</td><td>0.370</td><td>0.778</td><td>2</td><td>yes</td><td></td><td></td><td>0.008</td></tr>
+<tr><td>17</td><td>-625295124482621758</td><td>20.931</td><td>5.334</td><td>3.811</td><td>-1.524</td><td></td><td>4.370</td><td>2.061</td><td>0.470</td><td>0.762</td><td>0.766</td><td>1.408</td><td>2</td><td>yes</td><td></td><td></td><td>0.402</td></tr>
+<tr><td>18</td><td>-635985466482888118</td><td>20.767</td><td>2.336</td><td>3.749</td><td>1.414</td><td></td><td>0.720</td><td>1.195</td><td>1.660</td><td>0.486</td><td>0.489</td><td>2.053</td><td>2</td><td>yes</td><td></td><td></td><td>0.067</td></tr>
+<tr><td>19</td><td>-625455202478231094</td><td>19.258</td><td>5.348</td><td>3.958</td><td>-1.391</td><td></td><td>3.980</td><td>2.155</td><td>0.540</td><td>0.838</td><td>0.929</td><td>8.707</td><td>0</td><td>yes</td><td></td><td></td><td>0.438</td></tr>
+<tr><td>20</td><td>-634969306478733096</td><td>20.829</td><td>4.139</td><td>5.500</td><td>1.361</td><td>yes</td><td>0.712</td><td>0.971</td><td>1.360</td><td>0.859</td><td>0.849</td><td>0.635</td><td>2</td><td>yes</td><td></td><td></td><td>0.015</td></tr>
+<tr><td>21</td><td>-633451070484389378</td><td>20.861</td><td>4.158</td><td>5.500</td><td>1.342</td><td>yes</td><td>1.123</td><td>1.599</td><td>1.420</td><td>0.357</td><td>0.330</td><td>1.791</td><td>2</td><td>yes</td><td></td><td></td><td>0.016</td></tr>
+<tr><td>22</td><td>-631890274481806826</td><td>20.499</td><td>1.311</td><td>2.634</td><td>1.323</td><td></td><td>0.751</td><td>1.498</td><td>1.990</td><td>0.710</td><td>0.757</td><td>2.268</td><td>2</td><td>yes</td><td></td><td></td><td>0.030</td></tr>
+<tr><td>23</td><td>-628172496477485265</td><td>20.128</td><td>2.035</td><td>3.313</td><td>1.278</td><td></td><td>2.504</td><td>1.292</td><td>0.520</td><td>0.576</td><td>1.000</td><td>3.053</td><td>2</td><td>yes</td><td></td><td></td><td>0.588</td></tr>
+<tr><td>24</td><td>-624044069481651136</td><td>20.784</td><td>4.026</td><td>2.756</td><td>-1.270</td><td></td><td>1.983</td><td>0.875</td><td>0.440</td><td>0.551</td><td>0.720</td><td>3.872</td><td>0</td><td>yes</td><td></td><td></td><td>0.448</td></tr>
+<tr><td>25</td><td>-634155868483963486</td><td>19.858</td><td>2.154</td><td>3.386</td><td>1.231</td><td></td><td>0.998</td><td>1.683</td><td>1.690</td><td>0.525</td><td>0.506</td><td>2.178</td><td>386</td><td>yes</td><td></td><td></td><td>0.311</td></tr>
+<tr><td>26</td><td>-635264344475618704</td><td>20.853</td><td>0.566</td><td>1.777</td><td>1.211</td><td></td><td>1.091</td><td>1.547</td><td>1.420</td><td>0.590</td><td>0.544</td><td>1.738</td><td>2</td><td>yes</td><td></td><td></td><td>0.001</td></tr>
+<tr><td>27</td><td>-626853756483989954</td><td>19.875</td><td>2.960</td><td>4.140</td><td>1.180</td><td></td><td>1.261</td><td>2.141</td><td>1.700</td><td>0.781</td><td>0.832</td><td>8.377</td><td>2</td><td>yes</td><td></td><td></td><td>0.177</td></tr>
+<tr><td>28</td><td>-628982590476554522</td><td>19.706</td><td>3.825</td><td>4.964</td><td>1.139</td><td></td><td>2.297</td><td>3.325</td><td>1.450</td><td>0.773</td><td>0.763</td><td>3.104</td><td>2</td><td>yes</td><td></td><td></td><td>0.007</td></tr>
+<tr><td>29</td><td>-628247600483343879</td><td>20.592</td><td>4.390</td><td>5.500</td><td>1.110</td><td>yes</td><td>1.157</td><td>1.681</td><td>1.450</td><td>0.897</td><td>0.912</td><td>1.125</td><td>2</td><td>yes</td><td></td><td></td><td>0.093</td></tr>
+<tr><td>30</td><td>-632319123480033627</td><td>19.997</td><td>1.575</td><td>2.647</td><td>1.072</td><td></td><td>2.359</td><td>3.129</td><td>1.330</td><td>0.791</td><td>0.688</td><td>4.462</td><td>0</td><td>yes</td><td></td><td></td><td>0.208</td></tr>
+<tr><td>31</td><td>-628139973482878385</td><td>20.957</td><td>4.950</td><td>3.920</td><td>-1.031</td><td></td><td>1.392</td><td>1.000</td><td>0.720</td><td>0.780</td><td>0.796</td><td>1.686</td><td>2</td><td>yes</td><td></td><td></td><td>0.104</td></tr>
+<tr><td>32</td><td>-630148427481862289</td><td>20.682</td><td>3.070</td><td>2.045</td><td>-1.025</td><td></td><td>3.809</td><td>1.673</td><td>0.440</td><td>0.694</td><td>0.857</td><td>8.568</td><td>514</td><td>yes</td><td></td><td></td><td>0.401</td></tr>
+<tr><td>33</td><td>-629143467482116571</td><td>20.536</td><td>2.521</td><td>1.497</td><td>-1.024</td><td></td><td>2.102</td><td>1.209</td><td>0.580</td><td>0.449</td><td>0.492</td><td>1.190</td><td>2</td><td>yes</td><td></td><td></td><td>0.008</td></tr>
+<tr><td>34</td><td>-630606681475578184</td><td>20.292</td><td>4.364</td><td>3.356</td><td>-1.008</td><td></td><td>3.135</td><td>1.969</td><td>0.630</td><td>0.625</td><td>0.671</td><td>1.218</td><td>2</td><td>yes</td><td></td><td></td><td>0.017</td></tr>
+<tr><td>35</td><td>-623717087481507787</td><td>20.744</td><td>5.316</td><td>4.316</td><td>-1.001</td><td></td><td>1.579</td><td>1.073</td><td>0.680</td><td>0.539</td><td>0.510</td><td>1.207</td><td>0</td><td>yes</td><td></td><td></td><td>0.319</td></tr>
+<tr><td>36</td><td>-625068042481685368</td><td>18.530</td><td>4.772</td><td>5.500</td><td>0.728</td><td>yes</td><td>3.999</td><td>5.088</td><td>1.270</td><td>0.861</td><td>0.862</td><td>4.963</td><td>2</td><td></td><td></td><td>yes</td><td>0.045</td></tr>
+<tr><td>37</td><td>-626932204475391146</td><td>19.387</td><td>1.126</td><td>1.554</td><td>0.428</td><td></td><td>4.961</td><td>6.485</td><td>1.310</td><td>0.782</td><td>0.767</td><td>4.762</td><td>2</td><td></td><td></td><td>yes</td><td>0.403</td></tr>
+<tr><td>38</td><td>-636024978482919025</td><td>20.536</td><td>5.167</td><td>5.500</td><td>0.333</td><td>yes</td><td>5.466</td><td>6.223</td><td>1.140</td><td>0.644</td><td>0.639</td><td>0.804</td><td>2</td><td></td><td></td><td>yes</td><td>0.123</td></tr>
+<tr><td>39</td><td>-627735142484417279</td><td>18.529</td><td>4.624</td><td>4.894</td><td>0.270</td><td></td><td>5.063</td><td>5.308</td><td>1.050</td><td>0.751</td><td>0.791</td><td>7.700</td><td>2</td><td></td><td></td><td>yes</td><td>0.000</td></tr>
+<tr><td>40</td><td>-629015088475325364</td><td>20.025</td><td>3.354</td><td>3.621</td><td>0.267</td><td></td><td>8.004</td><td>11.731</td><td>1.470</td><td>0.614</td><td>0.752</td><td>3.099</td><td>386</td><td></td><td></td><td>yes</td><td>0.021</td></tr>
+<tr><td>41</td><td>-627027809476316493</td><td>20.909</td><td>0.670</td><td>0.922</td><td>0.252</td><td></td><td>4.494</td><td>5.009</td><td>1.110</td><td>0.720</td><td>0.719</td><td>4.964</td><td>2</td><td></td><td></td><td>yes</td><td>0.630</td></tr>
+<tr><td>42</td><td>-624053739475926088</td><td>20.044</td><td>0.998</td><td>1.216</td><td>0.218</td><td></td><td>5.377</td><td>5.667</td><td>1.050</td><td>0.177</td><td>0.184</td><td>1.826</td><td>2</td><td></td><td></td><td>yes</td><td>0.172</td></tr>
+<tr><td>43</td><td>-630520126481722876</td><td>20.663</td><td>0.874</td><td>0.762</td><td>-0.112</td><td></td><td>7.538</td><td>8.217</td><td>1.090</td><td>0.413</td><td>0.350</td><td>4.851</td><td>514</td><td></td><td></td><td>yes</td><td>0.054</td></tr>
+<tr><td>44</td><td>-635686382478138596</td><td>19.409</td><td>0.850</td><td>0.958</td><td>0.108</td><td></td><td>5.435</td><td>5.165</td><td>0.950</td><td>0.207</td><td>0.221</td><td>4.808</td><td>0</td><td></td><td></td><td>yes</td><td>0.259</td></tr>
+</table></div>
+<h2 id="prob">4. The known problem areas</h2><div class="step">This section collects the figures behind the caveats in the write-up: the non-parametric statistics that do not match
+MER (Gini, M20, S), the high-Sérsic-index bins, and the neighbour mask. The mask trial re-fitted all 2,000 galaxies with a mask built from
+MER's segmentation map (other sources only, so the target is never masked; <code>morph.segmap_neighbour_mask</code>, passed to
+<code>fit_sersic(neighbour_mask=...)</code>), with everything else unchanged. Its per-object results are stored, so they are plotted
+here beside the default.</div>
+<div class="warn"><b>Gini, M20 and S.</b> The declared targets are |median offset| ≤ 0.1 std(MER) for the distributions and Pearson
+r ≥ 0.9 for the objects. Gini meets the distribution target only in the MER n 4–5.5 bin, S only in the 2–3 bin, and M20 everywhere except
+4–5.5. None meets the object target in any bin. A time-boxed search over ten definitional variants of Gini found none that passed on
+a holdout set, so the definition was kept.</div>
+<figure id="f50"><img src="figures/morph_results/50_gini_by_nbin.png" alt="Figure 47"><figcaption><b>Figure 47.</b> Gini, ours against MER, in the five MER-n bins. Each panel gives N, the median difference, its NMAD,
+r and whether the median is inside the ±0.008 target. The disagreement is concentrated in the low-n bins: at MER n &lt; 1 a cloud of
+galaxies has MER Gini 0.6–0.85 while ours is 0.5–0.55 (median −0.077). At n 4–5.5 the two agree on median (−0.001) but r is still
+0.22, because both measure a narrow range there.</figcaption></figure>
+<figure id="f51"><img src="figures/morph_results/51_m20_by_nbin.png" alt="Figure 48"><figcaption><b>Figure 48.</b> M20 by MER-n bin. The median is inside its ±0.040 target in the four lower bins and outside at
+n 4–5.5 (−0.044). In every bin MER has a tail to high M20 (−1.5 to −1.0) that ours does not reproduce.</figcaption></figure>
+<figure id="f52"><img src="figures/morph_results/52_smoothness_by_nbin.png" alt="Figure 49"><figcaption><b>Figure 49.</b> Smoothness by MER-n bin. Ours is offset high at low n (+0.033, +0.028) and low at high n
+(−0.008, −0.021); only the 2–3 bin is inside the ±0.0074 target. In each bin the slope of ours against MER is shallower than 1.</figcaption></figure>
+<figure id="f53"><img src="figures/morph_results/53_np_offset_by_nbin.png" alt="Figure 50"><figcaption><b>Figure 50.</b> Summary of the per-bin median offsets for all five statistics against the target band (grey).
+Sage points are inside, terracotta outside; error bars are the standard error of the median. Gini drifts steadily from −0.077 to −0.001 with n.
+S changes sign with n, and so does C (C passes its overall target but misses at the two ends). A is inside everywhere.</figcaption></figure>
+<figure id="f54"><img src="figures/morph_results/54_np_distributions.png" alt="Figure 51"><figcaption><b>Figure 51.</b> Distributions of the five statistics, ours (slate line) and MER (filled). Our Gini distribution
+is narrower and lacks MER's high-Gini tail; our S is shifted to higher values; C and A overlap MER's closely.</figcaption></figure>
+<figure id="f55"><img src="figures/morph_results/55_np_vs_n_ours_mer.png" alt="Figure 52"><figcaption><b>Figure 52.</b> Which catalogue's Gini, M20 and S behave with the galaxy's light profile? Top: our statistics
+against our n; bottom: MER's against MER's n (hexbin with log colour; terracotta: binned median ± NMAD). Our Gini rises smoothly with n
+(Spearman ρ +0.75) and our M20 falls (ρ −0.83). MER's Gini hardly depends on MER's n (ρ +0.15), and 147 of the 511 galaxies with
+MER n &lt; 1 have MER Gini &gt; 0.7. For a single Sérsic profile, Gini should increase with n, so our values follow the expected
+relation more closely. That does not prove that MER's are wrong: MER's segmentation, pixel set and Petrosian aperture are not
+documented.</figcaption></figure>
+<div class="warn"><b>High-Sérsic-index bins.</b> Δn is +0.052 (NMAD 0.195) at MER n 3–4 and +0.064 (NMAD 0.283) at 4–5.5, against
++0.001 below n 2. The median is within the scatter (the spec criterion), but this mixes two groups. Galaxies whose own segment the default
+mask cuts by more than 10% come out low (−0.194 at n 4–5.5), and clean galaxies come out high (+0.126), so the bin median is a
+cancellation.</div>
+<figure id="f56"><img src="figures/morph_results/56_dn_hist_by_nbin.png" alt="Figure 53"><figcaption><b>Figure 53.</b> Δn histograms (log counts, clipped at ±1.5) in each MER-n bin, all converged (slate) and
+det_quality_flag 0 (ochre); the legend gives median / NMAD (N). The distribution widens steadily with n and develops a positive tail at
+n ≥ 3. The flag-0 subset is narrower in every bin.</figcaption></figure>
+<figure id="f57"><img src="figures/morph_results/57_highn_selfmask.png" alt="Figure 54"><figcaption><b>Figure 54.</b> Left: median Δn ± NMAD by MER-n bin for converged galaxies split by how much of their own segment the
+default mask removes: more than 10% (terracotta), 1–10% (ochre), at most 1% (slate); bin counts at the bottom. Above n = 2 the heavily masked
+galaxies are biased low (−0.085, −0.096, −0.194), and the clean ones are biased high (+0.036, +0.055, +0.126). Right: for MER n ≥ 3,
+Δn against the masked fraction of the own segment (log axis, +0.001 so that zero shows). Δn turns negative beyond about 10% (dashed).</figcaption></figure>
+<div class="warn"><b>The neighbour mask: a decision for the user.</b> The default photutils mask (deblended segments) removes more than
+10% of the target's own MER segment for 568 galaxies and more than 30% for 208. The trial with MER's segments cuts the scatter of Δn,
+ΔR<sub>e</sub>, Δq and Δmag by 39–50%, but moves the n 4–5.5 median from +0.064 to +0.118 and costs 0.6 points of convergence
+(94.0% → 93.4%). Under the rule declared before the trial it was not adopted.</div>
+<figure id="f58"><img src="figures/morph_results/58_trial_n_1to1.png" alt="Figure 55"><figcaption><b>Figure 55.</b> Our n against MER: default mask (left, the kept run, N 1,880) and the MER-segment mask (right, N 1,868
+converged in the trial). The trial's cloud is visibly tighter at n &lt; 3 (NMAD 0.048 against 0.079). Above n 4 it lies more clearly
+above the 1:1 line, which is the +0.12 offset of the clean targets that the default mask was hiding.</figcaption></figure>
+<figure id="f59"><img src="figures/morph_results/59_trial_bins.png" alt="Figure 56"><figcaption><b>Figure 56.</b> Median offsets from MER ± NMAD per MER-n bin, default (slate) against the MER-segment mask (ochre), each
+over its own converged set. Δn: the trial is higher in the 2–3 and 4–5.5 bins (by 0.026 and 0.054), which is why it failed the pre-declared
+rule (a). Size and axis ratio: the medians agree and the trial's scatter is about half.</figcaption></figure>
+<figure id="f60"><img src="figures/morph_results/60_trial_vs_default.png" alt="Figure 57"><figcaption><b>Figure 57.</b> The same galaxies fitted with both masks (both converged, N 1,864). Left: trial n against
+default n, coloured by the fraction of the own segment the default mask removed. The points off the line are the heavily self-masked
+galaxies (dark). Right: the change in n against that fraction (colour: MER n; terracotta: binned median ± NMAD). Below 5% masking the two
+masks give the same n; above 10% the MER-segment mask gives a higher n, often by 0.2–0.5. 51 of the 2,000 change n by more than 0.5.</figcaption></figure>
+<figure id="f61"><img src="figures/morph_results/61_trial_convergence_masks.png" alt="Figure 58"><figcaption><b>Figure 58.</b> Left: convergence (official rule) by magnitude for both masks: the trial loses up to 2.4 points
+in the bright bins (47.2% → 45.4% at VIS &lt; 19, 76.8% → 74.4% at 19–19.5). Middle: how much of their own segment the default mask removes (log counts; the trial removes none by construction).
+Right: the fraction of the fit field masked: the MER-segment mask removes less (median 2.5% against 3.1%).</figcaption></figure>
+<figure id="f62"><img src="figures/morph_results/62_compact_and_flux.png" alt="Figure 59"><figcaption><b>Figure 59.</b> Two smaller known limitations. Left: the 23 converged compact galaxies (MER R<sub>e</sub> &lt; 0.3″,
+terracotta) have median Δn +0.167; the cause is not known, and the fixed centre was ruled out. Right: Δmag against MER size, in MER's
+definition (slate, points and band) and for our analytic total (plum, median only). The MER-definition offset rises to about +0.02 above
+R<sub>e</sub> 1.2″.</figcaption></figure>
+<h2 id="science">5. Science-level checks</h2><div class="step"><b>Do the measurements behave like galaxy morphology?</b> The spec criterion is that Gini–M20 separates Zoobot smooth
+from featured galaxies. The Q1 morphology table stores Zoobot predictions as Dirichlet concentrations, so the featured fraction is
+a<sub>featured</sub> / (a<sub>smooth</sub> + a<sub>featured</sub>) (<code>featured_fraction</code> in the run script). Smooth means a fraction
+below 0.5 and featured above 0.5. Among flag-0 galaxies with finite M20: 501 smooth, 898 featured,
+595 with no prediction. The separation statistic is the bulge statistic F(G, M20) = −0.693 M20 + 4.95 G − 3.96
+(Rodriguez-Gomez et al. 2019), positive above the Lotz et al. (2008) E/S0/Sa line, and its ROC AUC must reach 0.7.</div>
+<figure id="f63"><img src="figures/morph_results/63_gini_m20_zoobot.png" alt="Figure 60"><figcaption><b>Figure 60.</b> The Gini–M20 plane with Zoobot classes: ours (left) and MER's values for the same galaxies (right),
+with the Lotz et al. (2008) merger line (dashed) and the early/late line (solid). In our plane, smooth galaxies (terracotta) lie at high G and low
+M20 above the early/late line, and featured galaxies (slate) lie below it, in the expected pattern. In MER's plane the classes overlap much
+more, and many featured galaxies sit above the merger line.</figcaption></figure>
+<figure id="f64"><img src="figures/morph_results/64_roc.png" alt="Figure 61"><figcaption><b>Figure 61.</b> Left: ROC curves for ranking Zoobot-smooth above featured, by several statistics. Our F(G, M20) reaches
+AUC 0.796, which passes the 0.7 bar. MER's own G and M20 put through the same formula give only
+0.617. Our C (0.845) and Sérsic n (0.825) separate the
+classes better than F; asymmetry alone is weak (0.625). Right: F for the two classes. 90.4% of smooth galaxies
+have F &gt; 0, but only 41.3% of featured galaxies have F ≤ 0: many featured disks in this bright sample have prominent bulges.</figcaption></figure>
+<figure id="f65"><img src="figures/morph_results/65_gini_m20_featfrac.png" alt="Figure 62"><figcaption><b>Figure 62.</b> Left: our Gini–M20 plane coloured by the continuous Zoobot featured fraction (sequential scale). Right:
+F against the featured fraction (Spearman ρ −0.52). F falls smoothly as the featured fraction rises, with no sharp break, as expected
+for a continuous bulge-to-disk sequence.</figcaption></figure>
+<figure id="f66"><img src="figures/morph_results/66_size_mag.png" alt="Figure 63"><figcaption><b>Figure 63.</b> Size–magnitude relation, ours (converged, left) and MER (right), coloured by Sérsic n, with binned median
+R<sub>e</sub> for n 0.3–2 and n 2.5–5.5. Brighter galaxies are larger, and at fixed magnitude low-n galaxies are larger than high-n ones.
+Both catalogues show the same relation.</figcaption></figure>
+<figure id="f67"><img src="figures/morph_results/67_n_q_edgeon.png" alt="Figure 64"><figcaption><b>Figure 64.</b> Left and middle: n against q, ours and MER's (hexbin; terracotta: binned median). Both show n rising towards rounder
+galaxies (our median n 1.25 at q &lt; 0.3, 2.33 at q 0.7–0.9, then 1.79 above 0.9), as expected if round objects are more often
+spheroids. Right: Zoobot's edge-on vote fraction against our q: its median
+is 0.88–0.97 below q = 0.3, 0.47 at q 0.3–0.4 and below 0.03 above q 0.5, so our axis ratio agrees with the visual classification.</figcaption></figure>
+<figure id="f68"><img src="figures/morph_results/68_c_vs_n.png" alt="Figure 65"><figcaption><b>Figure 65.</b> Concentration against Sérsic n: ours against ours (ρ +0.93), MER against MER (ρ +0.88), and MER's C against
+our n (ρ +0.89). C rises from about 2.5 at n = 1 towards 4.5 at n = 5, as expected for PSF-convolved Sérsic profiles. Ours is the
+tightest relation.</figcaption></figure>
+<figure id="f69"><img src="figures/morph_results/69_cas_planes.png" alt="Figure 66"><figcaption><b>Figure 66.</b> Planes of our non-parametric statistics coloured by Zoobot featured fraction: C–A, S–A and C–G
+(N 1,399 with a Zoobot prediction). Smooth galaxies (pale) have high C, high G and low A; featured galaxies (dark) have lower C and higher
+A and S. These are the standard trends.</figcaption></figure>
+<figure id="f70"><img src="figures/morph_results/70_params_by_zoobot.png" alt="Figure 67"><figcaption><b>Figure 67.</b> Our n, C, G, A and S for Zoobot-smooth (terracotta) and featured (slate) galaxies, normalised. n, C and G
+separate the classes clearly; A and S overlap more, with featured galaxies slightly more asymmetric and less smooth.</figcaption></figure>
+<figure id="f71"><img src="figures/morph_results/71_colour_morphology.png" alt="Figure 68"><figcaption><b>Figure 68.</b> Colour–morphology relation: MER VIS − H against our n (left) and our Gini (right), with binned
+medians; a few objects with unreliable H photometry fall outside the axis (counts in the titles). Galaxies with higher n and higher G are
+redder: median VIS − H 1.17 at n &lt; 1 and 1.57–1.59 above n 3, as expected.</figcaption></figure>
+<figure id="f72"><img src="figures/morph_results/72_internal_consistency.png" alt="Figure 69"><figcaption><b>Figure 69.</b> Internal consistency. Left: the non-parametric half-light radius r50 against our circularised
+Sérsic R<sub>e</sub> √q (colour: n). r50 is larger by about 0.1 dex (28%) because it is measured on the PSF-convolved image, while R<sub>e</sub>
+is intrinsic; the offset is larger for the smallest galaxies (0.14 dex below 0.5″) and for low n. Middle: the stored C equals
+5 log10(r80/r20) from the stored radii exactly. Right: our Sérsic q against 1 − the segment's moment ellipticity: same trend, with the moment
+value biased high (rounder) because the PSF and the outer isophotes are included.</figcaption></figure>
+<h2 id="mont">6. Montages by result</h2><div class="step"><b>What the stamps are.</b> Each panel is the central 101×101 px (10.1″) of the stored VIS science stamp, which is exactly the
+Sérsic fit field, shown with an arcsinh stretch: asinh(image / 2σ), scaled between the 1st and 99.7th percentile of each stamp, where σ is
+the stamp's NMAD. A 2″ scale bar is on the first panel. For the ordered montages, 8 galaxies were drawn at random in each bin
+(seed 1) and sorted by the binned quantity; the text gives our value and MER's. In the three-panel montages the model is the stored
+PSF-convolved model from <code>sersic_models.h5</code> on the same stretch, and the residual is (data − model)/rms on a diverging scale from −5 to
++5. The neighbour mask is not shown, so neighbours appear as terracotta residuals even though the fit ignored them. "own mask" is the fraction
+of the galaxy's own segment that the default mask removed; "dqf" is MER's det_quality_flag.</div>
+<figure id="f73"><img src="figures/morph_results/73_montage_by_n.png" alt="Figure 70"><figcaption><b>Figure 70.</b> Converged galaxies ordered by our Sérsic index (six bins from 0.3 to 5.5; N per bin on the left). The
+sequence runs from flat, clumpy and spiral disks at n &lt; 1.2 to smooth, centrally concentrated galaxies at n &gt; 4.2, as it should.
+Some mid-n galaxies are disks with bright bulges. One panel in the 2–3 bin shows a satellite trail, and the n 3–4.2 row has close pairs.</figcaption></figure>
+<figure id="f74"><img src="figures/morph_results/74_montage_by_re.png" alt="Figure 71"><figcaption><b>Figure 71.</b> Converged galaxies ordered by our R<sub>e</sub>. Sizes grow down the rows. In the largest bin
+(&gt; 2.5″) the galaxies fill a large part of the 10″ field, which is the regime where χ²ν rises and convergence drops.</figcaption></figure>
+<figure id="f75"><img src="figures/morph_results/75_montage_by_q.png" alt="Figure 72"><figcaption><b>Figure 72.</b> Ordered by our axis ratio: edge-on disks at q &lt; 0.25 through to round galaxies at q &gt; 0.85.
+The ordering matches the eye.</figcaption></figure>
+<figure id="f76"><img src="figures/morph_results/76_montage_by_gini.png" alt="Figure 73"><figcaption><b>Figure 73.</b> Flag-0 galaxies ordered by our Gini. Low Gini goes with diffuse disks and high Gini with compact,
+concentrated galaxies. MER's value is printed beside ours: in the lowest two rows MER gives 0.73–0.90 to several galaxies that are clearly
+extended spirals or edge-on disks. "not conv." marks galaxies whose Sérsic fit did not converge (the non-parametric values do not depend on it).</figcaption></figure>
+<figure id="f77"><img src="figures/morph_results/77_montage_by_asym.png" alt="Figure 74"><figcaption><b>Figure 74.</b> Ordered by our asymmetry. The low-A rows are smooth, symmetric galaxies; the highest bin
+(A &gt; 0.45) holds disturbed galaxies, close pairs and stamps with a bright neighbour inside the segment. Ours and MER's values agree to within about 0.01 in most panels.</figcaption></figure>
+<figure id="f78"><img src="figures/morph_results/78_montage_by_smooth.png" alt="Figure 75"><figcaption><b>Figure 75.</b> Ordered by our smoothness. The highest-S rows hold spirals with resolved structure and edge-on
+disks. Our S does not rank by eye as cleanly as A or Gini: some smooth-looking galaxies appear in the middle bins.</figcaption></figure>
+<figure id="f79"><img src="figures/morph_results/79_worst_dn.png" alt="Figure 76"><figcaption><b>Figure 76.</b> The 16 converged fits with the largest |Δn|, each as data, model and residual, with ours | MER values.
+These are the cases behind the |Δn| &gt; 1 count. Look for two failure modes. Some are galaxies with a bright compact core in an extended
+disk or ring (#1, #2, #4, #5, #12, #13), where one Sérsic component cannot fit both: ours fits the core and MER the disk, or the
+reverse. The others are contaminated by a neighbour, a star spike or a satellite trail (#6, #7, #8, #10, #14, #16). Several have a large
+fraction of their own segment masked (#2 58%, #4 60%, #5 62%, #13 80%).</figcaption></figure>
+<figure id="f80"><img src="figures/morph_results/80_worst_dre.png" alt="Figure 77"><figcaption><b>Figure 77.</b> The 16 converged fits with the largest |log R<sub>e</sub> ratio|. Three kinds appear. First, fits that
+ran to n = 5.5 with a very large R<sub>e</sub> (#1: 7.9″ against MER's 0.78″, #3, #4), where n and R<sub>e</sub> trade off in the
+wings. Second, star-dominated or spike-contaminated stamps (#2, where MER gives 20.5″; #10, #13). Third, spirals and
+bulge-plus-disk galaxies with heavy self-masking (#4 60%, #8 40%, #11 58%, #12 59%), where our R<sub>e</sub> differs from MER's by about a factor of two in either direction (#8 and #12 smaller, #11 larger).
+Several overlap with the |Δn| list.</figcaption></figure>
+<figure id="f81"><img src="figures/morph_results/81_worst_dq.png" alt="Figure 78"><figcaption><b>Figure 78.</b> The 12 converged fits with the largest |Δq|. Six are pinned at our q = 1 bound while MER finds q 0.44–0.73
+(#1, #2, #3, #5, #6, #10); in four others MER has q = 1 and ours is 0.63–0.72 (#4, #7, #8, #9). Most are spirals, interacting or barred galaxies whose own segment the default mask cuts heavily (#1 57%, #2 50%, #3 59%,
+#5 49%), so the fit sees only a round central part.</figcaption></figure>
+<figure id="f82"><img src="figures/morph_results/82_nonconverged_worst_chi2.png" alt="Figure 79"><figcaption><b>Figure 79.</b> The 16 non-converged fits with the highest χ²ν: very bright, large galaxies (bright
+spirals, barred and inclined disks) whose residuals show the arms, bars and dust lanes that one Sérsic component
+cannot describe, plus a close pair (#8). Two are not galaxies at all. #1 is the VIS 15.7 object with MER R<sub>e</sub> 134″: saturated,
+with spikes and NaN columns (blank). #11 is a straight streak, probably a satellite trail or an artefact, to which our fit assigned
+q = 0.01. Some keep global parameters close to MER's (#6, #13), others run away (#7: R<sub>e</sub> 71″ against 4.9″).</figcaption></figure>
+<figure id="f83"><img src="figures/morph_results/83_nonconverged_near_threshold.png" alt="Figure 80"><figcaption><b>Figure 80.</b> The 12 non-converged fits with the lowest χ²ν (just above 10). Their residuals look
+similar to those of converged bright galaxies (spiral arms, bars, an edge-on disk, spikes from a star), and their parameters mostly agree
+with MER's (#4, #5, #8, #11). The χ²ν = 10 threshold cuts a continuous distribution and does not separate good fits from bad.</figcaption></figure>
+<figure id="f84"><img src="figures/morph_results/84_failed_and_immobile.png" alt="Figure 81"><figcaption><b>Figure 81.</b> The one fit that raised an error (#1, no model: a diffuse galaxy whose deblended mask covered
+the whole fit field) and the 11 "success by immobility" exits. Apart from #1, the immobility exits are normal, mostly edge-on or barred
+disks with good agreement with MER; their residuals show bars and dust lanes.</figcaption></figure>
+<figure id="f85"><img src="figures/morph_results/85_worst_gini.png" alt="Figure 82"><figcaption><b>Figure 82.</b> The 12 largest Gini disagreements (flag 0), with ours | MER and C and A for reference. In every panel
+MER's Gini is the larger (0.75–0.94 against our 0.34–0.61). Most are ordinary spirals and inclined disks (#1, #3, #5–#7, #9, #10), with
+MER n below 1.3, while our A agrees with MER's to within 0.03 and our C is mostly lower. #2 is a faint compact source. The disagreement is in Gini
+alone and does not come from different images.</figcaption></figure>
+<figure id="f86"><img src="figures/morph_results/86_worst_m20.png" alt="Figure 83"><figcaption><b>Figure 83.</b> The 12 largest M20 disagreements. In all 12 MER's M20 is much higher (−1.35 to −0.43) than ours (−2.1 to
+−3.2). Some are galaxies with a bright knot or companion inside the segment (#1, #2, #4), where M20, the second moment of the brightest
+20% of the flux, depends on whether that source counts. Others are smooth, concentrated galaxies (#3, #5, #8, #11, with MER n 4.9–5.4),
+for which an M20 near −1 is unexpected; ours (−2.45 to −2.66) is the usual value for a bulge.</figcaption></figure>
+<figure id="f87"><img src="figures/morph_results/87_worst_smoothness.png" alt="Figure 84"><figcaption><b>Figure 84.</b> The 12 largest smoothness disagreements. Several are not clean galaxies: a saturated star with spikes (#2,
+our S = 0), a streak (#3, our S = 0.99), the saturated VIS 15.7 object (#9) and a stamp at a masked region (#10, blank NaN pixels).
+These passed MER's galaxy cut and have non-parametric flag 0. The rest are galaxies with bright neighbours or spikes in the segment and
+edge-on disks, where the smoothing residual depends on how such features are treated.</figcaption></figure>
+<figure id="f88"><img src="figures/morph_results/88_outliers_csv.png" alt="Figure 85"><figcaption><b>Figure 85.</b> All 44 objects of <code>outliers.csv</code> in the file's order (labels match Table 3 and Figure 46).
+The R<sub>e</sub> &gt; 5″ group (the last rows) are large, bright galaxies extending beyond the 10″ field. The |Δn| &gt; 1 group shows the
+patterns of Figure 79: core-plus-disk galaxies, heavy masking and contamination.</figcaption></figure>
+<h2>What could not be shown</h2>
+<p>Our fits store no parameter uncertainties, so the uncertainty histograms (Figure 5) show MER's errors only. MER publishes no Gini error.
+The neighbour mask of the default run is not stored per pixel; this page uses the stored per-object masked fractions from the trial
+table, and the mask itself is on the procedure page. The fitted centre is fixed, so there is no centre offset to histogram beyond the
+check in Figure 17.</p>
+</body></html>

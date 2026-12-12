@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html><head><meta name="robots" content="noindex, nofollow, noarchive"><meta charset="utf-8"><title>Clump finder: MGE lens model and the isolated rule</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css"></head><body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a class="here" aria-current="page" href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a></nav><!--/ehive-nav-->
+<h1>Clump finder build: MGE lens model and knots in lens light</h1>
+<p>Built on 2026-12-11 on branch <code>euclid-laptop-tests</code>. Two changes the user chose after the
+<a href="../clump-finder-work-2026-12-11/index.html">clump-finder investigation</a>:
+<b>(1)</b> the deflector is fitted as a multi-Gaussian expansion (12 PSF-convolved concentric Gaussians, arcs masked;
+<code>ehive.clumps.fit_lens</code>) and the unchanged <code>prepare</code>/<code>detect</code> run on VIS − model
+(<code>prepare_lens</code>); <b>(2)</b> an isolated detection (no smooth arc under it) that sits in lens light is no longer
+a possible contaminant. Test 2b was re-run on all 250 candidates with both as defaults
+(<code>run_sparkly_clumps.py lens inject detect fpsmooth figures summary</code>); the outputs before are in
+<code>$EUCLID_DATA/tests/sparkly_before_mge/</code>. Provenance line of the new <code>summary.txt</code>:
+<code>code: f689fca (this summary); stage outputs: noise_check.parquet not recorded, adopted_params.json not recorded, lens_models.parquet a5d36f5 + uncommitted changes, injection_recovery.parquet 8e3ee66, clump_summary.parquet 8e3ee66, clumps.parquet 8e3ee66, fp_smooth.parquet 8e3ee66</code>. Every figure is PNG at 130 dpi; every number is read from
+<code>data/</code> (scripts in <code>scripts/</code>).</p>
+
+<div class="warn"><b>Summary.</b>
+(1) <b>Change 1 reproduces the investigation.</b> Completeness of the pipeline's own point injections at expected S/N ≥ 10:
+0.814 → 0.940 (paired gain +0.126, 95% interval
+0.109–0.142; investigation 0.814 → 0.938). False detections per arc mask
+0.118 → 0.120. Median core dipole
+0.0067 → 0.0029; core failures 11 →
+2; no MGE fit fell back. Median fit time 4.9 s.
+On clump-free synthetic lenses the false rate doubles, 0.128 → 0.272 per lens
+(rankable 0.116 → 0.184).<br>
+(2) <b>Change 2 does what it says, but it is close to "ignore the isolated flag inside the search region".</b> By the
+pre-registered definition (lens model, smoothed like the arc-light map, above 2.5 × the map's noise), the median candidate has
+100% of its search region in lens light, and 315 of the 349
+isolated detections (90%) are exempted. Its cost on clump-free synthetic lenses is small:
+rankable false 0.184 → 0.192 per lens
+(+0.008), still under 0.2, but the upper end of its 95% interval is
+0.244. Synthetic lenses have no interlopers, so this does not measure contaminants. On the real
+stamps it adds 93 counted detections; by eye (my judgement, not a measurement) 45 look like compact
+knot-like sources, 19 are lens-model or neighbour residuals, the rest unclear or ring pieces.<br>
+(3) <b>The reference knots.</b> 7 of 8 detected before and after; T1b is still missed. T1a is no longer flagged as a contaminant,
+but it is <b>still not counted</b>: at 25.30 mag it is 0.05 mag fainter than its candidate's m80
+(25.25). T4a and T4b (L003373) are now <b>not counted</b> either: their candidate's m80 fell from
+24.62 to 24.00 (10 injections per magnitude; a few injections near group galaxies were missed). Counted:
+6 of 8 before, 4 of 8 after. The m80 cut, not the isolated flag, now decides
+these three.<br>
+(4) <b>What got worse:</b> the quoted flux errors (<code>vis_flux_err</code>) are now 2–6× too small (1.2–2.2× before), and the
+calibrated ones no longer hold to ±20% in every bin; the ranking's correlation with mask area is unchanged
+(ρ = 0.49 → 0.53).</div>
+
+<nav><a href="#targets">1. Reference knots</a><a href="#lens">2. Lens fits</a><a href="#c1">3. Change 1</a>
+<a href="#c2">4. Change 2</a><a href="#counts">5. Counts and ranks</a><a href="#newly">6. Newly kept</a>
+<a href="#examples">7. Helps and fails</a><a href="#top">8. Top 20</a><a href="#fails">9. What still fails</a>
+<a href="#code">10. Code, tests, data</a></nav>
+
+<h2 id="targets">1. The 8 reference knots</h2>
+<p>The knots circled by the user, traced with <code>data/targets.csv</code> (positions from the investigation's
+<code>reference_targets.csv</code>; a knot is "found" if a detection at S/N ≥ 5 lies within 1 FWHM).
+Configurations: <b>A</b> = ring median lens, on_arc (old) rule (stored Test 2b); <b>B</b> = ring median lens, lens_light (new) rule (change 2 alone); <b>C</b> = MGE lens, on_arc (old) rule (change 1 alone (the investigation's D3)); <b>D</b> = MGE lens, lens_light (new) rule (both: the new defaults).</p>
+<table><tr><th>knot</th><th>candidate</th><th>A before</th><th>B change 2 only</th><th>C change 1 only</th><th>D after</th></tr><tr><td>T1a</td><td>L005622</td><td>S/N 12.8; possible contaminant, fainter than m80</td><td>S/N 12.8; fainter than m80</td><td>S/N 17.3; possible contaminant, fainter than m80</td><td>S/N 17.3; fainter than m80</td></tr><tr><td>T1b</td><td>L005622</td><td>not detected</td><td>not detected</td><td>not detected</td><td>not detected</td></tr><tr><td>T2a</td><td>L001516</td><td>S/N 70.1; <b>counted</b></td><td>S/N 70.1; <b>counted</b></td><td>S/N 77.0; <b>counted</b></td><td>S/N 77.0; <b>counted</b></td></tr><tr><td>T2b</td><td>L001516</td><td>S/N 55.9; <b>counted</b></td><td>S/N 55.9; <b>counted</b></td><td>S/N 62.0; <b>counted</b></td><td>S/N 62.0; <b>counted</b></td></tr><tr><td>T2c</td><td>L001516</td><td>S/N 29.0; <b>counted</b></td><td>S/N 29.0; <b>counted</b></td><td>S/N 33.0; <b>counted</b></td><td>S/N 33.0; <b>counted</b></td></tr><tr><td>T3</td><td>L000188</td><td>S/N 19.9; <b>counted</b></td><td>S/N 19.9; <b>counted</b></td><td>S/N 19.8; <b>counted</b></td><td>S/N 19.8; <b>counted</b></td></tr><tr><td>T4a</td><td>L003373</td><td>S/N 18.7; <b>counted</b></td><td>S/N 18.7; <b>counted</b></td><td>S/N 33.2; possible contaminant, fainter than m80</td><td>S/N 33.2; fainter than m80</td></tr><tr><td>T4b</td><td>L003373</td><td>S/N 20.6; <b>counted</b></td><td>S/N 20.6; <b>counted</b></td><td>S/N 28.9; possible contaminant, fainter than m80</td><td>S/N 28.9; fainter than m80</td></tr></table>
+
+<figure><img src="figures/f01_targets.png" alt="Each knot (2.8″ box): VIS, VIS − ring-median model (before, config A) and VIS − "><figcaption>Each knot (2.8″ box): VIS, VIS − ring-median model (before, config A) and VIS − MGE (after, config D), with the detections and whether they count in n_rank. T1a loses its contaminant flag but stays below m80; T1b is a 3–4σ bump in the residual halo of the second nucleus (nearest peak S/N in the panel text); T4a/T4b are detected at higher S/N after, but L003373's m80 fell to 24.0, so they are no longer counted.</figcaption></figure>
+
+<figure><img src="figures/f02_reference_candidates.png" alt="The four reference candidates in full: VIS, VIS − ring median, VIS − MGE, with e"><figcaption>The four reference candidates in full: VIS, VIS − ring median, VIS − MGE, with each run's search region (sage) and detections. The ring median's core dipole (L005622, L000188) is gone with the MGE; L005622's second nucleus is not in the single-centre MGE and stays in the residual.</figcaption></figure>
+
+
+<h2 id="lens">2. The lens fits</h2>
+<p>Ported from the investigation's <code>lensfit.py</code> (one PSF-convolved Sérsic for the start, then the MGE: 12 Gaussians of
+fixed widths 0.5 px to 0.8 h, common centre, q, PA by Nelder–Mead from three q starts, amplitudes and sky by non-negative least
+squares, one 5σ clip), fitted once per candidate by the new <code>lens</code> stage and stored as parameters in
+<code>lens_models.parquet</code> (re-rendered exactly by <code>render_mge</code>). Fallback to the ring median, flagged as
+<code>deflector_model_kind = ring_median_fallback</code>, if the fit raises, is not finite, or leaves a core |residual| above 0.3
+of the core light that is not better than the ring median's. Lens models used: mge 250 (of 250).</p>
+<figure><img src="figures/f08_lens_fits.png" alt="Left: fit time (Sérsic start + MGE; median 4.9 s, a few minutes for the slowest "><figcaption>Left: fit time (Sérsic start + MGE; median 4.9 s, a few minutes for the slowest on a shared laptop). Middle: core Σ|residual|/Σ light, MGE against the ring median (MGE better in 95%). Right: fraction of each candidate's search region that is in lens light by change 2's definition: for most candidates all of it.</figcaption></figure>
+
+
+<h2 id="c1">3. Change 1: the investigation's numbers, reproduced in the pipeline</h2>
+<p>The pipeline's injections are its own (new sites drawn in the new search region, same seeds and grid), so the comparison is per
+candidate, not per injection site as in the investigation; the paired gain is a bootstrap over candidates.</p>
+<table><tr><th>measure</th><th>investigation (D3)</th><th>pipeline (this build)</th></tr><tr><td>median core dipole</td><td>0.0067 → 0.0030</td><td>0.0067 → 0.0029</td></tr><tr><td>dipole better than the ring median</td><td>80%</td><td>82%</td></tr><tr><td>core Σ|res|/Σ light > 0.3 (fit failures)</td><td>11 → 2</td><td>11 → 2</td></tr><tr><td>fallbacks to the ring median</td><td>–</td><td>0 of 250</td></tr><tr><td>fit time per candidate (median)</td><td>5.8 s</td><td>4.9 s (90th pct 23.3 s, max 166 s)</td></tr><tr><td>completeness, point injections at S/N ≥ 10</td><td>0.814 → 0.938</td><td>0.814 → 0.940</td></tr><tr><td>paired gain (95% interval)</td><td>+0.124 (0.109–0.141)</td><td>+0.126 (0.109–0.142)</td></tr><tr><td>completeness 25–26 mag, S/N ≥ 10 (pipeline: the 25.0, 25.5, 26.0 steps; the investigation binned differently)</td><td>0.562 → 0.803</td><td>0.656 → 0.880</td></tr><tr><td>extended clumps (24/25/26 mag)</td><td>0.250 → 0.498 (all)</td><td>0.53 / 0.20 / 0.03 → 0.81 / 0.49 / 0.16</td></tr><tr><td>false detections per arc mask (control)</td><td>0.118 → 0.121</td><td>0.118 → 0.120</td></tr><tr><td>clump-free synthetic lenses, all</td><td>0.128 → 0.268</td><td>0.128 → 0.272</td></tr><tr><td>clump-free synthetic lenses, rankable</td><td>0.116 → 0.180</td><td>0.116 → 0.184</td></tr><tr><td>detections (S/N ≥ 5) per candidate</td><td>1.56 → 2.84</td><td>1.56 → 2.84</td></tr><tr><td>reference knots found</td><td>7 of 8</td><td>7 of 8</td></tr></table>
+
+<figure><img src="figures/f04_completeness.png" alt="Left: completeness against the expected statistical S/N, before and after (solid"><figcaption>Left: completeness against the expected statistical S/N, before and after (solid: detected; dashed: detected and rankable under each configuration's rule). Middle: point and extended (FWHM 2 × PSF) clumps against magnitude. Right: completeness at S/N ≥ 10 against the distance from the lens centre: the gain is largest inside θE, where the ring median left lens structure.</figcaption></figure>
+
+
+<h2 id="c2">4. Change 2: the pre-registered test</h2>
+<p>The rule and the numbers were written down before anything was measured: <a href="data/preregistration.txt">
+data/preregistration.txt</a> (14:55). <b>in_lens_light</b>: the deflector model without sky (MGE lens component, or the ring
+median minus its level beyond r_out + 1″), smoothed by the PSF Gaussian like the arc-light map, above
+<code>footprint_k</code> × σ_light = 2.5 × the noise of that map at the detection. It is the threshold the pipeline already uses
+for "there is arc light here", applied to the lens. New rule: <code>possible_contaminant = (flag_isolated and not
+in_lens_light) or flag_red or flag_bright_pointlike</code>; <code>flag_isolated</code> is still written. Split: all 250, nothing
+tuned.</p>
+<table><tr><th>pre-registered number</th><th>A ring, old rule</th><th>B ring, new rule</th><th>C MGE, old rule</th><th>D MGE, new rule</th></tr><tr><td>(a) completeness, S/N ≥ 10 (detected)</td><td>0.814 [0.797, 0.833]</td><td>0.814 [0.797, 0.833]</td><td>0.940 [0.931, 0.948]</td><td>0.940 [0.931, 0.948]</td></tr><tr><td>(b) rankable completeness</td><td>0.522 [0.503, 0.541]</td><td>0.781 [0.763, 0.798]</td><td>0.565 [0.545, 0.585]</td><td>0.892 [0.879, 0.904]</td></tr><tr><td>(c) false per arc mask (control)</td><td>0.118</td><td>0.118</td><td>0.120</td><td>0.120</td></tr><tr><td>(d) synthetic lenses, all</td><td>0.128 [0.084, 0.180]</td><td>0.128 [0.084, 0.180]</td><td>0.272 [0.212, 0.332]</td><td>0.272 [0.212, 0.332]</td></tr><tr><td>(d) synthetic lenses, rankable</td><td>0.116 [0.072, 0.164]</td><td>0.120 [0.076, 0.168]</td><td>0.184 [0.136, 0.236]</td><td>0.192 [0.144, 0.244]</td></tr><tr><td>(d) lenses with ≥ 1 rankable false</td><td>10.4%</td><td>10.8%</td><td>17.2%</td><td>18.0%</td></tr><tr><td>(e) detections / counted in n_rank</td><td>390 / 183</td><td>390 / 238</td><td>710 / 260</td><td>710 / 353</td></tr><tr><td>(e) possible contaminants</td><td>168</td><td>77</td><td>419</td><td>257</td></tr><tr><td>(e) candidates with n_rank ≥ 3</td><td>23</td><td>34</td><td>31</td><td>49</td></tr><tr><td>(e) median m80 (mag)</td><td>25.08</td><td>25.08</td><td>25.75</td><td>25.75</td></tr><tr><td>(f) reference knots found / counted</td><td>7 / 6</td><td>7 / 6</td><td>7 / 4</td><td>7 / 4</td></tr></table>
+
+<p>Rule-independent rows are equal by construction (A = B, C = D). The cost of change 2 on clump-free synthetic lenses, paired:
+ring +0.004
+[0.000, 0.012],
+MGE +0.008
+[0.000, 0.020] per lens;
+both changes together +0.076
+[0.044, 0.112].
+On a synthetic lens most false detections already sit on the arc, so the rule changes little there. These lenses contain no
+interlopers, satellites or neighbour residuals, which is exactly what the isolated flag was meant to catch; the real-stamp cost is
+in section 6. The rankable completeness rises from 0.565 to 0.892 because most injection
+sites (inside the arc footprint, but often off the smooth arc after the knot is masked) are in lens light.</p>
+<figure><img src="figures/f05_false_rates.png" alt="False detections before and after, for each change separately and together: cont"><figcaption>False detections before and after, for each change separately and together: control region (per arc mask, rule-independent) and clump-free synthetic lenses (all detections, and the rankable ones under each rule). Bars: 95% bootstrap interval over the 250. Open circles: the investigation's values.</figcaption></figure>
+
+
+<h2 id="counts">5. Counts and ranks</h2>
+<p>Detections 390 → 710 (candidates with any: 147 → 223);
+counted in n_rank 183 → 353; candidates with n_rank ≥ 3: 23 → 49.
+Change 2 alone changes n_rank in 70 candidates. Sparkle rank before vs after: Spearman
+ρ = 0.75; 20 of the top 30 stay in the top 30. The sum of expected false detections over the
+candidates (control rate × mask area) is 37.3 → 40.2.</p>
+<figure><img src="figures/f03_counts.png" alt="Left: n_rank per candidate before (A) and after (D), jittered. Middle: the chang"><figcaption>Left: n_rank per candidate before (A) and after (D), jittered. Middle: the change in n_rank from change 1 (C − A), change 2 (D − C) and both. Right: sorted n_rank.</figcaption></figure>
+
+
+<h2 id="newly">6. Detections newly kept by change 2</h2>
+<p>The 93 detections counted in D but not in C (isolated, in lens light, otherwise passing the ranking), numbered as in
+the gallery. <b>By-eye classification, my own judgement from these 2.4″ cut-outs, not a measurement:</b></p>
+<table><tr><th>class (by eye)</th><th>count</th><th>share</th></tr><tr><td>compact knot-like source</td><td>45</td><td>48%</td></tr><tr><td>piece of a bright Einstein ring (real lensed light, not a separate knot)</td><td>5</td><td>5%</td></tr><tr><td>bright compact source, probably an interloper</td><td>2</td><td>2%</td></tr><tr><td>lens-model or neighbour residual (artefact)</td><td>19</td><td>20%</td></tr><tr><td>unclear</td><td>22</td><td>24%</td></tr></table>
+
+<p>"Knot-like" means a compact source on the residual; at VIS resolution it can be a star-forming knot, a compact counter-image,
+a globular cluster or satellite of the lens, or a background galaxy, which these cut-outs cannot tell apart. The artefacts sit
+next to bright neighbours or in the ring-shaped residuals that a single-centre MGE leaves in disc and group lenses.</p>
+<figure><img src="figures/f07_newly_kept_1.png" alt="Newly kept detections, page 1: each pair is VIS and VIS − MGE (2.4″), title: num"><figcaption>Newly kept detections, page 1: each pair is VIS and VIS − MGE (2.4″), title: number, candidate, S/N and VIS magnitude.</figcaption></figure>
+<figure><img src="figures/f07_newly_kept_2.png" alt="Newly kept detections, page 2: each pair is VIS and VIS − MGE (2.4″), title: num"><figcaption>Newly kept detections, page 2: each pair is VIS and VIS − MGE (2.4″), title: number, candidate, S/N and VIS magnitude.</figcaption></figure>
+<figure><img src="figures/f07_newly_kept_3.png" alt="Newly kept detections, page 3: each pair is VIS and VIS − MGE (2.4″), title: num"><figcaption>Newly kept detections, page 3: each pair is VIS and VIS − MGE (2.4″), title: number, candidate, S/N and VIS magnitude.</figcaption></figure>
+
+
+<h2 id="examples">7. Where the new model helps and where it fails</h2>
+<figure><img src="figures/f06_helps.png" alt="Helps: the three candidates whose core residual improved most (L015018&#x27;s dipole "><figcaption>Helps: the three candidates whose core residual improved most (L015018's dipole and L005622's halo), and two whose n_rank rose most with change 1 alone. On L026474 the ring median's core residual hid the inner knots.</figcaption></figure>
+
+<figure><img src="figures/f06_fails.png" alt="Fails: disturbed, disc, bar or merger lenses named in the investigation (L014548"><figcaption>Fails: disturbed, disc, bar or merger lenses named in the investigation (L014548, L015579, L014977, L014465). A smooth single-centre model leaves bars, discs and second nuclei in the residual, and the finder detects pieces of them (ochre and white circles on the residual structure). No candidate fell back to the ring median.</figcaption></figure>
+
+
+<h2 id="top">8. The top 20 under the new ranking</h2>
+<figure><img src="figures/f09_top20.png" alt="The top 20 by sparkle_rank after both changes: VIS and VIS − MGE with the detect"><figcaption>The top 20 by sparkle_rank after both changes: VIS and VIS − MGE with the detections; titles give n_rank and the rank and n_rank before. By eye (my judgement): most are rings or arcs with several knots on the arc light (L026474, L000867, L002239, L015763, L015411, L013376, L001617, L001367, L000141); L025719 and L003373 remain group-scale with compact galaxies in large masks; L000277, L013488 and L025254 count knots on the residual of an edge-on or disc lens.</figcaption></figure>
+
+
+<h2 id="fails">9. What still fails</h2>
+<ul>
+<li><b>T1b</b> (L005622): missed before and after; it sits in the residual halo of the second nucleus, which the single-centre MGE
+does not model.</li>
+<li><b>T1a, T4a, T4b are not counted</b> because of the per-candidate m80 cut, which is estimated from 10 injections per
+magnitude and moves by ~0.5 mag between runs (L003373: 24.62 → 24.00). Change 2 alone does not get T1a
+counted (it misses m80 by 0.05 mag).</li>
+<li><b>Disturbed, disc and merger lenses</b> (L014548, L015579, L014977, L014465): no smooth model works; residual structure is
+detected, and change 2 now lets it count.</li>
+<li><b>Extended clumps</b>: 0.81, 0.49, 0.16 at
+24, 25, 26 mag (point sources 0.98, 0.91, 0.66).</li>
+<li><b>The brightest arc light</b>: the ε floor still suppresses knots on the brightest arcs (see the investigation's section 6).</li>
+<li><b>False detections on clump-free lenses</b> double with change 1 (0.128 → 0.272
+per lens); the rankable rate after both changes is 0.192, under the 0.2 limit, with an interval
+reaching 0.244.</li>
+<li><b>n_rank grows with mask area</b>: Spearman ρ(n_rank, area) 0.49 → 0.53.</li>
+<li><b>Flux errors</b>: the quoted errors are further from right than before; the calibrated <code>vis_flux_err_cal</code> fails its
+±20% cross-validation in the faintest arc-light bin (1.34/1.18) and the 50–150 bin.</li>
+</ul>
+<table><tr><th>M / σ_stat bin</th><th>quoted pull robust std, before</th><th>after (MGE)</th></tr><tr><td>––5.0</td><td>1.23 (n=434)</td><td>1.97 (n=7347)</td></tr><tr><td>5.0–20.0</td><td>1.95 (n=5298)</td><td>3.30 (n=7014)</td></tr><tr><td>20.0–50.0</td><td>2.19 (n=5513)</td><td>5.62 (n=1064)</td></tr><tr><td>50.0–150.0</td><td>1.77 (n=2156)</td><td>6.12 (n=80)</td></tr><tr><td>150.0–∞</td><td>1.52 (n=38)</td><td>0.00 (n=1)</td></tr></table>
+
+
+<h2 id="code">10. Code, tests, data</h2>
+<p><code>src/ehive/clumps.py</code>: <code>fit_lens</code>, <code>render_mge</code>, <code>lens_from_params</code>,
+<code>prepare_lens</code>, <code>in_lens_light</code>, <code>possible_contaminant</code>, <code>rank_counted</code>, the
+<code>in_lens_light</code> column of <code>detect</code>, <code>Params.lens_model</code> ("mge" | "ring_median") and
+<code>Params.isolated_rule</code> ("lens_light" | "on_arc"). <code>scripts/run_sparkly_clumps.py</code>: stages
+<code>lens</code> and <code>fpsmooth</code>, options <code>--lens-model ring_median</code> and <code>--isolated-rule on_arc</code>
+for the old behaviour. Tests: <code>tests/test_clumps_mge.py</code> (synthetic MGE recovery, fallback, the rule on synthetic knots
+in and out of lens light, and a regression against the stored Test 2b detections and ranking). The ring-median re-runs used for
+A and B reproduce the stored detections, injections and n_rank exactly
+(True, True, True).</p>
+<p>New columns: <code>clumps.parquet</code> <code>in_lens_light</code>, <code>counted_in_rank</code>,
+<code>deflector_model_kind</code>; <code>clump_summary.parquet</code> <code>deflector_model_kind</code>, <code>lens_fail</code>,
+<code>lens_fit_time_s</code>, <code>region_lens_light_frac</code>; <code>injection_recovery.parquet</code> <code>on_arc</code>,
+<code>in_lens_light</code>, <code>near_core</code>, <code>edge</code>, <code>deflector_model_kind</code>. New files:
+<code>lens_models.parquet</code>, <code>fp_smooth.parquet</code>, <code>fp_smooth_detections.parquet</code>,
+<code>finder_settings.json</code>. Report data (not in $EUCLID_DATA): <code>data/numbers.json</code>,
+<code>data/clumps_[ABCD].csv</code>, <code>data/summary_[ABCD].csv</code>, <code>data/targets.csv</code>,
+<code>data/newly_kept.csv</code>, <code>data/lens_metrics_pipeline.csv</code>, <code>data/runs/</code> (the ring-median re-runs),
+<code>data/before_sheets/</code> (the contact sheets before).</p>
+</body></html>

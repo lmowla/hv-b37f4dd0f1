@@ -420,3 +420,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; pad
   header.top { gap: 12px; }
   .brand span, .top-end { display: none; }
 }
+
+/* link to the build reports (reports/index.html, published beside the site) */
+.reports-link { display: inline-flex; align-items: center; gap: 6px; align-self: center; font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.reports-link:hover { color: var(--ink); }

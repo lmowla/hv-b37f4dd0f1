@@ -392,3 +392,7 @@ li[data-status="off"] .win, li[data-status="pending"] .win { fill: var(--greige)
   .lens.small { width: 72px; height: 72px; }
   .icon.big { width: 44px; height: 44px; }
 }
+
+/* link to the build reports (reports/index.html, published beside the site) */
+.reports-link { display: inline-flex; align-items: center; gap: 6px; align-self: center; font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.reports-link:hover { color: var(--ink); }

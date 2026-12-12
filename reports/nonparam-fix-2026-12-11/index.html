@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex, nofollow, noarchive"><meta charset="utf-8">
+<title>Non-parametric morphology: the A and S corrections, applied to 2,000 galaxies</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css"></head><body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a class="here" aria-current="page" href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a></nav><!--/ehive-nav-->
+<h1>Non-parametric morphology: the A and S corrections, applied to 2,000 galaxies</h1>
+<p>The investigation (<a href="../nonparam-investigation-2026-12-11/index.html">nonparam-investigation-2026-12-11</a>) found two corrections that passed its
+pre-registered rule on a 1,300-galaxy hold-out. The owner approved both. This page covers four things:</p>
+<ul>
+<li>how the two corrections were put into <code>src/ehive/nonparam.py</code>;</li>
+<li>what they do to the 2,000 galaxies of test 1;</li>
+<li>one pre-registered test of a third candidate, S_stm;</li>
+<li>what is still wrong.</li></ul>
+<p>C, Gini and M20 are unchanged. The Sérsic fits were not re-run. Every number here comes from the scripts in <code>scripts/</code>, and the tables are in <code>data/</code>.
+"Before" means the old definition, which is still stored under <code>asymmetry_mer_style</code> and <code>smoothness_mer_style</code>. "After" means the corrected value,
+stored under <code>asymmetry</code> and <code>smoothness</code>. Comparisons use the flag-0 galaxies: N = 1,994, or 1,924 where statmorph has a value.</p>
+<nav><a href="#summary">Summary</a> · <a href="#what">1. What changed</a> · <a href="#all">2. Before and after on all 2,000</a> ·
+<a href="#most">3. The objects that changed most</a> · <a href="#stm">4. The S_stm test</a> · <a href="#wrong">5. What is still wrong</a> · <a href="#repro">6. Reproduction</a></nav>
+
+<h2 id="summary">Summary</h2>
+<div class="step"><ul>
+<li><b>A, corrected</b> (sub-pixel rotation centre). The AUC for separating Zoobot smooth from featured galaxies rises from 0.625 to 0.796; statmorph gets 0.833.
+Agreement with statmorph improves: the median offset drops from +0.092 to +0.037, the NMAD from 0.062 to 0.025, and r rises from 0.770 to 0.920.
+<b>Agreement with MER gets worse</b>: the median Δ goes from −0.001 to −0.053, the NMAD from 0.004 to 0.059, and r drops from 0.951 to 0.822. This is expected,
+because MER uses the same integer centre we removed. A now falls with Sérsic n (ρ −0.16 → −0.54; statmorph −0.61).</li>
+<li><b>S, corrected</b> (noise term subtracted). The AUC rises from 0.673 to 0.725. Against statmorph, the median offset drops from +0.171 to +0.119, and r rises from 0.347 to 0.447.
+<b>Agreement with MER gets worse</b>: the median Δ goes from +0.013 to −0.036, the NMAD from 0.041 to 0.048, and r drops from 0.791 to 0.717.
+The smooth-profile floor stays: the median S is 0.141 against statmorph's 0.026. The q-dependence gets <b>stronger</b> (ρ with q −0.47 → −0.60).</li>
+<li>The stored values match the investigation's for every one of the 2,000 objects: the largest difference is 0, for both A and S.
+All 159 other columns are identical, including the 23 Sérsic columns.</li>
+<li><b>S_stm: INCONCLUSIVE</b> under the pre-registered rule. It degraded nothing. It missed the main improvement threshold: the smooth-model floor ratio went
+from 0.857 to 0.556, where the rule required 0.429 or less. It is not adopted. The recommendation is in Section 4.</li></ul></div>
+
+<h2 id="what">1. What changed</h2>
+<div class="step">
+<p><b>Asymmetry.</b> A = Σ|I − I<sub>180</sub>| / Σ|I| − (noise term), measured over the MER segment, as before.</p>
+<ul>
+<li><b>Before</b>, the rotation centre was the integer pixel found by steepest descent, as in MER. A symmetric galaxy whose centre falls between pixels then leaves a
+dipole residual, so A comes out too high. The error is largest for small, concentrated galaxies.</li>
+<li><b>Now</b>, the centre starts at that pixel and is refined to a fraction of a pixel by Nelder–Mead. The image is rotated about the refined centre:
+a 180° flip about the integer pixel, then a bilinear shift by twice the fractional offset. Bilinear interpolation averages neighbouring pixels and lowers the noise.
+To match, the noise term per pixel is σ√(2/π)√(1+f), with f = ((1−dx)²+dx²)((1−dy)²+dy²).</li>
+<li>The old A is still computed and stored, bit for bit identical to before, as <code>asymmetry_mer_style</code>.</li></ul>
+<p><b>Smoothness.</b> S = Σ<sub>R</sub>|I − I<sub>blur</sub>| / ΣI, as before: the core of 0.1 R<sub>p</sub> is zeroed, then the image is blurred by a Gaussian with σ = 0.1 R<sub>p</sub>.</p>
+<ul>
+<li><b>Now</b>, the same quantity is also computed for 3 white-noise maps with the galaxy's sky σ and subtracted (S<sub>bkg</sub>), as MER's paper writes it.
+The noise maps are seeded by <code>object_id % 2**31</code>, so a re-run gives the same value.</li>
+<li>The old S is stored as <code>smoothness_mer_style</code>.</li></ul>
+<figure><img src="figures/f1_examples.png" alt="Five example galaxies: rotation centres, A residual maps before and after, S residual and noise term">
+<figcaption><b>Figure 1.</b> Five example galaxies. Column 1: stamp and MER segment, with the integer centre (red cross) and the sub-pixel centre (green circle).
+Columns 2–3: the A residual I − I<sub>180</sub> for the integer centre and the sub-pixel centre, on the same RdBu_r scale. The dipole at the centre shrinks most for the round,
+concentrated galaxy (row 3: A 0.136 → 0.078) and the small faint galaxy (row 5: 0.281 → 0.085). Spiral structure stays (row 4: 0.172 → 0.166).
+Columns 4–5: the S residual |I − I<sub>blur</sub>| and the same quantity for a noise map, which gives the subtracted term.
+The bright ring at the edge of the excluded core in column 4 is the core-zeroing artefact. The noise term does not remove it, and it still dominates S (Section 5).</figcaption></figure>
+<p>Tests for the new behaviour were written first (<code>tests/test_nonparam.py</code>):</p>
+<ul>
+<li>An off-centre symmetric Sérsic galaxy at (60.3, 59.6) gives a corrected A below 0.03, and its old A is unchanged at 0.2232.</li>
+<li>Pure noise gives S consistent with zero.</li>
+<li>The noise term at least halves the noise contribution to S.</li>
+<li>A clumpy galaxy has a larger A and S than its smooth version.</li>
+<li>On five real stamps, the stored run is reproduced. This test needs a fixture in <code>$EUCLID_DATA/tests/fixtures</code> and skips without it.</li></ul>
+</div>
+
+<h2 id="all">2. Before and after on all 2,000</h2>
+<div class="step">
+<p>The non-parametric stage was re-run alone, without a Sérsic re-fit, using <code>run_morph_test.py --nonparam-only</code>.
+The run took 144 s and wrote to a staging folder. The old run is kept untouched in <code>$EUCLID_DATA/tests/morph_before_nonparam_fix/</code>.
+<code>scripts/v1_verify.py</code> checked the output against that backup and against the investigation:</p>
+<ul>
+<li>All 159 columns that are not A or S outputs are identical, including the 23 Sérsic columns.</li>
+<li>C, Gini, M20, r20–r80 and the flag are identical.</li>
+<li>The <code>_mer_style</code> columns equal the old values bit for bit.</li>
+<li>The corrected A and S equal the investigation's A_subpix and S_bkg bit for bit for all 2,000 objects (max |diff| 0).</li></ul>
+<table><tr><th>statistic</th><th>median</th><th>AUC smooth/featured</th><th colspan="3">against statmorph (N 1924)<br>median Δ / NMAD / r</th>
+<th colspan="3">against MER (N 1994)<br>median Δ / NMAD / r</th><th>ρ with n</th><th>ρ with q</th></tr>
+<tr><td>A before (MER-style)</td><td>0.225</td><td>0.625</td><td>+0.092</td><td>0.062</td><td>0.770</td><td>−0.001</td><td>0.004</td><td>0.951</td><td>−0.16</td><td>−0.04</td></tr>
+<tr><td>A after (corrected)</td><td>0.154</td><td>0.796</td><td>+0.037</td><td>0.025</td><td>0.920</td><td>−0.053</td><td>0.059</td><td>0.822</td><td>−0.54</td><td>−0.03</td></tr>
+<tr><td>A statmorph</td><td>0.104</td><td>0.833</td><td colspan="3"></td><td colspan="3"></td><td>−0.61</td><td>−0.06</td></tr>
+<tr><td>A MER</td><td>0.230</td><td>0.624</td><td colspan="3"></td><td colspan="3"></td><td>−0.17</td><td>−0.05</td></tr>
+<tr><td>S before (MER-style)</td><td>0.192</td><td>0.673</td><td>+0.171</td><td>0.039</td><td>0.347</td><td>+0.013</td><td>0.041</td><td>0.791</td><td>−0.24</td><td>−0.47</td></tr>
+<tr><td>S after (corrected)</td><td>0.141</td><td>0.725</td><td>+0.119</td><td>0.037</td><td>0.447</td><td>−0.036</td><td>0.048</td><td>0.717</td><td>−0.33</td><td>−0.60</td></tr>
+<tr><td>S statmorph</td><td>0.026</td><td>0.626</td><td colspan="3"></td><td colspan="3"></td><td>−0.22</td><td>−0.20</td></tr>
+<tr><td>S MER</td><td>0.184</td><td>0.443</td><td colspan="3"></td><td colspan="3"></td><td>+0.20</td><td>−0.36</td></tr></table>
+<p>Notes on the table:</p>
+<ul>
+<li>The data are in <a href="data/headline.csv">data/headline.csv</a>.</li>
+<li>Δ = ours − reference. The AUC uses Zoobot featured fraction above 0.5 (898 galaxies) against below 0.5 (501).</li>
+<li>These AUCs are on all 2,000. That includes the 700 development galaxies the investigation used to choose the corrections, so they are not independent evidence.
+The investigation's hold-out values were A 0.797 and S 0.737.</li></ul>
+<figure><img src="figures/f2_distributions.png" alt="Distributions of A and S before and after, with statmorph and MER">
+<figcaption><b>Figure 2.</b> Distributions, flag 0. The corrected A moves towards statmorph's, and its distribution shares statmorph's low peak near 0.05.
+The corrected S shifts down by about 0.05 but stays far above statmorph's.</figcaption></figure>
+<figure><img src="figures/f2_vs_statmorph.png" alt="Ours against statmorph, before and after">
+<figcaption><b>Figure 3.</b> Ours against statmorph (N = 1,924). Each panel shows the 1:1 line, the median Δ and the NMAD. The A scatter shrinks from 0.062 to 0.025.
+S is still offset by +0.12 and still poorly correlated (r 0.45).</figcaption></figure>
+<figure><img src="figures/f2_vs_mer.png" alt="Ours against MER, before and after">
+<figcaption><b>Figure 4.</b> Ours against MER (N = 1,994). The old A reproduced MER almost exactly (NMAD 0.004). The corrected A sits below MER, by more for larger MER A.
+Both versions of S fall below MER for high MER S, and the corrected version agrees less.</figcaption></figure>
+<figure><img src="figures/f2_trends.png" alt="A and S against Sérsic n, axis ratio q and magnitude">
+<figcaption><b>Figure 5.</b> Binned medians against MER Sérsic n, axis ratio q and VIS magnitude, with 16–84 % bands for before and after (N = 1,994).
+The corrected A now falls with n almost as statmorph's does. S still rises steeply towards low q, more so than before. Neither statistic has a strong magnitude trend.</figcaption></figure>
+<figure><img src="figures/f2_roc.png" alt="ROC curves for Zoobot smooth against featured">
+<figcaption><b>Figure 6.</b> ROC curves for Zoobot featured (high) against smooth, with N = 898 featured and 501 smooth.</figcaption></figure>
+<figure><img src="figures/f3_montage_A.png" alt="Montage ordered by corrected A">
+<figcaption><b>Figure 7.</b> Thirty flag-0 galaxies at evenly spaced ranks of the corrected A. Titles give the corrected value, with the MER-style value in brackets.
+The low end is smooth, regular galaxies. The high end is spirals, clumpy galaxies and close pairs. The highest rank (A 1.16) is a saturated star with diffraction spikes inside a flag-0 MER segment.</figcaption></figure>
+<figure><img src="figures/f3_montage_S.png" alt="Montage ordered by corrected S">
+<figcaption><b>Figure 8.</b> The same for the corrected S. Some galaxies with visible structure sit at middle ranks, for example ranks 345 and 413. The high end is dominated by
+edge-on discs (q 0.2–0.35) and artefacts such as a satellite trail (rank 1994). Rank 1 (S 0.000) is also a saturated star. S still ranks geometry more than clumpiness (Section 5).</figcaption></figure>
+</div>
+
+<h2 id="most">3. The objects that changed most</h2>
+<div class="step">
+<p>Over the flag-0 galaxies:</p>
+<ul>
+<li>ΔA = corrected − MER-style has a median of −0.040; the 1st–99th percentile range is −0.283 to +0.006, and the extreme is −0.414.</li>
+<li>ΔS has a median of −0.048 and a range of −0.099 to −0.019; the extreme is −0.133.</li>
+<li>No A rises by more than 0.012, and no S rises at all.</li></ul>
+<figure><img src="figures/f3_changed_most.png" alt="The 12 galaxies whose A and the 12 whose S changed most">
+<figcaption><b>Figure 9.</b> The twelve largest changes in A (rows 1–2) and in S (rows 3–4). Every large A change is a small (R<sub>e</sub> 0.26–0.50″), smooth,
+concentrated galaxy. The old A of 0.35–0.53 came from the half-pixel centre, and the corrected A is 0.05–0.12. The large S changes are mostly large or low-surface-brightness galaxies,
+where noise made up much of the old S. Two of them are artefacts in MER's segment: a satellite trail (row 3, column 3) and a stray-light streak (row 3, column 6).</figcaption></figure>
+<figure><img src="figures/f3_change_vs_props.png" alt="ΔA against R_e and n, ΔS against q">
+<figcaption><b>Figure 10.</b> ΔA against MER R<sub>e</sub> and Sérsic n, and ΔS against q, for N = 1,994. ΔA is large only below about 1″ and grows with n.
+ΔS is largest for round galaxies (high q), so the correction lowers round galaxies more than edge-on ones. That is why the q-dependence of S gets stronger.</figcaption></figure>
+</div>
+
+<h2 id="stm">4. The S_stm test</h2>
+<div class="step">
+<p><b>Candidate.</b> S_stm is the investigation's exploratory variant, frozen exactly as in <code>npvar</code>:</p>
+<ul>
+<li>the image is blurred before the core is removed;</li>
+<li>only positive residuals I − I<sub>blur</sub> count;</li>
+<li>the same simulated-noise term is subtracted.</li></ul>
+<p><b>Rule.</b> The rule was written before any S_stm value was computed, in <a href="data/preregistration_S_stm.txt">data/preregistration_S_stm.txt</a>, and was applied once by
+<code>scripts/p4_decide.py</code>. The output is in <a href="data/s_stm_decision.txt">data/s_stm_decision.txt</a> and <a href="data/s_stm_results.csv">data/s_stm_results.csv</a>.</p>
+<ul>
+<li><b>Adopt</b> only if nothing degrades by more than the stated tolerance, AND the smooth-model floor (T1) falls to half or less, AND at least one of these improves:
+clump detection (T2), q-dependence (T4), or spiral detection (T5).</li></ul>
+<p><b>What is independent evidence.</b></p>
+<ul>
+<li>Independent:
+<ul>
+<li>T1 and T2 use 200 fresh smooth models of real galaxies, drawn with a new seed from converged fits with χ²<sub>ν</sub> &lt; 3 among the galaxies the investigation did not model;</li>
+<li>T3 uses 60 fresh galaxies with new noise and stamp cuts;</li>
+<li>T4 uses a grid of noisy models.</li></ul></li>
+<li>Partly independent: T5 asks Zoobot questions S_stm was not chosen on (spiral arms, merging), but on the same 2,000 galaxies.</li>
+<li>Not independent, and not used in the decision: the smooth/featured AUC and the agreement with statmorph and MER. S_stm was found while looking at those numbers.</li></ul>
+<table><tr><th>measure</th><th>S_bkg (adopted)</th><th>S_stm</th><th>test</th><th>result</th></tr>
+<tr><td>NaN rate</td><td>0 %</td><td>0 %</td><td>+≤0.5 pp</td><td>ok</td></tr>
+<tr><td>T1 FLOOR = median S of smooth models / median S of real galaxies (M = 200)</td><td>0.857 (0.116 / 0.135)</td><td>0.556 (0.016 / 0.029)</td><td>≤ 0.5 × 0.857 = 0.429</td><td><b>not met</b></td></tr>
+<tr><td>T2 CLUMP AUC, clumps of 10 % flux against none (M = 200)</td><td>0.781</td><td>0.811</td><td>≥ −0.01; improvement +0.02</td><td>ok; improved</td></tr>
+<tr><td>T3 NOISE, median |S<sub>noisy</sub> − S| / std (R = 60)</td><td>0.155</td><td>0.106</td><td>≤ 1.10× + 0.01</td><td>ok</td></tr>
+<tr><td>T3 STAMP, median |S<sub>cut</sub> − S| / std (R = 60)</td><td>0.0072</td><td>0.0058</td><td>≤ 1.10× + 0.01</td><td>ok</td></tr>
+<tr><td>T4 |QRANGE| = [S(q 0.2) − S(q 1)] / std, median over n (24 models)</td><td>1.96</td><td>2.10</td><td>≤ 1.10×; improvement −20 %</td><td>ok; not improved</td></tr>
+<tr><td>T5 SPIRAL AUC (898 featured)</td><td>0.354</td><td>0.384</td><td>≥ −0.01; improvement +0.02</td><td>ok; "improved" (see below)</td></tr>
+<tr><td>T5 MERGE AUC (163 disturbed against 1,236 not)</td><td>0.645</td><td>0.694</td><td>≥ −0.01</td><td>ok</td></tr></table>
+<p><b>Outcome: INCONCLUSIVE.</b> S_stm degrades nothing, but it misses the floor threshold that the rule requires for any improvement. It is not adopted, and <code>src/</code> is unchanged.</p>
+<p><b>A caveat about T5.</b> The rule assumed that a higher S means spiral arms. Both statistics give SPIRAL AUC below 0.5: among featured galaxies, those with spiral arms have
+<i>lower</i> S than those without. One possible reason, not tested here: S tracks low q, and edge-on discs show no arms. So S_stm's rise from 0.354 to 0.384
+is a move towards no separation, not a gain. Even without it, the CLUMP AUC gain would satisfy the "at least one" clause, so the outcome does not change.</p>
+<p><b>Information only, not evidence:</b></p>
+<ul>
+<li>Smooth/featured AUC on all galaxies: S_stm 0.805, S_bkg 0.725. On two random halves: 0.811 and 0.799, against 0.724 and 0.726.</li>
+<li>Against statmorph: median Δ +0.014 (S_bkg +0.119), r 0.397 (0.447).</li>
+<li>Against MER: median Δ −0.147 (−0.036), r 0.662 (0.717).</li></ul>
+<figure><img src="figures/f4_s_stm_measures.png" alt="Pre-registered measures for S_bkg and S_stm">
+<figcaption><b>Figure 11.</b> The pre-registered measures. Grey is S_bkg (adopted); orange is S_stm.</figcaption></figure>
+<figure><img src="figures/f4_s_stm_qgrid.png" alt="q-dependence on the model grid">
+<figcaption><b>Figure 12.</b> T4: the drop in S from q = 0.2 to q = 1 on noisy, otherwise smooth models, in units of the statistic's spread over the 2,000, for each Sérsic n.
+S_stm is a little less q-dependent at n = 1 and a little more at n 2–5. Neither statistic comes close to removing the dependence.</figcaption></figure>
+<p><b>Recommendation.</b> Keep S_bkg as the default. S_stm's lower smooth-model floor (0.016 against 0.116 in absolute terms), its lower noise sensitivity and its better clump
+detection are real on independent models. But the floor fell less than the investigation predicted, S_stm does not reduce the q-dependence, and it moves further from MER.
+If S is revisited, pre-register a new test of S_stm together with a q-aware fix to the blur kernel, for example an elliptical kernel. Do not adopt S_stm on the present evidence.</p>
+</div>
+
+<h2 id="wrong">5. What is still wrong</h2>
+<div class="step"><ul>
+<li><b>S still mostly measures the light profile and the shape.</b> Its median is 0.141, against statmorph's 0.026. Smooth models of real galaxies give 0.86 × the real S (T1).
+S rises steeply towards low q, more than before (ρ −0.60 against −0.47), because the noise term removes more from round galaxies (Figure 10).
+The cause is the ring at the core edge and the symmetric blur, which the correction does not touch.</li>
+<li><b>The S noise term over-corrects at high signal-to-noise.</b> The noise maps are blurred and differenced alone, but on a real galaxy the noise adds in quadrature to a
+non-zero residual. So the subtracted term exceeds the noise's true contribution, and S comes out too low. On a model at peak S/N 30, S fell by 0.03–0.08.
+The test therefore only requires that the term halve the noise contribution.</li>
+<li><b>A sits about +0.037 above statmorph</b> (NMAD 0.025). The likely remaining causes, not tested here, are the segment (MER's against statmorph's own) and the noise term.</li>
+<li><b>Both corrections agree less with MER</b>: A by −0.053 (NMAD 0.004 → 0.059) and S by −0.036. That follows from removing artefacts MER shares, but anyone comparing with
+the Q1 catalogue must use the <code>_mer_style</code> columns.</li>
+<li>Artefacts in MER's segments, such as satellite trails, stray light and stars, still produce extreme values in both statistics (Figures 7–9).</li></ul></div>
+
+<h2 id="repro">6. Reproduction</h2>
+<div class="step">
+<p>All scripts are in <code>scripts/</code>:</p>
+<ul>
+<li><code>fixc.py</code>: shared helpers. It also has a shim so that the investigation's <code>npvar</code> still calls the old A and S, which now have <code>_mer_style</code> names.</li>
+<li><code>v1_verify.py</code>: the checks in Section 2.</li>
+<li><code>f1_examples.py</code>, <code>f2_all.py</code>, <code>f3_montages.py</code>, <code>f4_s_stm.py</code>: the figures.</li>
+<li><code>p1_sets.py</code> → <code>p2_models.py</code> → <code>p3_robust.py</code> → <code>p4_decide.py</code>: the S_stm test.</li></ul>
+<p>Each is run with <code>KMP_DUPLICATE_LIB_OK=TRUE OMP_NUM_THREADS=1 conda run -n e-hive python scripts/&lt;name&gt;.py</code>.</p>
+<p>The re-measurement command was <code>python scripts/run_morph_test.py --nonparam-only --out $EUCLID_DATA/tests/morph_staging_nonparam_fix</code>.
+Its files then replaced those in <code>tests/morph/</code>.</p></div>
+</body></html>

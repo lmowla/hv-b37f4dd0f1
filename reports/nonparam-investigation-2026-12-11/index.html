@@ -1,0 +1,499 @@
+<!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex, nofollow, noarchive"><meta charset="utf-8">
+<title>Non-parametric morphology: what is wrong and what fixes it</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css"></head><body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a class="here" aria-current="page" href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a></nav><!--/ehive-nav-->
+<h1>Non-parametric morphology (C, A, S, Gini, M20): causes and fixes</h1>
+<p>Test 1 measured 2,000 Euclid VIS galaxies (EDF-S) with <code>src/ehive/nonparam.py</code>. Its owner judged that the Sérsic fits look
+good but the non-parametric statistics need improvement. This page looks for the causes with evidence and tests one change at a time.
+The tests use an independent reference (statmorph 0.7.3 on the same stamps and segments), smooth model galaxies with known answers,
+the Euclid Q1 MER catalogue and Zoobot labels. A development / hold-out split and adoption rules were written down before any variant
+was measured (<a href="data/preregistration.txt">data/preregistration.txt</a>). Nothing in <code>src/</code> was changed. All code is in
+<code>scripts/</code>, all tables are in <code>data/</code>, and every number below is read from them.</p>
+<nav><a href="#summary">Summary</a> · <a href="#s1">1. How we compute each statistic</a> · <a href="#s2">2. Ours against statmorph and MER</a> ·
+<a href="#s3">3. MER's published method</a> · <a href="#mech">4. Mechanisms</a> · <a href="#s4">5. One difference at a time</a> ·
+<a href="#s5">6. Table of variants</a> · <a href="#s6">7. Recommendation</a> · <a href="#leads">8. The five leads</a> · <a href="#unexpl">9. Unexplained</a></nav>
+
+<h2 id="summary">Summary</h2>
+<div class="step"><p><b>What is wrong, with evidence.</b></p><ul>
+<li><b>A is about half artefact.</b> The rotation centre is restricted to integer pixels, as in MER. A perfectly symmetric, noiseless Sérsic galaxy then gets
+A = 0.07–0.36 (statmorph 0.001–0.07; ours with a sub-pixel centre 0.010–0.07).
+The error grows with the galaxy centre's distance from a pixel centre: from 0.01–0.03 at offset 0
+to 0.08–0.24 at 0.5 px (Figure 15). On the real galaxies, A(current) − A(sub-pixel) correlates with
+that offset (Spearman ρ = +0.59). Smooth models of 150 development galaxies have a median A of 0.45 × the A measured on the galaxies themselves.
+So our A, like MER's, barely falls with Sérsic n, while statmorph's does (Figure 13). It separates Zoobot smooth from featured galaxies poorly:
+hold-out AUC 0.637, the same as MER's 0.637.</li>
+<li><b>S measures the light profile, not clumps.</b> On smooth noiseless models our S is 0.11–0.38, and it rises steeply for edge-on shapes
+(statmorph: -0.00 to 0.07). Smooth models of real galaxies give a median S of 1.01 × the S of the galaxies themselves, so the measured S is
+almost entirely this floor. Three choices cause it: the core is zeroed <i>before</i> blurring, which makes a ring artefact; absolute residuals
+count the blur's negative wings; and no noise term is subtracted. This is also lead 3, the S–q anticorrelation: it is geometric (Figures 14 and 16).</li>
+<li><b>C is lower for edge-on discs because of the PSF in elliptical apertures.</b> On models, our elliptical-aperture C of an n = 4, R<sub>e</sub> = 0.6″ galaxy
+falls by about 0.7 from q = 1 to q = 0.15 (Figure 14). Statmorph's circular C, and MER's, behave differently at low q. No aperture choice tested gives a
+q-independent C under the PSF.</li>
+<li><b>Gini and M20 are not broken.</b> Ours follow statmorph's (r = 0.81 and 0.87) and the Sérsic
+index. MER's Gini follows neither (r with statmorph 0.27). "Match MER" and "be correct" are different goals for Gini, S and A.</li>
+<li><b>The neighbour mask (lead 1) does not touch these statistics.</b> They use MER's segmentation map, which keeps galaxies whole: other segments
+hold more than 10 % of the target's flux within 2a for 10 of 2,000 galaxies.</li></ul>
+<p><b>What fixes it</b> (pre-registered rule, confirmed on the 1300-galaxy hold-out):</p><ul>
+<li><b>A with a sub-pixel rotation centre</b> (bilinear rotation, matching noise term). Hold-out Zoobot AUC 0.637 → 0.797.
+Agreement with statmorph improves from r 0.78 to 0.92. The smooth-model A falls from 0.098 to
+0.014. The cost is agreement with MER (median Δ -0.053, r 0.81), because MER has the same floor.</li>
+<li><b>S with the noise term subtracted</b> (as MER's paper writes it). Hold-out AUC 0.682 → 0.737; sensitivity to added noise
+0.219 → 0.130. The smooth-profile floor stays (0.119).
+A statmorph-like S was declared exploratory before the hold-out: blur the unchopped image, positive residuals and the noise term.
+It removes the floor (0.018) and reaches AUC 0.816. It is the next candidate, not yet adopted under the rule.</li>
+<li><b>C, Gini, M20: no change passes.</b> Gini on the whole segment passed on the development set and failed on the hold-out. M20 about the centre that
+minimises M<sub>tot</sub> (the published definition) missed the development AUC threshold by 0.0005.</li>
+<li><b>For "match MER": keep the current code.</b> No variant improves agreement with MER under the rule. C and A already match (r 0.93, 0.95).
+Gini, M20 and S do not match, and nothing public reproduces MER's values.</li></ul></div>
+
+<figure id="s6_summary_holdout"><img src="figures/s6_summary_holdout.png" alt="Hold-out set only. The recommended A (top) and S (bottom) against the current co"><figcaption><b>Figure 1.</b> Hold-out set only. The recommended A (top) and S (bottom) against the current code, statmorph and MER: median against MER n (left, with 16–84 % bands), against axis ratio for discs (MER n &lt; 1.5, middle), and ROC curves for Zoobot smooth against featured (right; featured vote fraction below / above 0.5). MER's own S does not separate the classes (AUC below 0.5); its A separates them as poorly as ours does now.</figcaption></figure>
+
+<h2 id="s0">0. Data, samples and rules</h2>
+<ul><li>Inputs: the 2,000 stamps of Test 1 (<code>$EUCLID_DATA/cutouts/morph_vis_owntile_v2.h5</code>: VIS science, rms, and MER FINAL-SEGMAP on the same grid). They are loaded with
+<code>run_morph_test.load_object</code> and passed exactly as the run passed them: uncovered pixels NaN, label = SEGMENTATION_MAP_ID, centre = catalogue position,
+per-tile sky σ, and FLUX_DETECTION_TOTAL for the 19 capped stamps. The stored run values come from <code>tests/morph/measurements.parquet</code>.</li>
+<li>Our measurement is a copy of the module with one switch per choice (<code>scripts/npvar.py</code>). With every switch at its default (variant <b>V0</b>), it reproduces the stored C, A, S,
+Gini and M20 of the run with difference exactly 0 (checked on 20 objects spread over the sample, and V0 is what all tables use).</li>
+<li>statmorph 0.7.3 (<code>scripts/smref.py</code>) runs with its defaults on the same stamp. The source segment is MER's own segment; statmorph masks the other MER segments
+itself, plus pixels without data. The weight map is the rms map, and the Sérsic fit is skipped. statmorph flags: 1884 good (0), 44 suspect (1), 72 bad (2);
+comparisons use flag ≤ 1.</li>
+<li>Split (seed 51211): 700 development and 1300 hold-out galaxies. Decisions were made on the development set and recorded in
+<code>data/dev_decisions.csv</code> and in the addendum to the pre-registration before any hold-out number was computed.</li>
+<li>Smooth model galaxies (<code>scripts/s2_synth.py</code>) are pixel-integrated single Sérsic profiles with the VIS PSF and white sky noise.
+The grid has 56 models (n 0.75–4, q 0.15–1, R<sub>e</sub> 0.6″ and 1.5″, VIS 20). The "real" set renders 150 development galaxies (and 150 hold-out galaxies) from their own AstroPhot fit, PSF and tile σ.
+The rendering reproduces the stored AstroPhot models to &lt; 0.5 % (L1). Noiseless images get σ = 0 in the noise terms. The noise is white; the real mosaic noise is correlated (point 5 of section 8).</li>
+<li>Robustness (<code>scripts/s3_robust.py</code>): 40 random development galaxies (and 40 hold-out galaxies). Noise test: three realisations of added white noise of the tile σ;
+the noise terms then use √2 σ. Stamp test: the stamp cut to its central 60 % (minimum 101 px).</li>
+<li>Metric names in the tables: BINMAX = the largest |median Δ| over the five MER-n bins; QDEP = the median over n bins of Spearman ρ(statistic, MER q);
+AUC = smooth against featured, oriented so that 0.5 means no separation; NOISE, BIAS, STAMP = median |Δ| (or |median Δ|) in units of the statistic's standard deviation;
+model = the median of the statistic on the noisy smooth models.</li></ul>
+
+<h2 id="s1">1. What each statistic is and exactly how our code computes it</h2>
+<table><tr><th>statistic</th><th>our definition (src/ehive/nonparam.py)</th><th>pixels</th><th>centre</th><th>radii / scales</th><th>background</th></tr>
+<tr><td>C</td><td>5 log10(r80 / r20), where r20 and r80 are semi-major axes of elliptical apertures enclosing 20 % / 80 % of the total</td><td>own segment + unsegmented sky (other segments set to 0)</td><td>flux centroid of the segment</td><td>q and PA from the segment's flux-weighted second moments; total = flux in the Kron ellipse 7a (= MER FLUX_DETECTION_TOTAL; FDT itself for the 19 capped stamps); 5×5 sub-pixel sampling</td><td>none (mosaic already background-subtracted)</td></tr>
+<tr><td>A</td><td>Σ|I − I<sub>180</sub>| / Σ|I| − noise term</td><td>segment only; zeros outside, so the footprint's own asymmetry counts</td><td>integer pixel reached by steepest descent over the 8 neighbours from the catalogue position</td><td>–</td><td>analytic white-noise expectation with the per-tile sky NMAD: (n<sub>both</sub> 2/√π + n<sub>one</sub> √(2/π)) σ / Σ|I|</td></tr>
+<tr><td>S</td><td>Σ<sub>R</sub>|I − I<sub>blur</sub>| / Σ<sub>segment</sub> I</td><td>R = segment minus a core of radius 0.1 R<sub>p</sub></td><td>core about the asymmetry centre</td><td>R<sub>p</sub> = 1.5 r(η = 0.2), circular about the centroid; core zeroed, then Gaussian blur σ = 0.1 R<sub>p</sub></td><td>none</td></tr>
+<tr><td>Gini</td><td>Σ(2i − n − 1)|f<sub>i</sub>| / (|f̄| n (n − 1)), values sorted by signed flux</td><td>ASTErIsM's Petrosian ellipse (I<sub>a</sub>/I ≥ 5 on a 20-bin elliptical profile)</td><td>ellipse about the brightest segment pixel</td><td>q and angle from the |f|-weighted pixel covariance</td><td>none</td></tr>
+<tr><td>M20</td><td>log10 of the share of M<sub>tot</sub> = Σ f d² held by the brightest pixels <i>before</i> the one that crosses 20 % of the flux</td><td>same ellipse</td><td>middle of the ellipse's pixel bounding box</td><td>–</td><td>none</td></tr></table>
+<p>Each example figure shows the steps. (1) The pixels used: MER's segment in blue, other segments in orange, and the four centres.
+(2) The C apertures, with statmorph's circles for comparison. (3) The curve of growth in elliptical and circular apertures.
+(4) I − I<sub>180</sub> about our integer centre. (5) The chopped and blurred image used by S. (6) |I − I<sub>blur</sub>|.
+(7) The Gini/M20 pixels and statmorph's Gini segmap. (8) Lorenz curves of three pixel sets. Each title gives our value, statmorph's and MER's.
+Images use an arcsinh stretch with a = 3 × sky σ.</p>
+
+<figure id="s1_example_a_disc"><img src="figures/s1_example_a_disc.png" alt="&lt;b&gt;Face-on disc&lt;/b&gt; (object -635164035475617481). A face-on disc. Note the ring "><figcaption><b>Figure 2.</b> <b>Face-on disc</b> (object -635164035475617481). A face-on disc. Note the ring of large |I − I<sub>blur</sub>| (panel 6) at the edge of the zeroed core: it is made by zeroing the core before blurring, and it is present for every galaxy.</figcaption></figure>
+
+<figure id="s1_example_b_edgeon"><img src="figures/s1_example_b_edgeon.png" alt="&lt;b&gt;Edge-on disc&lt;/b&gt; (object -634775177479532895). An edge-on disc. The PSF-broad"><figcaption><b>Figure 3.</b> <b>Edge-on disc</b> (object -634775177479532895). An edge-on disc. The PSF-broadened minor axis inflates r20 in elliptical apertures (panel 3; C = 2.37 against statmorph's circular 3.05 and MER's 2.87). Panel 6 shows the core-ring and minor-axis residuals that make S high for edge-on galaxies.</figcaption></figure>
+
+<figure id="s1_example_c_elliptical"><img src="figures/s1_example_c_elliptical.png" alt="&lt;b&gt;Round, concentrated (n &amp;gt; 4)&lt;/b&gt; (object -625396652482696001). A round, con"><figcaption><b>Figure 4.</b> <b>Round, concentrated (n &gt; 4)</b> (object -625396652482696001). A round, concentrated galaxy. Panel 4: I − I<sub>180</sub> is a dipole about the integer centre, because the true centre is off the pixel centre; A comes out much larger than statmorph's.</figcaption></figure>
+
+<figure id="s1_example_d_spiral"><img src="figures/s1_example_d_spiral.png" alt="&lt;b&gt;Large spiral&lt;/b&gt; (object -631977179480219270). A large spiral. The MER segmen"><figcaption><b>Figure 5.</b> <b>Large spiral</b> (object -631977179480219270). A large spiral. The MER segment keeps the galaxy whole; the Petrosian ellipse for Gini covers only the inner part.</figcaption></figure>
+
+<figure id="s1_example_e_compact"><img src="figures/s1_example_e_compact.png" alt="&lt;b&gt;Small, faint galaxy&lt;/b&gt; (object -624806323478416579). A small, faint galaxy. "><figcaption><b>Figure 6.</b> <b>Small, faint galaxy</b> (object -624806323478416579). A small, faint galaxy. A few pixels dominate everything; the integer-centre dipole (panel 4) is strongest for objects this compact.</figcaption></figure>
+
+<h2 id="s2">2. Ours against statmorph and against MER</h2>
+<p>All galaxies with our flag 0 (N = 1994), and for statmorph also its flag ≤ 1. Each panel shows the 1:1 line and the residual Δ = y − x below it,
+with the overall median (dashed), ± NMAD (band) and the binned median (dots). statmorph is not the truth: it uses circular apertures about its asymmetry centre,
+a total within 1.5 r<sub>P</sub>, a continuous asymmetry centre with a sky-box background, a 0.25 r<sub>P</sub> box blur with positive residuals outside 0.25 r<sub>P</sub>,
+and its own Gini segmap. What it gives is an independent implementation of the standard definitions.</p>
+<table><tr><th>statistic</th><th colspan="3">ours − statmorph (median / NMAD / r)</th><th colspan="3">ours − MER</th><th colspan="3">statmorph − MER</th></tr>
+<tr><td>C</td><td>+0.085</td><td>0.264</td><td>0.832</td><td>-0.034</td><td>0.147</td><td>0.931</td><td>-0.187</td><td>0.243</td><td>0.845</td></tr>
+<tr><td>A</td><td>+0.092</td><td>0.062</td><td>0.770</td><td>-0.001</td><td>0.004</td><td>0.951</td><td>-0.104</td><td>0.069</td><td>0.763</td></tr>
+<tr><td>S</td><td>+0.171</td><td>0.039</td><td>0.347</td><td>+0.013</td><td>0.041</td><td>0.791</td><td>-0.154</td><td>0.058</td><td>0.256</td></tr>
+<tr><td>Gini</td><td>+0.049</td><td>0.023</td><td>0.806</td><td>-0.020</td><td>0.042</td><td>0.230</td><td>-0.082</td><td>0.059</td><td>0.270</td></tr>
+<tr><td>M20</td><td>-0.097</td><td>0.083</td><td>0.873</td><td>-0.008</td><td>0.115</td><td>0.512</td><td>+0.076</td><td>0.123</td><td>0.545</td></tr>
+</table>
+<figure id="s2_ours_vs_statmorph"><img src="figures/s2_ours_vs_statmorph.png" alt="Ours against statmorph, colour = MER Sérsic n. Gini and M20 track statmorph clos"><figcaption><b>Figure 7.</b> Ours against statmorph, colour = MER Sérsic n. Gini and M20 track statmorph closely (offsets come from the different pixel sets). A is offset by about +0.09 and the offset grows with n: concentrated galaxies have the largest integer-centre floor. Our S lies in a band at 0.15–0.3 whatever statmorph says (r 0.35).</figcaption></figure>
+
+<figure id="s2_ours_vs_statmorph_q"><img src="figures/s2_ours_vs_statmorph_q.png" alt="The same, coloured by MER axis ratio. Edge-on galaxies (dark) have the lowest C "><figcaption><b>Figure 8.</b> The same, coloured by MER axis ratio. Edge-on galaxies (dark) have the lowest C relative to statmorph and the highest S.</figcaption></figure>
+
+<figure id="s2_ours_vs_mer"><img src="figures/s2_ours_vs_mer.png" alt="Ours against MER. C and A were reverse-engineered to MER earlier and match. Gini"><figcaption><b>Figure 9.</b> Ours against MER. C and A were reverse-engineered to MER earlier and match. Gini does not: MER gives 0.7–0.9 to many galaxies where we have 0.5–0.6.</figcaption></figure>
+
+<figure id="s2_statmorph_vs_mer"><img src="figures/s2_statmorph_vs_mer.png" alt="statmorph against MER: the independent implementation disagrees with MER&#x27;s Gini "><figcaption><b>Figure 10.</b> statmorph against MER: the independent implementation disagrees with MER's Gini (r 0.27), S (r 0.26) and M20 at least as much as ours does.</figcaption></figure>
+
+<figure id="s2_residual_trends"><img src="figures/s2_residual_trends.png" alt="Residual trends against MER n, MER q, VIS magnitude and MER R&lt;sub&gt;e&lt;/sub&gt; (binne"><figcaption><b>Figure 11.</b> Residual trends against MER n, MER q, VIS magnitude and MER R<sub>e</sub> (binned median, 16–84 % band). For C at q &lt; 0.3 statmorph and MER agree and ours is low by about 0.5 (lead 2). Against statmorph, our A is high, and more so for small galaxies; our S is high, and more so at low q.</figcaption></figure>
+
+<figure id="s2_distributions"><img src="figures/s2_distributions.png" alt="Distributions. Our S sits about 0.17 above statmorph&#x27;s; MER&#x27;s Gini has a high ta"><figcaption><b>Figure 12.</b> Distributions. Our S sits about 0.17 above statmorph's; MER's Gini has a high tail that neither ours nor statmorph's has.</figcaption></figure>
+
+<figure id="s2_vs_sersic_n"><img src="figures/s2_vs_sersic_n.png" alt="Each catalogue&#x27;s statistics against its own Sérsic n (ours and statmorph against"><figcaption><b>Figure 13.</b> Each catalogue's statistics against its own Sérsic n (ours and statmorph against our AstroPhot n, converged fits; MER against MER n). Expected for single-component galaxies: C and Gini rise with n, M20 falls, and A falls (ellipticals are symmetric). statmorph's A falls with n (ρ −0.62); ours and MER's are flat (ρ −0.14, −0.17). MER's Gini barely depends on n (ρ +0.15).</figcaption></figure>
+
+<h2 id="s3">3. MER's published method</h2>
+<p>Sources read for this page (web, December 2026). Romelli et al. 2025, Euclid Q1 MER pipeline, Sect. 3.3, 4.2 and 7.1:
+<a href="https://arxiv.org/abs/2503.15305">arXiv:2503.15305</a>. The DR1 MER paper, Sect. 2.6.1: <a href="https://arxiv.org/abs/2611.17832">arXiv:2611.17832</a>.
+The Q1 DPDD MER final-catalogue card: <a href="https://euclid.esac.esa.int/dr/q1/dpdd/merdpd/dpcards/mer_finalcatalog.html">mer_finalcatalog</a>.
+The MER morphology cookbook: <a href="https://euclid.esac.esa.int/dr/q1/dpdd/merdpd/mermorphologycookbook.html">mermorphologycookbook</a>.
+The Q1 Explanatory Supplement, 15.2.3.2: <a href="https://euclid.esac.esa.int/dr/q1/expsup/Ch15.S2.SS3.html">Ch15.S2.SS3</a>.
+Quilley et al. 2025: <a href="https://arxiv.org/abs/2503.15309">arXiv:2503.15309</a>. The public parent code ASTErIsM: <a href="https://gitlab.com/andreatramacere/asterism">gitlab.com/andreatramacere/asterism</a>.
+MER's adapted code is not public.</p>
+<table><tr><th></th><th>published (Q1 paper unless marked)</th><th>other sources / conflicts</th><th>what our code does (and why)</th></tr>
+<tr><td>code</td><td>"coded from ASTErIsM"</td><td>cookbook: "following Conselice 2003 … Lotz, Primack &amp; Madau 2004"</td><td>re-implementation; C and A reverse-engineered to MER on 300 galaxies</td></tr>
+<tr><td>pixels (all)</td><td>"computed on Euclid I<sub>E</sub> images covering the segmentation map of each object"</td><td>–</td><td>MER segment (C: segment + sky)</td></tr>
+<tr><td>C</td><td>5 log10(r80/r20), "r80, r20 are the circular apertures enclosing 80 % and 20 % of the total galaxy flux"; total flux not defined; C<sub>err</sub> = 5 log(r80/r20) − 5 log((r80 − 0.5)/(r20 + 0.5))</td><td>DPDD: "circular radii"; ASTErIsM: 0.5 log10, from an elliptical profile; Quilley: C not PSF-corrected</td><td>elliptical apertures and Kron total: these matched MER's r20, r80 (backed out of C and C<sub>err</sub>) better than circular apertures with the segment flux in the earlier reverse-engineering. This page finds circular apertures with the Kron total match MER per object better still (section 5)</td></tr>
+<tr><td>A</td><td>min Σ|I<sub>0</sub> − I<sub>180</sub>|/Σ|I<sub>0</sub>| − min Σ|B<sub>0</sub> − B<sub>180</sub>|/Σ|I<sub>0</sub>|; centre "tweaked iteratively around the starting value"; B<sub>0</sub> "a blank part of the sky near the galaxy"; A<sub>err</sub> = σ[B]/(f + √|f|)</td><td>DR1 paper: in Q1 the noise median and NMAD were computed globally per tile from segmentation = 0 pixels (biased in partly covered tiles); DR1 uses a local estimate per cutout. ASTErIsM: 3×3 grid of centres, step <code>delta_asymm</code></td><td>integer-pixel steepest descent and per-tile NMAD in an analytic noise term (reproduces MER to NMAD 0.004)</td></tr>
+<tr><td>S</td><td>(f<sub>s</sub> − f<sub>b</sub>)/f, f<sub>s</sub> = Σ I − I<sub>blurr</sub>; I = pixels "chopped within r<sub>inner</sub> = 0.1η of the object flux peak", blurred by a Gaussian of σ = 0.1η, η "the petrosian radius"; noise maps B "treated identically"</td><td>DPDD: "smoothed with a box of width 0.25 rp"; ASTErIsM: core 0.05 r<sub>P</sub>, blur 0.1 or 0.3 r<sub>P</sub>, residuals &lt; 0 set to 0</td><td>Gaussian σ = 0.1 × 1.5 r(η = 0.2), core zeroed before the blur, |residual|, <b>no noise term</b> (adding one made the match to MER worse earlier)</td></tr>
+<tr><td>Gini</td><td>"the calculation is done on pixels covered by the segmentation map of objects"; Lotz formula with |f|; no error formula (GINI_ERR is null)</td><td>ASTErIsM: pixels in the Petrosian ellipse</td><td>ASTErIsM ellipse (matches MER's distribution, not its values)</td></tr>
+<tr><td>M20</td><td>log10(Σ M<sub>i</sub>/M<sub>tot</sub>) over the brightest pixels up to 20 % of the flux; centre "where the value of M<sub>tot</sub> is minimal" (also called the "flux-weighted mean position")</td><td>ASTErIsM: ellipse pixels, centre = middle of their bounding box, pixels before the crossing one</td><td>ASTErIsM</td></tr>
+<tr><td>reliability</td><td colspan="3">Explanatory Supplement 15.2.3.2: C and A "show a good correlation with the literature for bright objects … the correlation is poorer for GINI, M20 and Smoothness"; CAS depends on tile coverage, particularly A. (The magnitude limits are garbled in the published HTML.)</td></tr>
+<tr><td>not stated anywhere</td><td colspan="3">the η value and multiples; the aperture for C's total flux and for the sums in A and S; the asymmetry start and step; how B is built; GINI and M20 errors; the handling of negative pixels in M20.</td></tr></table>
+<p>So the published method is ambiguous on exactly the points that matter here. The sub-pixel versus integer centre for A is not specified. The S kernel
+(Gaussian 0.1η or box 0.25 r<sub>P</sub>) conflicts between sources. The pixel set for Gini (segment or ellipse) conflicts too. The paper's S
+<i>does</i> include a noise term (f<sub>b</sub>), which our code leaves out.</p>
+
+<h2 id="mech">4. Mechanisms: what smooth galaxies, the PSF and noise do to each statistic</h2>
+<p>A smooth, symmetric galaxy has a known answer for two statistics: A should be close to 0, and S should be close to 0 (it has no clumps).
+For C, Gini and M20, the dependence on axis ratio at fixed n should be small if the statistic is to describe the light profile rather than the viewing angle.</p>
+<figure id="s3_smooth_models_grid"><img src="figures/s3_smooth_models_grid.png" alt="Noiseless, PSF-convolved single-Sérsic models (solid: ours; dashed: statmorph). "><figcaption><b>Figure 14.</b> Noiseless, PSF-convolved single-Sérsic models (solid: ours; dashed: statmorph). <b>A</b>: ours 0.07–0.36, statmorph 0.001–0.07. <b>S</b>: ours 0.11–0.38, rising steeply below q ≈ 0.5; statmorph ≤ 0.07. <b>C</b>: our elliptical C falls for low q at small R<sub>e</sub> (the PSF broadens the minor axis, which elliptical apertures stretch by 1/q); statmorph's circular C rises at low q for n = 0.75. Dotted lines give the intrinsic C of each profile. <b>Gini</b> (ours) is nearly flat in q; statmorph's rises below q ≈ 0.4. The models are at the same position for every q (centre offset 0.3, 0.6 px), so their A floor is the same in every panel.</figcaption></figure>
+
+<figure id="s3_asym_phase"><img src="figures/s3_asym_phase.png" alt="Left: A&lt;sub&gt;raw&lt;/sub&gt; of a symmetric noiseless model against the offset of its t"><figcaption><b>Figure 15.</b> Left: A<sub>raw</sub> of a symmetric noiseless model against the offset of its true centre from a pixel centre. With integer rotation centres (solid; ours and MER's), A grows from about 0.01–0.03 to 0.08–0.24 at 0.5 px. With a continuous centre (dashed), it stays at 0.005–0.03. The remainder comes from the footprint and the PSF. Right: on the real galaxies, the difference between our A and our A with a sub-pixel centre grows with the distance of statmorph's continuous asymmetry centre from a pixel centre (ρ = +0.59), and is largest for high n.</figcaption></figure>
+
+<figure id="s3_real_vs_model_AS"><img src="figures/s3_real_vs_model_AS.png" alt="Real development galaxies against smooth models of themselves (our AstroPhot fit"><figcaption><b>Figure 16.</b> Real development galaxies against smooth models of themselves (our AstroPhot fit with the galaxy's own PSF and sky σ; N = 150). Our S of the smooth model is a median 1.01 × the S measured on the galaxy, so our S carries almost no information beyond the light profile. For statmorph the ratio is 0.60. Our A of the smooth model is 0.45 × the measured A. statmorph's model A is ≈ 0.</figcaption></figure>
+
+<figure id="s3_psf_noise_grid"><img src="figures/s3_psf_noise_grid.png" alt="Effect of the PSF (convolved − unconvolved) and of sky noise (noisy − noiseless)"><figcaption><b>Figure 17.</b> Effect of the PSF (convolved − unconvolved) and of sky noise (noisy − noiseless) on the grid models, ours against statmorph. Noise raises our S by a median 0.04 (10–90 %: 0.007–0.09; there is no noise term). Our A goes down with noise on these models because the noise term is subtracted where the noiseless value has none; the PSF lowers C, more for statmorph's circular apertures at small sizes.</figcaption></figure>
+
+<h2 id="s4">5. One difference at a time</h2>
+<p>Each variant changes one thing in the copy of our measurement. Each figure uses the development set. Panels: (a) Δ against MER by MER-n bin, with
+error bars from the standard error of the median; (b) Δ against statmorph; (c) the statistic against MER axis ratio for discs (n &lt; 1.5, solid) and
+for concentrated galaxies (n ≥ 2.5, dashed); (d) the change per galaxy against size, coloured by n; (e) noiseless grid models, R<sub>e</sub> 1.5″
+(dotted: V0, solid: the variant); (f) the smooth models of 150 development galaxies (the noiseless value, and the noisy minus noiseless value);
+(g) robustness on 40 development galaxies (added noise; stamp cut to 60 %); (h) Zoobot smooth (solid) against featured (dashed) histograms, with AUC.
+Under each figure, a montage shows the six development galaxies whose value changes most (blue: MER segment). The numbers in the text are
+development / hold-out.</p>
+<h3 id='v_C_circ'>C_circ: circular instead of elliptical apertures</h3><p>MER's paper and the DPDD both say <i>circular</i> apertures. Against MER, circular apertures with the Kron total give a better per-object match (r and NMAD) and remove most of the q-dependence on real galaxies. But they shift the high-n bin to +0.13 (BINMAX fails), and on the models they make C rise for edge-on low-n discs. Lead 2 is therefore an aperture-shape effect under the PSF: MER behaves like circular apertures. Neither shape is q-independent.</p>
+<p>C: against MER median Δ +0.018 / +0.018 (V0 -0.032 / -0.035), r 0.96 / 0.95 (V0 0.94 / 0.92); against statmorph median Δ +0.166 / +0.177, r 0.89 / 0.87; AUC 0.828 / 0.823 (V0 0.838 / 0.849); QDEP -0.06 / -0.22; smooth-model value 3.485.</p>
+<figure id="s4_C_circ_concentration"><img src="figures/s4_C_circ_concentration.png" alt="C_circ (circular instead of elliptical apertures): effect on C, development set."><figcaption><b>Figure 18.</b> C_circ (circular instead of elliptical apertures): effect on C, development set.</figcaption></figure>
+
+<figure id="s4_C_circ_concentration_montage"><img src="figures/s4_C_circ_concentration_montage.png" alt="C_circ: the six development galaxies whose C changes most."><figcaption><b>Figure 19.</b> C_circ: the six development galaxies whose C changes most.</figcaption></figure>
+
+<h3 id='v_C_asymcen'>C_asymcen: apertures about the asymmetry centre</h3><p>Moving the aperture centre to the asymmetry centre (statmorph's choice) changes little.</p>
+<p>C: against MER median Δ -0.004 / -0.009 (V0 -0.032 / -0.035), r 0.93 / 0.92 (V0 0.94 / 0.92); against statmorph median Δ +0.107 / +0.103, r 0.87 / 0.81; AUC 0.835 / 0.840 (V0 0.838 / 0.849); QDEP +0.22 / +0.19; smooth-model value 3.327.</p>
+<figure id="s4_C_asymcen_concentration"><img src="figures/s4_C_asymcen_concentration.png" alt="C_asymcen (apertures about the asymmetry centre): effect on C, development set."><figcaption><b>Figure 20.</b> C_asymcen (apertures about the asymmetry centre): effect on C, development set.</figcaption></figure>
+
+<figure id="s4_C_asymcen_concentration_montage"><img src="figures/s4_C_asymcen_concentration_montage.png" alt="C_asymcen: the six development galaxies whose C changes most."><figcaption><b>Figure 21.</b> C_asymcen: the six development galaxies whose C changes most.</figcaption></figure>
+
+<h3 id='v_C_catcen'>C_catcen: apertures about the catalogue position</h3><p>Centring on the catalogue position (lead 5) changes C by less than its scatter.</p>
+<p>C: against MER median Δ -0.007 / -0.012 (V0 -0.032 / -0.035), r 0.94 / 0.93 (V0 0.94 / 0.92); against statmorph median Δ +0.103 / +0.101, r 0.87 / 0.81; AUC 0.839 / 0.847 (V0 0.838 / 0.849); QDEP +0.23 / +0.21; smooth-model value 3.331.</p>
+<figure id="s4_C_catcen_concentration"><img src="figures/s4_C_catcen_concentration.png" alt="C_catcen (apertures about the catalogue position): effect on C, development set."><figcaption><b>Figure 22.</b> C_catcen (apertures about the catalogue position): effect on C, development set.</figcaption></figure>
+
+<figure id="s4_C_catcen_concentration_montage"><img src="figures/s4_C_catcen_concentration_montage.png" alt="C_catcen: the six development galaxies whose C changes most."><figcaption><b>Figure 23.</b> C_catcen: the six development galaxies whose C changes most.</figcaption></figure>
+
+<h3 id='v_C_petrotot'>C_petrotot: total = flux in 1.5 r_p circle (statmorph)</h3><p>statmorph normalises by the flux within 1.5 r<sub>P</sub>. That lowers C by about 0.4, and the offset grows with n: it is the largest single difference between our C and statmorph's.</p>
+<p>C: against MER median Δ -0.419 / -0.438 (V0 -0.032 / -0.035), r 0.79 / 0.77 (V0 0.94 / 0.92); against statmorph median Δ -0.175 / -0.181, r 0.87 / 0.86; AUC 0.758 / 0.777 (V0 0.838 / 0.849); QDEP +0.32 / +0.33; smooth-model value 2.897.</p>
+<figure id="s4_C_petrotot_concentration"><img src="figures/s4_C_petrotot_concentration.png" alt="C_petrotot (total = flux in 1.5 r_p circle (statmorph)): effect on C, developmen"><figcaption><b>Figure 24.</b> C_petrotot (total = flux in 1.5 r_p circle (statmorph)): effect on C, development set.</figcaption></figure>
+
+<figure id="s4_C_petrotot_concentration_montage"><img src="figures/s4_C_petrotot_concentration_montage.png" alt="C_petrotot: the six development galaxies whose C changes most."><figcaption><b>Figure 25.</b> C_petrotot: the six development galaxies whose C changes most.</figcaption></figure>
+
+<h3 id='v_A_petro'>A_petro: 1.5 r_p circle on the own image instead of the segment</h3><p>Measuring A in a 1.5 r<sub>P</sub> circle on the own image (statmorph's aperture) instead of on the segment removes the footprint's own asymmetry, but not the integer-centre floor.</p>
+<p>A: against MER median Δ -0.024 / -0.024 (V0 -0.001 / -0.001), r 0.88 / 0.92 (V0 0.96 / 0.95); against statmorph median Δ +0.064 / +0.065, r 0.75 / 0.78; AUC 0.610 / 0.647 (V0 0.601 / 0.637); QDEP -0.01 / -0.11; smooth-model value 0.090.</p>
+<figure id="s4_A_petro_asymmetry"><img src="figures/s4_A_petro_asymmetry.png" alt="A_petro (1.5 r_p circle on the own image instead of the segment): effect on A, d"><figcaption><b>Figure 26.</b> A_petro (1.5 r_p circle on the own image instead of the segment): effect on A, development set.</figcaption></figure>
+
+<figure id="s4_A_petro_asymmetry_montage"><img src="figures/s4_A_petro_asymmetry_montage.png" alt="A_petro: the six development galaxies whose A changes most."><figcaption><b>Figure 27.</b> A_petro: the six development galaxies whose A changes most.</figcaption></figure>
+
+<h3 id='v_A_stampsky'>A_stampsky: noise term from the stamp&#x27;s own sky NMAD (DR1)</h3><p>The per-stamp sky NMAD (DR1's local estimate) instead of the per-tile value: small changes, as expected for fully covered tiles.</p>
+<p>A: against MER median Δ -0.004 / -0.003 (V0 -0.001 / -0.001), r 0.96 / 0.94 (V0 0.96 / 0.95); against statmorph median Δ +0.090 / +0.093, r 0.76 / 0.78; AUC 0.607 / 0.641 (V0 0.601 / 0.637); QDEP -0.00 / -0.07; smooth-model value 0.095.</p>
+<figure id="s4_A_stampsky_asymmetry"><img src="figures/s4_A_stampsky_asymmetry.png" alt="A_stampsky (noise term from the stamp&amp;#x27;s own sky NMAD (DR1)): effect on A, d"><figcaption><b>Figure 28.</b> A_stampsky (noise term from the stamp&#x27;s own sky NMAD (DR1)): effect on A, development set.</figcaption></figure>
+
+<figure id="s4_A_stampsky_asymmetry_montage"><img src="figures/s4_A_stampsky_asymmetry_montage.png" alt="A_stampsky: the six development galaxies whose A changes most."><figcaption><b>Figure 29.</b> A_stampsky: the six development galaxies whose A changes most.</figcaption></figure>
+
+<h3 id='v_A_rmssky'>A_rmssky: noise term from the rms map</h3><p>Using the rms map for the noise term (lead 5): the rms map is about 1.5 × the real pixel scatter, so the term is over-subtracted by about 0.045. Our A uses the sky NMAD, so this lead does not affect the current code.</p>
+<p>A: against MER median Δ -0.045 / -0.043 (V0 -0.001 / -0.001), r 0.95 / 0.92 (V0 0.96 / 0.95); against statmorph median Δ +0.046 / +0.049, r 0.76 / 0.79; AUC 0.622 / 0.657 (V0 0.601 / 0.637); QDEP -0.02 / -0.10; smooth-model value 0.095.</p>
+<figure id="s4_A_rmssky_asymmetry"><img src="figures/s4_A_rmssky_asymmetry.png" alt="A_rmssky (noise term from the rms map): effect on A, development set."><figcaption><b>Figure 30.</b> A_rmssky (noise term from the rms map): effect on A, development set.</figcaption></figure>
+
+<figure id="s4_A_rmssky_asymmetry_montage"><img src="figures/s4_A_rmssky_asymmetry_montage.png" alt="A_rmssky: the six development galaxies whose A changes most."><figcaption><b>Figure 31.</b> A_rmssky: the six development galaxies whose A changes most.</figcaption></figure>
+
+<h3 id='v_A_nosky'>A_nosky: no noise term</h3><p>Without a noise term, A rises by about 0.07.</p>
+<p>A: against MER median Δ +0.069 / +0.068 (V0 -0.001 / -0.001), r 0.94 / 0.92 (V0 0.96 / 0.95); against statmorph median Δ +0.175 / +0.173, r 0.72 / 0.74; AUC 0.572 / 0.592 (V0 0.601 / 0.637); QDEP +0.05 / +0.01; smooth-model value 0.205.</p>
+<figure id="s4_A_nosky_asymmetry"><img src="figures/s4_A_nosky_asymmetry.png" alt="A_nosky (no noise term): effect on A, development set."><figcaption><b>Figure 32.</b> A_nosky (no noise term): effect on A, development set.</figcaption></figure>
+
+<figure id="s4_A_nosky_asymmetry_montage"><img src="figures/s4_A_nosky_asymmetry_montage.png" alt="A_nosky: the six development galaxies whose A changes most."><figcaption><b>Figure 33.</b> A_nosky: the six development galaxies whose A changes most.</figcaption></figure>
+
+<h3 id='v_A_centroidstart'>A_centroidstart: descent starts at the centroid</h3><p>Starting the descent at the centroid instead of the catalogue position: identical for almost all galaxies.</p>
+<p>A: against MER median Δ -0.001 / -0.001 (V0 -0.001 / -0.001), r 0.94 / 0.95 (V0 0.96 / 0.95); against statmorph median Δ +0.090 / +0.094, r 0.75 / 0.78; AUC 0.601 / 0.637 (V0 0.601 / 0.637); QDEP -0.01 / -0.08; smooth-model value 0.095.</p>
+<figure id="s4_A_centroidstart_asymmetry"><img src="figures/s4_A_centroidstart_asymmetry.png" alt="A_centroidstart (descent starts at the centroid): effect on A, development set."><figcaption><b>Figure 34.</b> A_centroidstart (descent starts at the centroid): effect on A, development set.</figcaption></figure>
+
+<figure id="s4_A_centroidstart_asymmetry_montage"><img src="figures/s4_A_centroidstart_asymmetry_montage.png" alt="A_centroidstart: the six development galaxies whose A changes most."><figcaption><b>Figure 35.</b> A_centroidstart: the six development galaxies whose A changes most.</figcaption></figure>
+
+<h3 id='v_S_rp1'>S_rp1: Rp = r(eta=0.2) instead of 1.5 r</h3><p>Blur and core scale 0.1 r(η) instead of 0.15 r(η) (reading MER's η as the Petrosian radius): a lower floor, but more sensitive to noise and a worse AUC.</p>
+<p>S: against MER median Δ -0.030 / -0.031 (V0 +0.015 / +0.012), r 0.76 / 0.79 (V0 0.75 / 0.81); against statmorph median Δ +0.128 / +0.128, r 0.13 / 0.25; AUC 0.588 / 0.604 (V0 0.656 / 0.682); QDEP -0.10 / -0.23; smooth-model value 0.140.</p>
+<figure id="s4_S_rp1_smoothness"><img src="figures/s4_S_rp1_smoothness.png" alt="S_rp1 (Rp = r(eta=0.2) instead of 1.5 r): effect on S, development set."><figcaption><b>Figure 36.</b> S_rp1 (Rp = r(eta=0.2) instead of 1.5 r): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_rp1_smoothness_montage"><img src="figures/s4_S_rp1_smoothness_montage.png" alt="S_rp1: the six development galaxies whose S changes most."><figcaption><b>Figure 37.</b> S_rp1: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_S_box'>S_box: box filter of width 0.25 r_p</h3><p>The DPDD's box of width 0.25 r<sub>P</sub>, as statmorph uses it. For galaxies with r<sub>P</sub> &lt; 8 px the box is 1 px wide and S = 0 exactly (the same happens in statmorph).</p>
+<p>S: against MER median Δ -0.048 / -0.047 (V0 +0.015 / +0.012), r 0.41 / 0.45 (V0 0.75 / 0.81); against statmorph median Δ +0.112 / +0.111, r 0.70 / 0.69; AUC 0.482 / 0.492 (V0 0.656 / 0.682); QDEP -0.15 / -0.11; smooth-model value 0.148.</p>
+<figure id="s4_S_box_smoothness"><img src="figures/s4_S_box_smoothness.png" alt="S_box (box filter of width 0.25 r_p): effect on S, development set."><figcaption><b>Figure 38.</b> S_box (box filter of width 0.25 r_p): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_box_smoothness_montage"><img src="figures/s4_S_box_smoothness_montage.png" alt="S_box: the six development galaxies whose S changes most."><figcaption><b>Figure 39.</b> S_box: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_S_deproj'>S_deproj: anisotropic Gaussian, sigma_minor = q sigma</h3><p>An anisotropic Gaussian (σ<sub>minor</sub> = qσ) reverses the q-trend instead of removing it, and loses the separation.</p>
+<p>S: against MER median Δ -0.018 / -0.021 (V0 +0.015 / +0.012), r 0.36 / 0.32 (V0 0.75 / 0.81); against statmorph median Δ +0.139 / +0.136, r 0.10 / 0.04; AUC 0.561 / 0.525 (V0 0.656 / 0.682); QDEP +0.47 / +0.41; smooth-model value 0.152.</p>
+<figure id="s4_S_deproj_smoothness"><img src="figures/s4_S_deproj_smoothness.png" alt="S_deproj (anisotropic Gaussian, sigma_minor = q sigma): effect on S, development"><figcaption><b>Figure 40.</b> S_deproj (anisotropic Gaussian, sigma_minor = q sigma): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_deproj_smoothness_montage"><img src="figures/s4_S_deproj_smoothness_montage.png" alt="S_deproj: the six development galaxies whose S changes most."><figcaption><b>Figure 41.</b> S_deproj: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_S_pos'>S_pos: negative residuals set to 0</h3><p>Keeping only positive residuals (Conselice, Lotz, statmorph) halves the blur's contribution from the wings and reduces the q-dependence.</p>
+<p>S: against MER median Δ -0.057 / -0.059 (V0 +0.015 / +0.012), r 0.74 / 0.81 (V0 0.75 / 0.81); against statmorph median Δ +0.103 / +0.104, r 0.23 / 0.31; AUC 0.652 / 0.668 (V0 0.656 / 0.682); QDEP -0.34 / -0.40; smooth-model value 0.119.</p>
+<figure id="s4_S_pos_smoothness"><img src="figures/s4_S_pos_smoothness.png" alt="S_pos (negative residuals set to 0): effect on S, development set."><figcaption><b>Figure 42.</b> S_pos (negative residuals set to 0): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_pos_smoothness_montage"><img src="figures/s4_S_pos_smoothness_montage.png" alt="S_pos: the six development galaxies whose S changes most."><figcaption><b>Figure 43.</b> S_pos: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_S_bkg'>S_bkg: noise term subtracted (noise map treated identically)</h3><p><b>The adopted S fix.</b> Subtracting the noise term exactly as MER's paper writes it: a white-noise map with the sky σ on the same footprint, chopped and blurred identically (mean of three realisations). It removes the noise contribution (NOISE and BIAS halved) and improves the separation. The smooth-profile floor remains.</p>
+<p>S: against MER median Δ -0.035 / -0.037 (V0 +0.015 / +0.012), r 0.67 / 0.74 (V0 0.75 / 0.81); against statmorph median Δ +0.117 / +0.120, r 0.36 / 0.48; AUC 0.702 / 0.737 (V0 0.656 / 0.682); QDEP -0.58 / -0.58; smooth-model value 0.114.</p>
+<figure id="s4_S_bkg_smoothness"><img src="figures/s4_S_bkg_smoothness.png" alt="S_bkg (noise term subtracted (noise map treated identically)): effect on S, deve"><figcaption><b>Figure 44.</b> S_bkg (noise term subtracted (noise map treated identically)): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_bkg_smoothness_montage"><img src="figures/s4_S_bkg_smoothness_montage.png" alt="S_bkg: the six development galaxies whose S changes most."><figcaption><b>Figure 45.</b> S_bkg: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_S_petro'>S_petro: own image in the 1.5 r_p circle instead of the segment</h3><p>A 1.5 r<sub>P</sub> circle on the own image instead of the segment.</p>
+<p>S: against MER median Δ +0.026 / +0.025 (V0 +0.015 / +0.012), r 0.67 / 0.76 (V0 0.75 / 0.81); against statmorph median Δ +0.176 / +0.180, r 0.22 / 0.31; AUC 0.763 / 0.763 (V0 0.656 / 0.682); QDEP -0.38 / -0.45; smooth-model value 0.177.</p>
+<figure id="s4_S_petro_smoothness"><img src="figures/s4_S_petro_smoothness.png" alt="S_petro (own image in the 1.5 r_p circle instead of the segment): effect on S, d"><figcaption><b>Figure 46.</b> S_petro (own image in the 1.5 r_p circle instead of the segment): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_petro_smoothness_montage"><img src="figures/s4_S_petro_smoothness_montage.png" alt="S_petro: the six development galaxies whose S changes most."><figcaption><b>Figure 47.</b> S_petro: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_S_ellcore'>S_ellcore: elliptical core</h3><p>An elliptical core instead of a circular one: no improvement.</p>
+<p>S: against MER median Δ +0.022 / +0.021 (V0 +0.015 / +0.012), r 0.78 / 0.84 (V0 0.75 / 0.81); against statmorph median Δ +0.172 / +0.176, r 0.26 / 0.36; AUC 0.623 / 0.647 (V0 0.656 / 0.682); QDEP -0.48 / -0.55; smooth-model value 0.190.</p>
+<figure id="s4_S_ellcore_smoothness"><img src="figures/s4_S_ellcore_smoothness.png" alt="S_ellcore (elliptical core): effect on S, development set."><figcaption><b>Figure 48.</b> S_ellcore (elliptical core): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_ellcore_smoothness_montage"><img src="figures/s4_S_ellcore_smoothness_montage.png" alt="S_ellcore: the six development galaxies whose S changes most."><figcaption><b>Figure 49.</b> S_ellcore: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_S_core25'>S_core25: core radius 0.25 r_P (statmorph) instead of 0.1 Rp = 0.15 r_P</h3><p>statmorph's larger core (0.25 r<sub>P</sub>) excludes the region of the core-edge ring; better separation, but much more sensitive to noise.</p>
+<p>S: against MER median Δ -0.010 / -0.015 (V0 +0.015 / +0.012), r 0.57 / 0.67 (V0 0.75 / 0.81); against statmorph median Δ +0.150 / +0.153, r 0.30 / 0.38; AUC 0.773 / 0.806 (V0 0.656 / 0.682); QDEP -0.32 / -0.34; smooth-model value 0.169.</p>
+<figure id="s4_S_core25_smoothness"><img src="figures/s4_S_core25_smoothness.png" alt="S_core25 (core radius 0.25 r_P (statmorph) instead of 0.1 Rp = 0.15 r_P): effect"><figcaption><b>Figure 50.</b> S_core25 (core radius 0.25 r_P (statmorph) instead of 0.1 Rp = 0.15 r_P): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_core25_smoothness_montage"><img src="figures/s4_S_core25_smoothness_montage.png" alt="S_core25: the six development galaxies whose S changes most."><figcaption><b>Figure 51.</b> S_core25: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_S_nochop'>S_nochop: blur the unchopped image; core only left out of the sums</h3><p>Blurring the image before excluding the core removes the core-edge ring (Figure 2, panel 6); the floor drops by a third.</p>
+<p>S: against MER median Δ -0.013 / -0.014 (V0 +0.015 / +0.012), r 0.81 / 0.85 (V0 0.75 / 0.81); against statmorph median Δ +0.141 / +0.143, r 0.19 / 0.29; AUC 0.602 / 0.645 (V0 0.656 / 0.682); QDEP -0.24 / -0.40; smooth-model value 0.143.</p>
+<figure id="s4_S_nochop_smoothness"><img src="figures/s4_S_nochop_smoothness.png" alt="S_nochop (blur the unchopped image; core only left out of the sums): effect on S"><figcaption><b>Figure 52.</b> S_nochop (blur the unchopped image; core only left out of the sums): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_nochop_smoothness_montage"><img src="figures/s4_S_nochop_smoothness_montage.png" alt="S_nochop: the six development galaxies whose S changes most."><figcaption><b>Figure 53.</b> S_nochop: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_S_ownimg'>S_ownimg: blur the own image (sky kept outside the segment)</h3><p>Keeping the sky outside the segment when blurring removes the edge effect at the segment boundary; small change.</p>
+<p>S: against MER median Δ +0.015 / +0.012 (V0 +0.015 / +0.012), r 0.74 / 0.81 (V0 0.75 / 0.81); against statmorph median Δ +0.167 / +0.171, r 0.28 / 0.38; AUC 0.671 / 0.695 (V0 0.656 / 0.682); QDEP -0.41 / -0.47; smooth-model value 0.186.</p>
+<figure id="s4_S_ownimg_smoothness"><img src="figures/s4_S_ownimg_smoothness.png" alt="S_ownimg (blur the own image (sky kept outside the segment)): effect on S, devel"><figcaption><b>Figure 54.</b> S_ownimg (blur the own image (sky kept outside the segment)): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_ownimg_smoothness_montage"><img src="figures/s4_S_ownimg_smoothness_montage.png" alt="S_ownimg: the six development galaxies whose S changes most."><figcaption><b>Figure 55.</b> S_ownimg: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_A_subpix'>A_subpix: sub-pixel rotation centre (bilinear), matching noise term</h3><p><b>The main A fix.</b> A continuous rotation centre (Nelder–Mead from the integer-descent centre), with bilinear rotation of the cluster image and its footprint, and a noise term that includes the variance reduction of bilinear interpolation. A falls most for compact, concentrated galaxies (montage: A ≈ 0.4 → 0.08, statmorph ≈ 0.05–0.08). A now falls with n as statmorph's does, and the smooth-model A is ≈ 0.</p>
+<p>A: against MER median Δ -0.053 / -0.053 (V0 -0.001 / -0.001), r 0.84 / 0.81 (V0 0.96 / 0.95); against statmorph median Δ +0.038 / +0.036, r 0.93 / 0.92; AUC 0.794 / 0.797 (V0 0.601 / 0.637); QDEP +0.12 / +0.06; smooth-model value 0.016.</p>
+<figure id="s4_A_subpix_asymmetry"><img src="figures/s4_A_subpix_asymmetry.png" alt="A_subpix (sub-pixel rotation centre (bilinear), matching noise term): effect on "><figcaption><b>Figure 56.</b> A_subpix (sub-pixel rotation centre (bilinear), matching noise term): effect on A, development set.</figcaption></figure>
+
+<figure id="s4_A_subpix_asymmetry_montage"><img src="figures/s4_A_subpix_asymmetry_montage.png" alt="A_subpix: the six development galaxies whose A changes most."><figcaption><b>Figure 57.</b> A_subpix: the six development galaxies whose A changes most.</figcaption></figure>
+
+<h3 id='v_S_stm'>S_stm: exploratory: noise term + positive residuals + blur the unchopped image</h3><p><b>Exploratory, declared before the hold-out:</b> the three changes that each address the floor (noise term, positive residuals, blurring before excluding the core) together. It brings the smooth-model S to ≈ 0.02, the agreement with statmorph to a median of +0.01, and the best AUC of any S. It moves S far from MER (−0.15).</p>
+<p>S: against MER median Δ -0.146 / -0.148 (V0 +0.015 / +0.012), r 0.60 / 0.69 (V0 0.75 / 0.81); against statmorph median Δ +0.013 / +0.014, r 0.33 / 0.42; AUC 0.784 / 0.816 (V0 0.656 / 0.682); QDEP -0.47 / -0.53; smooth-model value 0.016.</p>
+<figure id="s4_S_stm_smoothness"><img src="figures/s4_S_stm_smoothness.png" alt="S_stm (exploratory: noise term + positive residuals + blur the unchopped image):"><figcaption><b>Figure 58.</b> S_stm (exploratory: noise term + positive residuals + blur the unchopped image): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_S_stm_smoothness_montage"><img src="figures/s4_S_stm_smoothness_montage.png" alt="S_stm: the six development galaxies whose S changes most."><figcaption><b>Figure 59.</b> S_stm: the six development galaxies whose S changes most.</figcaption></figure>
+
+<h3 id='v_COMB'>COMB: adopted set: A_subpix + S_bkg + Gini on the whole segment</h3><p>The combination chosen on the development set (A_subpix, S_bkg, Gini on the segment). Its A and S equal the single variants exactly; its Gini part failed on the hold-out, so the recommendation keeps the current Gini.</p>
+<p>A: against MER median Δ -0.053 / -0.053 (V0 -0.001 / -0.001), r 0.84 / 0.81 (V0 0.96 / 0.95); against statmorph median Δ +0.038 / +0.036, r 0.93 / 0.92; AUC 0.794 / 0.797 (V0 0.601 / 0.637); QDEP +0.12 / +0.06; smooth-model value 0.016.</p>
+<figure id="s4_COMB_asymmetry"><img src="figures/s4_COMB_asymmetry.png" alt="COMB (adopted set: A_subpix + S_bkg + Gini on the whole segment): effect on A, d"><figcaption><b>Figure 60.</b> COMB (adopted set: A_subpix + S_bkg + Gini on the whole segment): effect on A, development set.</figcaption></figure>
+
+<figure id="s4_COMB_asymmetry_montage"><img src="figures/s4_COMB_asymmetry_montage.png" alt="COMB: the six development galaxies whose A changes most."><figcaption><b>Figure 61.</b> COMB: the six development galaxies whose A changes most.</figcaption></figure>
+
+<p>S: against MER median Δ -0.035 / -0.037 (V0 +0.015 / +0.012), r 0.67 / 0.74 (V0 0.75 / 0.81); against statmorph median Δ +0.117 / +0.120, r 0.36 / 0.48; AUC 0.702 / 0.737 (V0 0.656 / 0.682); QDEP -0.58 / -0.58; smooth-model value 0.114.</p>
+<figure id="s4_COMB_smoothness"><img src="figures/s4_COMB_smoothness.png" alt="COMB (adopted set: A_subpix + S_bkg + Gini on the whole segment): effect on S, d"><figcaption><b>Figure 62.</b> COMB (adopted set: A_subpix + S_bkg + Gini on the whole segment): effect on S, development set.</figcaption></figure>
+
+<figure id="s4_COMB_smoothness_montage"><img src="figures/s4_COMB_smoothness_montage.png" alt="COMB: the six development galaxies whose S changes most."><figcaption><b>Figure 63.</b> COMB: the six development galaxies whose S changes most.</figcaption></figure>
+
+<p>Gini: against MER median Δ +0.049 / +0.055 (V0 -0.020 / -0.021), r 0.13 / 0.07 (V0 0.24 / 0.23); against statmorph median Δ +0.139 / +0.140, r 0.45 / 0.47; AUC 0.829 / 0.771 (V0 0.798 / 0.784); QDEP -0.22 / -0.25; smooth-model value 0.723.</p>
+<figure id="s4_COMB_gini"><img src="figures/s4_COMB_gini.png" alt="COMB (adopted set: A_subpix + S_bkg + Gini on the whole segment): effect on Gini"><figcaption><b>Figure 64.</b> COMB (adopted set: A_subpix + S_bkg + Gini on the whole segment): effect on Gini, development set.</figcaption></figure>
+
+<figure id="s4_COMB_gini_montage"><img src="figures/s4_COMB_gini_montage.png" alt="COMB: the six development galaxies whose Gini changes most."><figcaption><b>Figure 65.</b> COMB: the six development galaxies whose Gini changes most.</figcaption></figure>
+
+<h3 id='v_GM_segment'>GM_segment: whole MER segment</h3><p>Gini over the whole MER segment (the Q1 paper's wording). It passed on the development set by AUC, but failed on the hold-out (AUC lower). Its M20 is much worse. The segment edge is set by the detection threshold, so this Gini depends on depth.</p>
+<p>Gini: against MER median Δ +0.049 / +0.055 (V0 -0.020 / -0.021), r 0.13 / 0.07 (V0 0.24 / 0.23); against statmorph median Δ +0.139 / +0.140, r 0.45 / 0.47; AUC 0.829 / 0.771 (V0 0.798 / 0.784); QDEP -0.22 / -0.25; smooth-model value 0.723.</p>
+<figure id="s4_GM_segment_gini"><img src="figures/s4_GM_segment_gini.png" alt="GM_segment (whole MER segment): effect on Gini, development set."><figcaption><b>Figure 66.</b> GM_segment (whole MER segment): effect on Gini, development set.</figcaption></figure>
+
+<figure id="s4_GM_segment_gini_montage"><img src="figures/s4_GM_segment_gini_montage.png" alt="GM_segment: the six development galaxies whose Gini changes most."><figcaption><b>Figure 67.</b> GM_segment: the six development galaxies whose Gini changes most.</figcaption></figure>
+
+<p>M20: against MER median Δ +0.135 / +0.131 (V0 -0.008 / -0.007), r 0.28 / 0.33 (V0 0.43 / 0.56); against statmorph median Δ +0.111 / +0.098, r 0.54 / 0.52; AUC 0.628 / 0.605 (V0 0.733 / 0.754); QDEP -0.02 / +0.04; smooth-model value -1.897.</p>
+<figure id="s4_GM_segment_m20"><img src="figures/s4_GM_segment_m20.png" alt="GM_segment (whole MER segment): effect on M20, development set."><figcaption><b>Figure 68.</b> GM_segment (whole MER segment): effect on M20, development set.</figcaption></figure>
+
+<figure id="s4_GM_segment_m20_montage"><img src="figures/s4_GM_segment_m20_montage.png" alt="GM_segment: the six development galaxies whose M20 changes most."><figcaption><b>Figure 69.</b> GM_segment: the six development galaxies whose M20 changes most.</figcaption></figure>
+
+<h3 id='v_GM_lotz'>GM_lotz: statmorph&#x27;s (Lotz) Gini segmap</h3><p>statmorph's Gini segmap: it reproduces statmorph's Gini exactly (a check of the implementation), but agrees less well with MER and separates the classes less well.</p>
+<p>Gini: against MER median Δ -0.082 / -0.083 (V0 -0.020 / -0.021), r 0.29 / 0.28 (V0 0.24 / 0.23); against statmorph median Δ +0.000 / +0.000, r 1.00 / 1.00; AUC 0.769 / 0.748 (V0 0.798 / 0.784); QDEP -0.07 / -0.15; smooth-model value 0.544.</p>
+<figure id="s4_GM_lotz_gini"><img src="figures/s4_GM_lotz_gini.png" alt="GM_lotz (statmorph&amp;#x27;s (Lotz) Gini segmap): effect on Gini, development set."><figcaption><b>Figure 70.</b> GM_lotz (statmorph&#x27;s (Lotz) Gini segmap): effect on Gini, development set.</figcaption></figure>
+
+<figure id="s4_GM_lotz_gini_montage"><img src="figures/s4_GM_lotz_gini_montage.png" alt="GM_lotz: the six development galaxies whose Gini changes most."><figcaption><b>Figure 71.</b> GM_lotz: the six development galaxies whose Gini changes most.</figcaption></figure>
+
+<p>M20: against MER median Δ +0.087 / +0.090 (V0 -0.008 / -0.007), r 0.48 / 0.52 (V0 0.43 / 0.56); against statmorph median Δ +0.006 / +0.001, r 0.90 / 0.93; AUC 0.698 / 0.710 (V0 0.733 / 0.754); QDEP +0.01 / +0.06; smooth-model value -1.943.</p>
+<figure id="s4_GM_lotz_m20"><img src="figures/s4_GM_lotz_m20.png" alt="GM_lotz (statmorph&amp;#x27;s (Lotz) Gini segmap): effect on M20, development set."><figcaption><b>Figure 72.</b> GM_lotz (statmorph&#x27;s (Lotz) Gini segmap): effect on M20, development set.</figcaption></figure>
+
+<figure id="s4_GM_lotz_m20_montage"><img src="figures/s4_GM_lotz_m20_montage.png" alt="GM_lotz: the six development galaxies whose M20 changes most."><figcaption><b>Figure 73.</b> GM_lotz: the six development galaxies whose M20 changes most.</figcaption></figure>
+
+<h3 id='v_M20_mtot'>M20_mtot: centre minimising M_tot</h3><p>M20 about the centre that minimises M<sub>tot</sub>, as the Q1 paper and Lotz et al. define it, instead of ASTErIsM's bounding-box middle. Agreement with statmorph rises (r 0.85 → 0.96) and the per-object scatter against MER drops by a third. AUC rose by 0.0095 on the development set against the 0.01 threshold, so it is not adopted. It passes on the hold-out.</p>
+<p>M20: against MER median Δ -0.006 / -0.005 (V0 -0.008 / -0.007), r 0.49 / 0.59 (V0 0.43 / 0.56); against statmorph median Δ -0.099 / -0.097, r 0.96 / 0.96; AUC 0.743 / 0.768 (V0 0.733 / 0.754); QDEP +0.02 / +0.09; smooth-model value -2.064.</p>
+<figure id="s4_M20_mtot_m20"><img src="figures/s4_M20_mtot_m20.png" alt="M20_mtot (centre minimising M_tot): effect on M20, development set."><figcaption><b>Figure 74.</b> M20_mtot (centre minimising M_tot): effect on M20, development set.</figcaption></figure>
+
+<figure id="s4_M20_mtot_m20_montage"><img src="figures/s4_M20_mtot_m20_montage.png" alt="M20_mtot: the six development galaxies whose M20 changes most."><figcaption><b>Figure 75.</b> M20_mtot: the six development galaxies whose M20 changes most.</figcaption></figure>
+
+<h3 id='v_M20_incl'>M20_incl: include the pixel that crosses 20 %</h3><p>Including the pixel that crosses 20 % (statmorph) removes the empty-set failures; otherwise no improvement.</p>
+<p>M20: against MER median Δ +0.013 / +0.015 (V0 -0.008 / -0.007), r 0.42 / 0.56 (V0 0.43 / 0.56); against statmorph median Δ -0.066 / -0.062, r 0.85 / 0.89; AUC 0.715 / 0.738 (V0 0.733 / 0.754); QDEP -0.04 / +0.06; smooth-model value -1.968.</p>
+<figure id="s4_M20_incl_m20"><img src="figures/s4_M20_incl_m20.png" alt="M20_incl (include the pixel that crosses 20 %): effect on M20, development set."><figcaption><b>Figure 76.</b> M20_incl (include the pixel that crosses 20 %): effect on M20, development set.</figcaption></figure>
+
+<figure id="s4_M20_incl_m20_montage"><img src="figures/s4_M20_incl_m20_montage.png" alt="M20_incl: the six development galaxies whose M20 changes most."><figcaption><b>Figure 77.</b> M20_incl: the six development galaxies whose M20 changes most.</figcaption></figure>
+
+<h2 id="s5">6. Table of all variants</h2>
+<p>Development (700) and hold-out (1300) sets, galaxies with our flag 0. Δ MER, Δ stm: ours − MER and ours − statmorph.
+"match MER" and "correct" apply the pre-registered rules on each set separately. The development column decides; the hold-out column confirms.
+Robustness and smooth-model metrics use 40 development / 40 hold-out galaxies and 150 / 150 smooth models. statmorph's own row is a reference.</p>
+<h3>6a. Development set</h3><table><tr><th>variant</th><th>stat</th><th>N</th><th>NaN</th><th>Δ MER med</th><th>NMAD</th><th>r</th><th>BINMAX</th><th>Δ stm med</th><th>NMAD</th><th>r</th><th>QDEP</th><th>ρ(n)</th><th>AUC</th><th>AUC F</th><th>NOISE</th><th>BIAS</th><th>STAMP</th><th>model</th><th>match MER</th><th>correct</th></tr>
+<tr><td>V0</td><td>C</td><td>696</td><td>0.000</td><td>-0.032</td><td>0.140</td><td>0.942</td><td>0.091</td><td>0.082</td><td>0.241</td><td>0.855</td><td>0.21</td><td>0.92</td><td>0.838</td><td>–</td><td>0.008</td><td>0.002</td><td>0.018</td><td>3.328</td><td></td><td></td></tr>
+<tr><td>V0</td><td>A</td><td>696</td><td>0.000</td><td>-0.001</td><td>0.004</td><td>0.959</td><td>0.002</td><td>0.090</td><td>0.062</td><td>0.752</td><td>-0.01</td><td>-0.19</td><td>0.601</td><td>–</td><td>0.128</td><td>0.128</td><td>0.000</td><td>0.095</td><td></td><td></td></tr>
+<tr><td>V0</td><td>S</td><td>696</td><td>0.000</td><td>0.015</td><td>0.042</td><td>0.746</td><td>0.037</td><td>0.169</td><td>0.037</td><td>0.280</td><td>-0.40</td><td>-0.24</td><td>0.656</td><td>–</td><td>0.282</td><td>0.282</td><td>0.000</td><td>0.187</td><td></td><td></td></tr>
+<tr><td>V0</td><td>Gini</td><td>696</td><td>0.000</td><td>-0.020</td><td>0.042</td><td>0.240</td><td>0.074</td><td>0.050</td><td>0.022</td><td>0.779</td><td>0.14</td><td>0.73</td><td>0.798</td><td>0.798</td><td>0.025</td><td>0.023</td><td>0.000</td><td>0.595</td><td></td><td></td></tr>
+<tr><td>V0</td><td>M20</td><td>696</td><td>0.000</td><td>-0.008</td><td>0.126</td><td>0.425</td><td>0.047</td><td>-0.100</td><td>0.087</td><td>0.851</td><td>0.01</td><td>-0.79</td><td>0.733</td><td>0.798</td><td>0.009</td><td>0.001</td><td>0.000</td><td>-2.026</td><td></td><td></td></tr>
+<tr><td>C_circ</td><td>C</td><td>696</td><td>0.000</td><td>0.018</td><td>0.125</td><td>0.963</td><td>0.133</td><td>0.166</td><td>0.183</td><td>0.889</td><td>-0.06</td><td>0.90</td><td>0.828</td><td>–</td><td>0.009</td><td>0.001</td><td>0.023</td><td>3.485</td><td>no</td><td>no (improves qdep; fails a limit)</td></tr>
+<tr><td>C_asymcen</td><td>C</td><td>696</td><td>0.000</td><td>-0.004</td><td>0.157</td><td>0.929</td><td>0.110</td><td>0.107</td><td>0.234</td><td>0.865</td><td>0.22</td><td>0.90</td><td>0.835</td><td>–</td><td>0.007</td><td>0.001</td><td>0.022</td><td>3.327</td><td>no</td><td>no</td></tr>
+<tr><td>C_catcen</td><td>C</td><td>696</td><td>0.000</td><td>-0.007</td><td>0.144</td><td>0.945</td><td>0.120</td><td>0.103</td><td>0.238</td><td>0.866</td><td>0.23</td><td>0.91</td><td>0.839</td><td>–</td><td>0.009</td><td>0.002</td><td>0.019</td><td>3.331</td><td>no</td><td>no</td></tr>
+<tr><td>C_petrotot</td><td>C</td><td>696</td><td>0.000</td><td>-0.419</td><td>0.369</td><td>0.793</td><td>0.726</td><td>-0.175</td><td>0.181</td><td>0.871</td><td>0.32</td><td>0.87</td><td>0.758</td><td>–</td><td>0.008</td><td>0.001</td><td>0.000</td><td>2.897</td><td>no</td><td>no</td></tr>
+<tr><td>A_petro</td><td>A</td><td>696</td><td>0.000</td><td>-0.024</td><td>0.021</td><td>0.883</td><td>0.030</td><td>0.064</td><td>0.060</td><td>0.746</td><td>-0.01</td><td>-0.17</td><td>0.610</td><td>–</td><td>0.111</td><td>0.111</td><td>0.000</td><td>0.090</td><td>no</td><td>no</td></tr>
+<tr><td>A_stampsky</td><td>A</td><td>696</td><td>0.000</td><td>-0.004</td><td>0.011</td><td>0.956</td><td>0.006</td><td>0.090</td><td>0.061</td><td>0.759</td><td>-0.00</td><td>-0.19</td><td>0.607</td><td>–</td><td>0.137</td><td>0.137</td><td>0.008</td><td>0.095</td><td>no</td><td>no</td></tr>
+<tr><td>A_rmssky</td><td>A</td><td>696</td><td>0.000</td><td>-0.045</td><td>0.021</td><td>0.946</td><td>0.049</td><td>0.046</td><td>0.055</td><td>0.763</td><td>-0.02</td><td>-0.22</td><td>0.622</td><td>–</td><td>0.136</td><td>0.136</td><td>0.004</td><td>0.095</td><td>no</td><td>pass (auc)</td></tr>
+<tr><td>A_nosky</td><td>A</td><td>696</td><td>0.000</td><td>0.069</td><td>0.029</td><td>0.940</td><td>0.082</td><td>0.175</td><td>0.074</td><td>0.716</td><td>0.05</td><td>-0.13</td><td>0.572</td><td>–</td><td>0.131</td><td>0.131</td><td>0.000</td><td>0.205</td><td>no</td><td>no</td></tr>
+<tr><td>A_centroidstart</td><td>A</td><td>696</td><td>0.000</td><td>-0.001</td><td>0.004</td><td>0.944</td><td>0.002</td><td>0.090</td><td>0.062</td><td>0.746</td><td>-0.01</td><td>-0.19</td><td>0.601</td><td>–</td><td>0.120</td><td>0.120</td><td>0.000</td><td>0.095</td><td>no</td><td>no</td></tr>
+<tr><td>S_rp1</td><td>S</td><td>696</td><td>0.000</td><td>-0.030</td><td>0.040</td><td>0.758</td><td>0.054</td><td>0.128</td><td>0.039</td><td>0.127</td><td>-0.10</td><td>0.02</td><td>0.588</td><td>–</td><td>0.347</td><td>0.347</td><td>0.000</td><td>0.140</td><td>no</td><td>no (improves qdep,model; fails a limit)</td></tr>
+<tr><td>S_box</td><td>S</td><td>696</td><td>0.000</td><td>-0.048</td><td>0.054</td><td>0.411</td><td>0.074</td><td>0.112</td><td>0.020</td><td>0.705</td><td>-0.15</td><td>0.05</td><td>0.482</td><td>–</td><td>0.311</td><td>0.309</td><td>0.000</td><td>0.148</td><td>no</td><td>no (improves qdep,model; fails a limit)</td></tr>
+<tr><td>S_deproj</td><td>S</td><td>696</td><td>0.000</td><td>-0.018</td><td>0.053</td><td>0.360</td><td>0.045</td><td>0.139</td><td>0.037</td><td>0.102</td><td>0.47</td><td>0.00</td><td>0.561</td><td>–</td><td>0.380</td><td>0.380</td><td>0.000</td><td>0.152</td><td>no</td><td>no</td></tr>
+<tr><td>S_pos</td><td>S</td><td>696</td><td>0.000</td><td>-0.057</td><td>0.046</td><td>0.738</td><td>0.094</td><td>0.103</td><td>0.027</td><td>0.226</td><td>-0.34</td><td>-0.22</td><td>0.652</td><td>–</td><td>0.241</td><td>0.241</td><td>0.000</td><td>0.119</td><td>no</td><td>pass (qdep,model)</td></tr>
+<tr><td>S_bkg</td><td>S</td><td>696</td><td>0.000</td><td>-0.035</td><td>0.049</td><td>0.669</td><td>0.088</td><td>0.117</td><td>0.036</td><td>0.364</td><td>-0.58</td><td>-0.32</td><td>0.702</td><td>–</td><td>0.160</td><td>0.160</td><td>0.008</td><td>0.114</td><td>no</td><td>pass (auc,noise,bias,model)</td></tr>
+<tr><td>S_petro</td><td>S</td><td>696</td><td>0.000</td><td>0.026</td><td>0.054</td><td>0.675</td><td>0.059</td><td>0.176</td><td>0.048</td><td>0.220</td><td>-0.38</td><td>-0.41</td><td>0.763</td><td>–</td><td>0.228</td><td>0.228</td><td>0.000</td><td>0.177</td><td>no</td><td>pass (auc)</td></tr>
+<tr><td>S_ellcore</td><td>S</td><td>696</td><td>0.000</td><td>0.022</td><td>0.038</td><td>0.778</td><td>0.036</td><td>0.172</td><td>0.042</td><td>0.265</td><td>-0.48</td><td>-0.12</td><td>0.623</td><td>–</td><td>0.249</td><td>0.249</td><td>0.000</td><td>0.190</td><td>no</td><td>no</td></tr>
+<tr><td>S_core25</td><td>S</td><td>696</td><td>0.000</td><td>-0.010</td><td>0.060</td><td>0.566</td><td>0.066</td><td>0.150</td><td>0.032</td><td>0.303</td><td>-0.32</td><td>-0.63</td><td>0.773</td><td>–</td><td>0.320</td><td>0.320</td><td>0.000</td><td>0.169</td><td>no</td><td>no (improves qdep,auc; fails a limit)</td></tr>
+<tr><td>S_nochop</td><td>S</td><td>696</td><td>0.000</td><td>-0.013</td><td>0.035</td><td>0.813</td><td>0.043</td><td>0.141</td><td>0.047</td><td>0.186</td><td>-0.24</td><td>-0.08</td><td>0.602</td><td>–</td><td>0.234</td><td>0.234</td><td>0.000</td><td>0.143</td><td>no</td><td>no (improves qdep,model; fails a limit)</td></tr>
+<tr><td>S_ownimg</td><td>S</td><td>696</td><td>0.000</td><td>0.015</td><td>0.043</td><td>0.740</td><td>0.038</td><td>0.167</td><td>0.038</td><td>0.283</td><td>-0.41</td><td>-0.26</td><td>0.671</td><td>–</td><td>0.281</td><td>0.281</td><td>0.000</td><td>0.186</td><td>no</td><td>pass (auc)</td></tr>
+<tr><td>A_subpix</td><td>A</td><td>696</td><td>0.000</td><td>-0.053</td><td>0.058</td><td>0.837</td><td>0.113</td><td>0.038</td><td>0.025</td><td>0.926</td><td>0.12</td><td>-0.58</td><td>0.794</td><td>–</td><td>0.111</td><td>0.111</td><td>0.000</td><td>0.016</td><td>no</td><td>pass (auc,model)</td></tr>
+<tr><td>S_stm</td><td>S</td><td>696</td><td>0.000</td><td>-0.146</td><td>0.053</td><td>0.598</td><td>0.199</td><td>0.013</td><td>0.025</td><td>0.333</td><td>-0.47</td><td>-0.66</td><td>0.784</td><td>–</td><td>0.115</td><td>0.115</td><td>0.008</td><td>0.016</td><td>no</td><td>pass (auc,noise,bias,model)</td></tr>
+<tr><td>COMB</td><td>A</td><td>696</td><td>0.000</td><td>-0.053</td><td>0.058</td><td>0.837</td><td>0.113</td><td>0.038</td><td>0.025</td><td>0.926</td><td>0.12</td><td>-0.58</td><td>0.794</td><td>–</td><td>0.111</td><td>0.111</td><td>0.000</td><td>0.016</td><td>no</td><td>pass (auc,model)</td></tr>
+<tr><td>COMB</td><td>S</td><td>696</td><td>0.000</td><td>-0.035</td><td>0.049</td><td>0.669</td><td>0.088</td><td>0.117</td><td>0.036</td><td>0.364</td><td>-0.58</td><td>-0.32</td><td>0.702</td><td>–</td><td>0.160</td><td>0.160</td><td>0.008</td><td>0.114</td><td>no</td><td>pass (auc,noise,bias,model)</td></tr>
+<tr><td>COMB</td><td>Gini</td><td>696</td><td>0.000</td><td>0.049</td><td>0.086</td><td>0.132</td><td>0.082</td><td>0.139</td><td>0.071</td><td>0.452</td><td>-0.22</td><td>0.57</td><td>0.829</td><td>0.839</td><td>0.036</td><td>0.036</td><td>0.000</td><td>0.723</td><td>no</td><td>pass (auc)</td></tr>
+<tr><td>GM_segment</td><td>Gini</td><td>696</td><td>0.000</td><td>0.049</td><td>0.086</td><td>0.132</td><td>0.082</td><td>0.139</td><td>0.071</td><td>0.452</td><td>-0.22</td><td>0.57</td><td>0.829</td><td>0.804</td><td>0.036</td><td>0.036</td><td>0.000</td><td>0.723</td><td>no</td><td>pass (auc)</td></tr>
+<tr><td>GM_segment</td><td>M20</td><td>696</td><td>0.000</td><td>0.135</td><td>0.352</td><td>0.280</td><td>0.245</td><td>0.111</td><td>0.294</td><td>0.537</td><td>-0.02</td><td>-0.41</td><td>0.628</td><td>0.804</td><td>0.005</td><td>0.000</td><td>0.000</td><td>-1.897</td><td>no</td><td>no (improves noise; fails a limit)</td></tr>
+<tr><td>GM_lotz</td><td>Gini</td><td>696</td><td>0.000</td><td>-0.082</td><td>0.060</td><td>0.294</td><td>0.147</td><td>0.000</td><td>0.000</td><td>1.000</td><td>-0.07</td><td>0.80</td><td>0.769</td><td>0.768</td><td>0.033</td><td>0.018</td><td>0.000</td><td>0.544</td><td>no</td><td>no (improves qdep,bias; fails a limit)</td></tr>
+<tr><td>GM_lotz</td><td>M20</td><td>696</td><td>0.000</td><td>0.087</td><td>0.155</td><td>0.479</td><td>0.099</td><td>0.006</td><td>0.065</td><td>0.905</td><td>0.01</td><td>-0.74</td><td>0.698</td><td>0.768</td><td>0.021</td><td>0.002</td><td>0.000</td><td>-1.943</td><td>no</td><td>no</td></tr>
+<tr><td>M20_mtot</td><td>M20</td><td>696</td><td>0.000</td><td>-0.006</td><td>0.079</td><td>0.486</td><td>0.067</td><td>-0.099</td><td>0.073</td><td>0.956</td><td>0.02</td><td>-0.86</td><td>0.743</td><td>0.807</td><td>0.012</td><td>0.001</td><td>0.000</td><td>-2.064</td><td>no</td><td>no</td></tr>
+<tr><td>M20_incl</td><td>M20</td><td>696</td><td>0.000</td><td>0.013</td><td>0.150</td><td>0.421</td><td>0.039</td><td>-0.066</td><td>0.073</td><td>0.853</td><td>-0.04</td><td>-0.76</td><td>0.715</td><td>0.790</td><td>0.009</td><td>0.001</td><td>0.000</td><td>-1.968</td><td>no</td><td>no</td></tr>
+<tr><td>statmorph</td><td>C</td><td>673</td><td>0.033</td><td>-0.182</td><td>0.226</td><td>0.877</td><td>0.407</td><td>–</td><td>–</td><td>–</td><td>0.04</td><td>0.84</td><td>0.764</td><td>–</td><td>0.005</td><td>0.000</td><td>0.000</td><td>3.164</td><td></td><td></td></tr>
+<tr><td>statmorph</td><td>A</td><td>673</td><td>0.033</td><td>-0.100</td><td>0.067</td><td>0.745</td><td>0.155</td><td>–</td><td>–</td><td>–</td><td>0.02</td><td>-0.64</td><td>0.834</td><td>–</td><td>0.116</td><td>0.116</td><td>0.027</td><td>-0.003</td><td></td><td></td></tr>
+<tr><td>statmorph</td><td>S</td><td>673</td><td>0.033</td><td>-0.155</td><td>0.058</td><td>0.185</td><td>0.201</td><td>–</td><td>–</td><td>–</td><td>-0.19</td><td>-0.24</td><td>0.583</td><td>–</td><td>0.134</td><td>0.129</td><td>0.046</td><td>0.013</td><td></td><td></td></tr>
+<tr><td>statmorph</td><td>Gini</td><td>673</td><td>0.033</td><td>-0.082</td><td>0.059</td><td>0.269</td><td>0.149</td><td>–</td><td>–</td><td>–</td><td>-0.04</td><td>0.80</td><td>0.764</td><td>0.759</td><td>0.033</td><td>0.017</td><td>0.000</td><td>0.544</td><td></td><td></td></tr>
+<tr><td>statmorph</td><td>M20</td><td>673</td><td>0.033</td><td>0.073</td><td>0.135</td><td>0.496</td><td>0.117</td><td>–</td><td>–</td><td>–</td><td>-0.07</td><td>-0.78</td><td>0.710</td><td>0.759</td><td>0.017</td><td>0.002</td><td>0.000</td><td>-1.904</td><td></td><td></td></tr>
+</table>
+<h3>6b. Hold-out set</h3><table><tr><th>variant</th><th>stat</th><th>N</th><th>NaN</th><th>Δ MER med</th><th>NMAD</th><th>r</th><th>BINMAX</th><th>Δ stm med</th><th>NMAD</th><th>r</th><th>QDEP</th><th>ρ(n)</th><th>AUC</th><th>AUC F</th><th>NOISE</th><th>BIAS</th><th>STAMP</th><th>model</th><th>match MER</th><th>correct</th></tr>
+<tr><td>V0</td><td>C</td><td>1298</td><td>0.000</td><td>-0.035</td><td>0.152</td><td>0.925</td><td>0.105</td><td>0.088</td><td>0.276</td><td>0.819</td><td>0.22</td><td>0.93</td><td>0.849</td><td>–</td><td>0.008</td><td>0.000</td><td>0.009</td><td>3.279</td><td></td><td></td></tr>
+<tr><td>V0</td><td>A</td><td>1298</td><td>0.000</td><td>-0.001</td><td>0.004</td><td>0.947</td><td>0.002</td><td>0.094</td><td>0.063</td><td>0.779</td><td>-0.08</td><td>-0.14</td><td>0.637</td><td>–</td><td>0.127</td><td>0.127</td><td>0.000</td><td>0.098</td><td></td><td></td></tr>
+<tr><td>V0</td><td>S</td><td>1298</td><td>0.000</td><td>0.012</td><td>0.041</td><td>0.809</td><td>0.032</td><td>0.172</td><td>0.039</td><td>0.371</td><td>-0.47</td><td>-0.24</td><td>0.682</td><td>–</td><td>0.219</td><td>0.219</td><td>0.000</td><td>0.182</td><td></td><td></td></tr>
+<tr><td>V0</td><td>Gini</td><td>1298</td><td>0.000</td><td>-0.021</td><td>0.042</td><td>0.225</td><td>0.081</td><td>0.049</td><td>0.023</td><td>0.819</td><td>0.03</td><td>0.74</td><td>0.784</td><td>0.795</td><td>0.019</td><td>0.019</td><td>0.000</td><td>0.595</td><td></td><td></td></tr>
+<tr><td>V0</td><td>M20</td><td>1298</td><td>0.000</td><td>-0.007</td><td>0.106</td><td>0.560</td><td>0.039</td><td>-0.094</td><td>0.082</td><td>0.885</td><td>0.08</td><td>-0.82</td><td>0.754</td><td>0.795</td><td>0.008</td><td>0.002</td><td>0.000</td><td>-1.986</td><td></td><td></td></tr>
+<tr><td>C_circ</td><td>C</td><td>1298</td><td>0.000</td><td>0.018</td><td>0.141</td><td>0.954</td><td>0.142</td><td>0.177</td><td>0.198</td><td>0.868</td><td>-0.22</td><td>0.91</td><td>0.823</td><td>–</td><td>0.008</td><td>0.001</td><td>0.006</td><td>3.467</td><td>no</td><td>no</td></tr>
+<tr><td>C_asymcen</td><td>C</td><td>1298</td><td>0.000</td><td>-0.009</td><td>0.161</td><td>0.918</td><td>0.129</td><td>0.103</td><td>0.260</td><td>0.809</td><td>0.19</td><td>0.91</td><td>0.840</td><td>–</td><td>0.008</td><td>0.000</td><td>0.009</td><td>3.261</td><td>no</td><td>no</td></tr>
+<tr><td>C_catcen</td><td>C</td><td>1298</td><td>0.000</td><td>-0.012</td><td>0.144</td><td>0.931</td><td>0.129</td><td>0.101</td><td>0.273</td><td>0.813</td><td>0.21</td><td>0.92</td><td>0.847</td><td>–</td><td>0.006</td><td>0.001</td><td>0.010</td><td>3.271</td><td>no</td><td>no</td></tr>
+<tr><td>C_petrotot</td><td>C</td><td>1298</td><td>0.000</td><td>-0.438</td><td>0.379</td><td>0.766</td><td>0.565</td><td>-0.181</td><td>0.196</td><td>0.860</td><td>0.33</td><td>0.85</td><td>0.777</td><td>–</td><td>0.009</td><td>0.001</td><td>0.000</td><td>2.819</td><td>no</td><td>no</td></tr>
+<tr><td>A_petro</td><td>A</td><td>1298</td><td>0.000</td><td>-0.024</td><td>0.022</td><td>0.916</td><td>0.029</td><td>0.065</td><td>0.059</td><td>0.777</td><td>-0.11</td><td>-0.16</td><td>0.647</td><td>–</td><td>0.103</td><td>0.103</td><td>0.000</td><td>0.097</td><td>no</td><td>no</td></tr>
+<tr><td>A_stampsky</td><td>A</td><td>1298</td><td>0.000</td><td>-0.003</td><td>0.010</td><td>0.939</td><td>0.005</td><td>0.093</td><td>0.062</td><td>0.783</td><td>-0.07</td><td>-0.15</td><td>0.641</td><td>–</td><td>0.139</td><td>0.139</td><td>0.009</td><td>0.097</td><td>no</td><td>no</td></tr>
+<tr><td>A_rmssky</td><td>A</td><td>1298</td><td>0.000</td><td>-0.043</td><td>0.021</td><td>0.916</td><td>0.049</td><td>0.049</td><td>0.057</td><td>0.787</td><td>-0.10</td><td>-0.18</td><td>0.657</td><td>–</td><td>0.117</td><td>0.117</td><td>0.002</td><td>0.098</td><td>no</td><td>pass (auc)</td></tr>
+<tr><td>A_nosky</td><td>A</td><td>1298</td><td>0.000</td><td>0.068</td><td>0.029</td><td>0.924</td><td>0.087</td><td>0.173</td><td>0.076</td><td>0.736</td><td>0.01</td><td>-0.08</td><td>0.592</td><td>–</td><td>0.111</td><td>0.111</td><td>0.000</td><td>0.204</td><td>no</td><td>no (improves qdep; fails a limit)</td></tr>
+<tr><td>A_centroidstart</td><td>A</td><td>1298</td><td>0.000</td><td>-0.001</td><td>0.004</td><td>0.948</td><td>0.002</td><td>0.094</td><td>0.063</td><td>0.783</td><td>-0.08</td><td>-0.14</td><td>0.637</td><td>–</td><td>0.124</td><td>0.124</td><td>0.000</td><td>0.098</td><td>no</td><td>no</td></tr>
+<tr><td>S_rp1</td><td>S</td><td>1298</td><td>0.000</td><td>-0.031</td><td>0.039</td><td>0.793</td><td>0.049</td><td>0.128</td><td>0.039</td><td>0.248</td><td>-0.23</td><td>0.02</td><td>0.604</td><td>–</td><td>0.285</td><td>0.285</td><td>0.000</td><td>0.130</td><td>no</td><td>no (improves qdep,model; fails a limit)</td></tr>
+<tr><td>S_box</td><td>S</td><td>1298</td><td>0.000</td><td>-0.047</td><td>0.053</td><td>0.453</td><td>0.067</td><td>0.111</td><td>0.022</td><td>0.686</td><td>-0.11</td><td>0.10</td><td>0.492</td><td>–</td><td>0.269</td><td>0.263</td><td>0.000</td><td>0.141</td><td>no</td><td>no (improves qdep,model; fails a limit)</td></tr>
+<tr><td>S_deproj</td><td>S</td><td>1298</td><td>0.000</td><td>-0.021</td><td>0.052</td><td>0.319</td><td>0.039</td><td>0.136</td><td>0.040</td><td>0.040</td><td>0.41</td><td>0.04</td><td>0.525</td><td>–</td><td>0.376</td><td>0.376</td><td>0.000</td><td>0.146</td><td>no</td><td>no (improves qdep; fails a limit)</td></tr>
+<tr><td>S_pos</td><td>S</td><td>1298</td><td>0.000</td><td>-0.059</td><td>0.045</td><td>0.811</td><td>0.080</td><td>0.104</td><td>0.028</td><td>0.313</td><td>-0.40</td><td>-0.21</td><td>0.668</td><td>–</td><td>0.184</td><td>0.184</td><td>0.000</td><td>0.116</td><td>no</td><td>no (improves qdep,model; fails a limit)</td></tr>
+<tr><td>S_bkg</td><td>S</td><td>1298</td><td>0.000</td><td>-0.037</td><td>0.046</td><td>0.736</td><td>0.079</td><td>0.120</td><td>0.038</td><td>0.476</td><td>-0.58</td><td>-0.33</td><td>0.737</td><td>–</td><td>0.130</td><td>0.130</td><td>0.008</td><td>0.119</td><td>no</td><td>pass (auc,noise,bias,model)</td></tr>
+<tr><td>S_petro</td><td>S</td><td>1298</td><td>0.000</td><td>0.025</td><td>0.049</td><td>0.758</td><td>0.053</td><td>0.180</td><td>0.053</td><td>0.305</td><td>-0.45</td><td>-0.39</td><td>0.763</td><td>–</td><td>0.192</td><td>0.192</td><td>0.000</td><td>0.170</td><td>no</td><td>pass (auc)</td></tr>
+<tr><td>S_ellcore</td><td>S</td><td>1298</td><td>0.000</td><td>0.021</td><td>0.037</td><td>0.839</td><td>0.033</td><td>0.176</td><td>0.043</td><td>0.361</td><td>-0.55</td><td>-0.11</td><td>0.647</td><td>–</td><td>0.191</td><td>0.191</td><td>0.000</td><td>0.185</td><td>no</td><td>no</td></tr>
+<tr><td>S_core25</td><td>S</td><td>1298</td><td>0.000</td><td>-0.015</td><td>0.056</td><td>0.671</td><td>0.053</td><td>0.153</td><td>0.034</td><td>0.380</td><td>-0.34</td><td>-0.60</td><td>0.806</td><td>–</td><td>0.261</td><td>0.258</td><td>0.000</td><td>0.162</td><td>no</td><td>no (improves qdep,auc; fails a limit)</td></tr>
+<tr><td>S_nochop</td><td>S</td><td>1298</td><td>0.000</td><td>-0.014</td><td>0.034</td><td>0.846</td><td>0.037</td><td>0.143</td><td>0.047</td><td>0.294</td><td>-0.40</td><td>-0.09</td><td>0.645</td><td>–</td><td>0.186</td><td>0.186</td><td>0.000</td><td>0.136</td><td>no</td><td>no (improves qdep,model; fails a limit)</td></tr>
+<tr><td>S_ownimg</td><td>S</td><td>1298</td><td>0.000</td><td>0.012</td><td>0.041</td><td>0.806</td><td>0.032</td><td>0.171</td><td>0.039</td><td>0.376</td><td>-0.47</td><td>-0.26</td><td>0.695</td><td>–</td><td>0.225</td><td>0.225</td><td>0.000</td><td>0.182</td><td>no</td><td>pass (auc)</td></tr>
+<tr><td>A_subpix</td><td>A</td><td>1298</td><td>0.000</td><td>-0.053</td><td>0.059</td><td>0.814</td><td>0.102</td><td>0.036</td><td>0.024</td><td>0.917</td><td>0.06</td><td>-0.52</td><td>0.797</td><td>–</td><td>0.103</td><td>0.103</td><td>0.000</td><td>0.014</td><td>no</td><td>pass (auc,model)</td></tr>
+<tr><td>S_stm</td><td>S</td><td>1298</td><td>0.000</td><td>-0.148</td><td>0.052</td><td>0.688</td><td>0.190</td><td>0.014</td><td>0.028</td><td>0.420</td><td>-0.53</td><td>-0.66</td><td>0.816</td><td>–</td><td>0.092</td><td>0.092</td><td>0.005</td><td>0.018</td><td>no</td><td>pass (auc,noise,bias,model)</td></tr>
+<tr><td>COMB</td><td>A</td><td>1298</td><td>0.000</td><td>-0.053</td><td>0.059</td><td>0.814</td><td>0.102</td><td>0.036</td><td>0.024</td><td>0.917</td><td>0.06</td><td>-0.52</td><td>0.797</td><td>–</td><td>0.103</td><td>0.103</td><td>0.000</td><td>0.014</td><td>no</td><td>pass (auc,model)</td></tr>
+<tr><td>COMB</td><td>S</td><td>1298</td><td>0.000</td><td>-0.037</td><td>0.046</td><td>0.736</td><td>0.079</td><td>0.120</td><td>0.038</td><td>0.476</td><td>-0.58</td><td>-0.33</td><td>0.737</td><td>–</td><td>0.130</td><td>0.130</td><td>0.008</td><td>0.119</td><td>no</td><td>pass (auc,noise,bias,model)</td></tr>
+<tr><td>COMB</td><td>Gini</td><td>1298</td><td>0.000</td><td>0.055</td><td>0.089</td><td>0.073</td><td>0.085</td><td>0.140</td><td>0.069</td><td>0.470</td><td>-0.25</td><td>0.53</td><td>0.771</td><td>0.813</td><td>0.028</td><td>0.028</td><td>0.000</td><td>0.739</td><td>no</td><td>no</td></tr>
+<tr><td>GM_segment</td><td>Gini</td><td>1298</td><td>0.000</td><td>0.055</td><td>0.089</td><td>0.073</td><td>0.085</td><td>0.140</td><td>0.069</td><td>0.470</td><td>-0.25</td><td>0.53</td><td>0.771</td><td>0.754</td><td>0.028</td><td>0.028</td><td>0.000</td><td>0.739</td><td>no</td><td>no</td></tr>
+<tr><td>GM_segment</td><td>M20</td><td>1298</td><td>0.000</td><td>0.131</td><td>0.344</td><td>0.326</td><td>0.281</td><td>0.098</td><td>0.284</td><td>0.521</td><td>0.04</td><td>-0.36</td><td>0.605</td><td>0.754</td><td>0.006</td><td>0.000</td><td>0.000</td><td>-1.910</td><td>no</td><td>no (improves noise; fails a limit)</td></tr>
+<tr><td>GM_lotz</td><td>Gini</td><td>1298</td><td>0.000</td><td>-0.083</td><td>0.059</td><td>0.285</td><td>0.136</td><td>0.000</td><td>0.000</td><td>1.000</td><td>-0.15</td><td>0.77</td><td>0.748</td><td>0.768</td><td>0.023</td><td>0.009</td><td>0.000</td><td>0.542</td><td>no</td><td>no</td></tr>
+<tr><td>GM_lotz</td><td>M20</td><td>1298</td><td>0.000</td><td>0.090</td><td>0.140</td><td>0.525</td><td>0.120</td><td>0.001</td><td>0.053</td><td>0.931</td><td>0.06</td><td>-0.74</td><td>0.710</td><td>0.768</td><td>0.019</td><td>0.001</td><td>0.000</td><td>-1.914</td><td>no</td><td>no</td></tr>
+<tr><td>M20_mtot</td><td>M20</td><td>1298</td><td>0.000</td><td>-0.005</td><td>0.072</td><td>0.594</td><td>0.048</td><td>-0.097</td><td>0.070</td><td>0.961</td><td>0.09</td><td>-0.86</td><td>0.768</td><td>0.810</td><td>0.008</td><td>0.002</td><td>0.000</td><td>-2.051</td><td>no</td><td>pass (auc)</td></tr>
+<tr><td>M20_incl</td><td>M20</td><td>1298</td><td>0.000</td><td>0.015</td><td>0.125</td><td>0.555</td><td>0.039</td><td>-0.062</td><td>0.071</td><td>0.891</td><td>0.06</td><td>-0.79</td><td>0.738</td><td>0.790</td><td>0.008</td><td>0.002</td><td>0.000</td><td>-1.932</td><td>no</td><td>no</td></tr>
+<tr><td>statmorph</td><td>C</td><td>1251</td><td>0.036</td><td>-0.190</td><td>0.251</td><td>0.827</td><td>0.359</td><td>–</td><td>–</td><td>–</td><td>-0.17</td><td>0.81</td><td>0.747</td><td>–</td><td>0.006</td><td>0.000</td><td>0.000</td><td>3.090</td><td></td><td></td></tr>
+<tr><td>statmorph</td><td>A</td><td>1251</td><td>0.036</td><td>-0.105</td><td>0.069</td><td>0.772</td><td>0.150</td><td>–</td><td>–</td><td>–</td><td>0.04</td><td>-0.60</td><td>0.832</td><td>–</td><td>0.120</td><td>0.115</td><td>0.018</td><td>0.000</td><td></td><td></td></tr>
+<tr><td>statmorph</td><td>S</td><td>1251</td><td>0.036</td><td>-0.154</td><td>0.058</td><td>0.284</td><td>0.189</td><td>–</td><td>–</td><td>–</td><td>-0.18</td><td>-0.21</td><td>0.649</td><td>–</td><td>0.110</td><td>0.098</td><td>0.034</td><td>0.009</td><td></td><td></td></tr>
+<tr><td>statmorph</td><td>Gini</td><td>1251</td><td>0.036</td><td>-0.083</td><td>0.059</td><td>0.271</td><td>0.136</td><td>–</td><td>–</td><td>–</td><td>-0.13</td><td>0.77</td><td>0.750</td><td>0.769</td><td>0.024</td><td>0.009</td><td>0.000</td><td>0.542</td><td></td><td></td></tr>
+<tr><td>statmorph</td><td>M20</td><td>1251</td><td>0.036</td><td>0.077</td><td>0.120</td><td>0.572</td><td>0.107</td><td>–</td><td>–</td><td>–</td><td>-0.02</td><td>-0.78</td><td>0.732</td><td>0.769</td><td>0.014</td><td>0.003</td><td>0.000</td><td>-1.874</td><td></td><td></td></tr>
+</table>
+<h3>6c. Hold-out confirmation of the development choices (pre-registered)</h3><table><tr><th>variant</th><th>statistic</th><th>confirmed on the hold-out</th></tr><tr><td>A_subpix</td><td>A</td><td>yes</td></tr><tr><td>S_bkg</td><td>S</td><td>yes</td></tr><tr><td>GM_segment</td><td>Gini</td><td>no</td></tr><tr><td>COMB</td><td>A</td><td>yes</td></tr><tr><td>COMB</td><td>S</td><td>yes</td></tr><tr><td>COMB</td><td>Gini</td><td>no</td></tr></table>
+<h2 id="s6">7. Recommendation</h2>
+<div class="step"><p><b>Goal "measure correctly"</b>. Changes to <code>src/ehive/nonparam.py</code>:</p><ol>
+<li><b>A, adopt.</b> In <code>asymmetry()</code>, after the integer steepest descent, refine the centre continuously. Rotate the cluster image and its footprint by 180° about (x<sub>c</sub>, y<sub>c</sub>) as a pixel flip about
+(⌊x<sub>c</sub>⌋, ⌊y<sub>c</sub>⌋) followed by a bilinear shift of (2 frac x<sub>c</sub>, 2 frac y<sub>c</sub>), and minimise with Nelder–Mead. In the noise term, use √(1 + f) instead of √2 for pixels in both footprints,
+where f = ((1 − d<sub>x</sub>)² + d<sub>x</sub>²)((1 − d<sub>y</sub>)² + d<sub>y</sub>²) is the interpolation's variance factor. Reference implementation: <code>asym_subpix</code> in
+<code>scripts/npvar.py</code>. Expected effect (hold-out):
+AUC 0.637 → 0.797; r with statmorph 0.78 → 0.92 (NMAD 0.063 → 0.024);
+ρ(A, n) -0.14 → -0.52 (statmorph -0.60); smooth-model A 0.098 → 0.014.
+A falls by a median 0.04, by up to about 0.3 for compact galaxies. The cost: A no longer matches MER (median -0.053, r 0.81).
+About 1 s more per object for large segments (unoptimised).</li>
+<li><b>S, adopt the noise term</b> (MER Eqs. 9–12 as written). Build a white-noise map with the tile σ on the same footprint and pass it through the same chop, blur and sum.
+Subtract its sum (the mean of three seeded realisations, or the analytic expectation). Expected effect (hold-out): AUC 0.682 → 0.737;
+noise sensitivity 0.219 → 0.130; S falls by a median 0.05.
+<b>Next step, not yet adopted:</b> also blur before excluding the core, and keep only positive residuals (S_stm). On the hold-out this removes the smooth-profile floor
+(0.119 → 0.018) and gives AUC 0.816 and r with statmorph 0.42.
+It was declared exploratory before the hold-out, so it should get its own pre-registered test (for example on the next run's sample) before it goes into <code>src/</code>.</li>
+<li><b>C: no change.</b> No variant passed. The edge-on deficit is a PSF effect in elliptical apertures; circular apertures over-correct low-n discs (models). If a q-independent C is
+needed, it has to be PSF-aware (for example measured on a PSF-deconvolved model profile); this was not tested here.</li>
+<li><b>Gini: no change.</b> The whole-segment Gini failed on the hold-out. The current Gini tracks n (ρ +0.74) and statmorph (r 0.82).</li>
+<li><b>M20: no change under the rule.</b> The centre that minimises M<sub>tot</sub> is what MER's paper and Lotz et al. define. It agrees better with statmorph (r 0.89 → 0.96)
+and with MER per object (NMAD 0.106 → 0.072). It missed the development AUC threshold by 0.0005 and passes on the hold-out.
+It is a one-line definitional fix (<code>m20_values</code> centre = flux-weighted centroid of the ROI) for the owner to decide on.</li></ol>
+<p><b>Goal "match MER"</b>. Keep <code>src/ehive/nonparam.py</code> as it is. No variant met the rule for any statistic. C and A match object by object, and A matches
+precisely because both codes share the integer-centre floor. Gini, M20 and S cannot be matched from any public definition (also the earlier conclusion). Circular apertures for C improve
+the per-object match to MER (hold-out r 0.925 → 0.954, NMAD 0.152 → 0.141)
+but shift the high-n bin (BINMAX 0.105 → 0.142), so they fail the declared rule.</p>
+<p><b>Both goals cannot be served by one set of numbers.</b> For A and S, being correct means moving away from MER. A practical answer is to store both: the MER-compatible
+values for catalogue comparison, and the corrected A and S for science.</p></div>
+
+<h2 id="leads">8. The five leads, checked</h2><ol>
+<li><b>Deblended neighbour mask cuts galaxies.</b> True for the Sérsic fit, but it does not reach the non-parametric statistics: <code>run_morph_test._measure_one</code> passes MER's segmentation map
+to <code>measure_nonparametric</code>, and <code>morph.fit_mask</code> is used only by the fit. MER's own segments keep galaxies whole. Other segments hold more than 10 % of the target's flux within 2a for 10 of 2,000
+galaxies (Figure 78a). Not a cause here.</li>
+<li><b>C about 0.5 low for edge-on discs.</b> Confirmed (Figure 11). Cause: PSF broadening of the minor axis in elliptical apertures (models, Figure 14). MER, like statmorph, behaves like circular apertures at low q.
+Circular apertures fix the real-data q-trend but over-correct low-n models and fail the rule.</li>
+<li><b>S anticorrelates with q.</b> Confirmed (QDEP -0.40 / -0.47). Cause: S of a smooth profile rises steeply at low q in our definition (Figure 14). It is a geometric floor,
+not structure. S_pos and S_stm reduce it; no variant removes it at q &lt; 0.3.</li>
+<li><b>MER's Gini is high for low-n discs; ours separates Zoobot classes better.</b> Confirmed, and statmorph sides with ours: r(ours, statmorph) 0.81, r(MER, statmorph) 0.27;
+hold-out AUC of Gini alone: ours 0.784, statmorph 0.750, MER 0.521. "Match MER" and "correct" are different goals for Gini.</li>
+<li><b>rms map overstates the noise; catalogue centre off the peak in x.</b> The sky NMAD is 0.663 × the rms map (confirmed). Our A uses the sky NMAD, not the rms map, so it is unaffected;
+using the rms map would bias A by about −0.045 (A_rmssky). The catalogue position sits +0.000 px from the flux centroid in x and -0.044 px from the brightest pixel.
+That is negligible: A's descent and every other statistic use their own centres (C_catcen, A_centroidstart change nothing). The real centre issue is different: it is the integer rotation centre of A.</li></ol>
+<figure id="s5_leads"><img src="figures/s5_leads.png" alt="Leads 1 and 5. (a) Flux of other MER segments within 2a of the target, relative "><figcaption><b>Figure 78.</b> Leads 1 and 5. (a) Flux of other MER segments within 2a of the target, relative to the target's flux, against size (values of 0 are drawn at 10<sup>−4</sup>). (b) Catalogue position minus segment flux centroid. (c) Catalogue position minus brightest pixel: spread uniformly over ±0.5 px, as expected for sub-pixel centres. (d) Sky NMAD of each stamp over the median rms map on its sky pixels.</figcaption></figure>
+
+<h2 id="unexpl">9. What stays unexplained, and limits of this study</h2><ul>
+<li>MER's Gini (high for low-n discs; r 0.23 with ours, 0.27 with statmorph), MER's M20 tail to −1, and MER's S per object (r 0.79, with a hold-out AUC of 0.474).
+MER's code is not public, and no public definition tested here or earlier reproduces them.</li>
+<li>With a sub-pixel centre our A remains +0.036 above statmorph (hold-out median). Candidates, not separated here: segment footprint against a circular aperture, and the analytic noise term against statmorph's sky box.
+Adding noise raises A by about 0.1 of its population spread in every implementation, statmorph included (NOISE/BIAS ≈ 0.10–0.13): the noise correction is approximate for pixels near the noise level.</li>
+<li>S at q &lt; 0.3 keeps a geometric floor even in S_stm (models: about 0.1–0.18 at q = 0.15).</li>
+<li>C: no aperture convention tested is independent of q under the PSF. A PSF-aware C was not tested.</li>
+<li>The smooth models use white noise; the mosaics have correlated noise (sky NMAD = 0.66 × rms). Noise-related numbers (NOISE, BIAS, the smooth-model values with noise) are therefore approximate.</li>
+<li>Robustness rests on 40 + 40 galaxies, and the smooth-model test on 150 + 150. The stamp test cut only to 60 %. The 19 capped stamps were not studied separately.</li>
+<li>Zoobot labels are themselves model predictions; AUC measures agreement with them, not truth.</li>
+<li>The tie-break between several passing variants was not in the original rule. It was added (and recorded) after the development numbers and before the hold-out.
+The first robustness run under-corrected the noise terms and was redone before any decision (both recorded in the pre-registration addendum).</li></ul>
+<p>Scripts: <code>scripts/</code> (common.py, npvar.py, smref.py, synthlib.py, s0–s8, f1–f6, metrics.py, build_page.py). Data: <code>data/</code> (split.json, preregistration.txt, statmorph.parquet,
+variants.parquet, synth*.parquet, robust*.parquet, dev/holdout metrics and decisions, s2_comparisons.csv, fragment.parquet). 78 figures.</p>
+</body></html>

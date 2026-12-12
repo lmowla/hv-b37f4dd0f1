@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Smoothness with a shape-matched blur: a pre-registered test</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css">
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a class="here" aria-current="page" href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a></nav><!--/ehive-nav-->
+<h1>Smoothness with a shape-matched blur, and a model-subtracted clumpiness: a pre-registered test</h1>
+<p>The goal is an S that measures clumpiness, for use in a galaxy classifier. The adopted S (<code>S_bkg</code>) mostly measures the light profile and the shape.
+Its median is 0.141, against statmorph's 0.026; it anticorrelates with axis ratio; and the earlier test found its smooth-model floor at 0.86 × the real S.
+This page tests three candidates under a rule written before any candidate was computed
+(<a href="data/preregistration.txt">data/preregistration.txt</a>). The rule was tuned on a 600-galaxy development set and applied once on a 1,400-galaxy hold-out.
+<code>src/ehive/nonparam.py</code> is not changed. Every number below is read from the tables in <code>data/</code>.</p>
+
+<nav><a href="#summary">Summary</a> <a href="#defs">1. Candidates</a> <a href="#steps">2. Step by step</a> <a href="#design">3. Test design</a>
+<a href="#floor">4. Floor</a> <a href="#q">5. Axis ratio</a> <a href="#inj">6. Injection</a> <a href="#roc">7. ROC</a> <a href="#rob">8. Robustness</a>
+<a href="#montage">9. Montages</a> <a href="#cmp">10. statmorph, MER</a> <a href="#decision">11. Decision</a> <a href="#rec">12. Recommendation</a>
+<a href="#wrong">13. What is still wrong</a> <a href="#repro">14. Reproduction</a></nav>
+
+<h2 id="summary">Summary</h2>
+<div class="warn"><b>Outcome under the pre-registered rule: E1 REJECT, E2 REJECT, E3 REJECT.</b>
+All three are rejected on the clump-injection test, which carries the most weight. Each recovers only 17–22 % of the injected clump flux on real smooth galaxies,
+below the reject limit of 25 %, and E1's response is also not monotonic for 26 % of galaxies. The development set had already shown that no
+blur-and-subtract statistic reaches the slope of 0.5–1.5 that the rule expected (Section 6). That was recorded before the hold-out, and the rule was not changed.
+By the same rule, the adopted <code>S_bkg</code> and the earlier <code>S_stm</code> would also be rejected: their slopes are 0.29 and 0.23, and they are monotonic for only 55 % and 61 % of galaxies.</div>
+
+<table>
+<tr><th>hold-out</th><th>S_bkg (adopted)</th><th>S_stm</th><th>E1 elliptical kernel</th><th>E2 + elliptical aperture</th><th>E3 model-subtracted</th></tr>
+<tr><td>FLOOR: model S / real S, sky-shaped noise (N 200)</td><td>0.81</td><td>0.58</td><td>0.30</td><td>0.06</td><td><b>0.05</b></td></tr>
+<tr><td>FLOOR, noiseless models</td><td>1.03</td><td>0.93</td><td>0.80</td><td>0.71</td><td><b>0.00</b></td></tr>
+<tr><td>ρ(S, q) on smooth models (N 200)</td><td>−0.75</td><td>−0.75</td><td><b>−0.05</b></td><td>−0.31</td><td>+0.11</td></tr>
+<tr><td>ρ(S, MER q) on real galaxies (N 1,398)</td><td>−0.62</td><td>−0.50</td><td><b>−0.03</b></td><td>−0.18</td><td>−0.07</td></tr>
+<tr><td>injection slope, real smooth / models</td><td>0.29 / 0.32</td><td>0.23 / 0.21</td><td>0.17 / 0.20</td><td>0.19 / 0.23</td><td>0.22 / <b>0.34</b></td></tr>
+<tr><td>monotonic in clump flux, real / models</td><td>0.55 / 0.66</td><td>0.61 / 0.70</td><td>0.74 / 0.82</td><td>0.84 / 0.86</td><td><b>0.89 / 1.00</b></td></tr>
+<tr><td>CLUMP_AUC, 5 % clumps vs none (N 200)</td><td>0.61</td><td>0.63</td><td>0.68</td><td><b>0.74</b></td><td>0.71</td></tr>
+<tr><td>AUC, Zoobot featured vs smooth (611 / 351)</td><td>0.74</td><td>0.81</td><td>0.81</td><td>0.83</td><td><b>0.89</b></td></tr>
+<tr><td>PSF +20 %: median |ΔS| / std (N 60)</td><td>0.055</td><td>0.041</td><td>0.057</td><td>0.060</td><td>0.117</td></tr>
+<tr><td>NaN rate (all 2,000)</td><td>0 %</td><td>0 %</td><td>0 %</td><td>0.1 %</td><td>6.0 % (no converged fit)</td></tr>
+<tr><td>outcome</td><td>–</td><td>–</td><td>REJECT</td><td>REJECT</td><td>REJECT</td></tr>
+</table>
+<p>What the test does show:</p>
+<ul>
+<li><b>The geometry hypothesis is right.</b> Matching the blur to the galaxy's observed shape removes the dependence on axis ratio. E1, which changes only the kernel's shape (and narrows it), takes ρ(S, q) on smooth models from −0.75 to −0.05, and on real galaxies from −0.62 to −0.03.</li>
+<li><b>The shape-matched kernel does not lower the floor.</b> E1's lower floor comes from its narrower kernel (w = 0.07 against S_stm's 0.10). At equal width, E1's development floor is 0.48 against S_stm's 0.49 (<a href="data/dev_tuning.csv">dev_tuning.csv</a>).
+On noiseless models the floor stays at 0.80 (E1) and 0.71 (E2). Their low floors with noise come largely from the noise term over-subtracting, and E2 is negative for 13 % of real galaxies.</li>
+<li><b>E3 behaves most like a clumpiness measure.</b> Its floor is zero by construction on noiseless models and 0.05 with noise. It has no q-dependence (ρ +0.11 on models, −0.07 on real galaxies; QRANGE −0.03 std), it responds monotonically on 89 % / 100 % of galaxies, and it reaches the best featured AUC (0.89). Its montage rises from smooth to clumpy (Figure 15).
+Against that: it is the most sensitive to the PSF (0.117 std, above the 0.088 limit), it needs a converged Sérsic fit (6 % have none), and a re-fit absorbs about half of the clump flux.</li>
+</ul>
+
+<h2 id="defs">1. The candidates</h2>
+<p>All three start from statmorph-style S_stm: the image is blurred before the core is left out, only positive residuals count, and the same statistic on noise maps is subtracted.
+The noise maps in E1–E3 are <i>sky-shaped</i>: white noise convolved with a 3 × 3 kernel that matches the stamp's own sky autocorrelation.
+The measured lag-1 correlation is 0.235 on the median stamp, and 0.21–0.27 for 90 % of the 2,000. White-noise maps with the same σ carry more high-frequency power than the real noise.
+For attribution, <code>S_stm_c</code> is S_stm with this noise term. It differs from S_stm by at most 0.02 in every measure, so the noise model explains none of the differences below.</p>
+<div class="step"><b>E1</b>. S_stm with an elliptical Gaussian kernel. The kernel has σ<sub>major</sub> = w·Rp<sub>ell</sub> and σ<sub>minor</sub> = q·σ<sub>major</sub>, and is pixel-integrated, so σ<sub>minor</sub> &lt; 1 px is allowed.
+Rp<sub>ell</sub> is 1.5 × the elliptical Petrosian semi-major radius. The pixel set (the MER segment minus a circular core of 0.1 Rp) is S_stm's. Chosen on the development set: w = 0.07, with q and the angle from the image moments.</div>
+<div class="step"><b>E2</b>. E1, with the residual summed in an elliptical aperture (a ≤ Rp<sub>ell</sub>) on the own image, sky included. The core is an elliptical mask (0.1 Rp<sub>ell</sub>).
+The blur is a normalised convolution, so masked neighbours and the segment edge leave no edge residual. Chosen: w = 0.07, with q and the angle from the Sérsic fit.</div>
+<div class="step"><b>E3</b>. Model-subtracted clumpiness. The PSF-convolved AstroPhot Sérsic model (the pipeline's fit, rendered over the whole stamp) is subtracted.
+The residual is high-pass filtered with a shape-matched kernel (σ<sub>major</sub> = 0.10 Rp<sub>ell</sub>) to remove large-scale fit mismatch such as a bulge plus a disc.
+Pixels count where the 1 px-smoothed residual exceeds 2 σ of the same quantity on the noise maps, with the mask dilated by 1 px.
+E3 is the positive high-pass flux there, minus the same on the noise maps, as a fraction of the segment flux. Wherever the image is not the stored galaxy, the model is a <i>new</i> fit by the pipeline's own fitter, so E3 is never given the true model.</div>
+
+<h2 id="steps">2. Each definition, step by step</h2>
+<p>Five development galaxies were chosen by fixed catalogue criteria, without using any S value (<code>scripts/f1_examples.py</code>).
+Rows: S_stm (circular), E1, E2, E3. Columns: the image with the counted pixel set R (green); the kernel; the blurred image (for E3, the model plus the low-pass of I − M);
+the signed residual, on a diverging map centred on zero at ±6 σ<sub>sky</sub>; and the pixels counted, max(residual, 0) in R, inside E3's significance mask.</p>
+<figure><img src="figures/f1_example_1.png" alt="face-on disc"><figcaption>Figure 1. Face-on disc. Every statistic counts the spiral arms. E1's kernel is nearly round here, so it differs from S_stm mainly in its smaller width.</figcaption></figure>
+<figure><img src="figures/f1_example_2.png" alt="inclined disc"><figcaption>Figure 2. Inclined disc (MER q 0.43) with a companion in its segment. With the elongated kernel, the ridge along the minor axis that S_stm counts (0.098) largely goes, and the arms remain (E1 0.039). E3 (0.066) counts the arms and the companion's knot.</figcaption></figure>
+<figure><img src="figures/f1_example_3.png" alt="edge-on disc"><figcaption>Figure 3. Edge-on disc (MER q 0.23). With the round kernel (row 1), S_stm counts a bright ridge along the whole midplane: the geometry residual this test is about. The shape-matched kernel removes it (E1 0.016 against S_stm 0.083). E3 counts what is left after the model: dust-lane and knot structure.</figcaption></figure>
+<figure><img src="figures/f1_example_4.png" alt="clumpy galaxy"><figcaption>Figure 4. Clumpy, irregular galaxy. E3 isolates the clumps best and gives the highest value (0.061). E2's normalised blur and its aperture include sky, so its noise term is larger (0.037) and its value lower.</figcaption></figure>
+<figure><img src="figures/f1_example_5.png" alt="smooth early-type"><figcaption>Figure 5. Smooth early-type galaxy (n 4.6). S_stm and E1 give 0.004, E2 −0.007 and E3 0.007. S_bkg gives 0.099, close to the sample median: its profile floor.</figcaption></figure>
+
+<h2 id="design">3. Test design</h2>
+<ul>
+<li><b>Split</b> (seed 71211): 600 development, 1,400 hold-out. No galaxy is fresh: the investigation and the nonparam fix measured all 2,000, and saw their Zoobot labels with S variants, including the earlier anisotropic kernel S_deproj, which reversed the q-trend.
+The new evidence comes from new models, new injected clumps and new noise. Overlap with earlier model sets: 70 of the 200 hold-out models (<a href="data/p1_sets.log">p1_sets.log</a>).</li>
+<li><b>Smooth models</b> (M_hold, N 200): each galaxy's own AstroPhot fit, rendered with its own PSF on its own stamp grid. The rendering matches the stored AstroPhot models to 0.02–0.16 % (L1) on ten development galaxies.
+Three versions: noiseless, white noise, and sky-shaped noise. The segment is detected on the sky-shaped version.</li>
+<li><b>Injection</b>: five PSF-convolved clumps (σ 0.8 px) at 0.15–0.5 Rp<sub>ell</sub>, together a fraction f ∈ {0, 0.02, 0.05, 0.10, 0.20} of the segment flux.
+They are added to 200 real Zoobot-smooth hold-out galaxies (INJ_R) and to the 200 models (INJ_M). E3 re-fits every image: 2,400 AstroPhot fits in all.</li>
+<li><b>Robustness</b> (R_hold, N 60): added sky-shaped noise (3 draws), the central 60 % of the stamp, and the image convolved with a Gaussian of σ 0.5 px (PSF FWHM about +20 %; E3 re-fits with the broadened PSF).</li>
+<li><b>Labels</b>: Zoobot featured fraction above 0.5 against below 0.5. The catalogue's clump, peculiar and lopsided columns are empty for all 2,000 galaxies, so <b>no clumpy-specific label exists</b> here.
+"Featured" includes spiral arms and bars, and the earlier spiral-arm measure pointed the wrong way. So the AUC is a weak check, not evidence of clump sensitivity.</li>
+</ul>
+<p>Development tuning (<a href="data/dev_tuning.csv">dev_tuning.csv</a>, <a href="data/p3_tune.log">p3_tune.log</a>). For E1 and E2, the narrowest width on the grid (w = 0.07) won for both.
+The optimum may therefore lie below the grid. The grid was fixed in advance and was not extended.</p>
+
+<h2 id="floor">4. Smooth-model floor</h2>
+<figure><img src="figures/f2_floor.png" alt="floor scatter"><figcaption>Figure 6. The S of each galaxy's smooth model against the S of the galaxy itself (hold-out, N 200; dashed: 1:1).
+Coloured points: models with sky-shaped noise. Grey points: noiseless models. For S_bkg the models sit near the 1:1 line: its S is mostly the profile. For E3 they sit at zero.
+For E1 and E2 the noiseless models (grey) remain well above zero.</figcaption></figure>
+<figure><img src="figures/f2_floor_bars.png" alt="floor bars"><figcaption>Figure 7. The floor ratio for each noise model. For E1 and E2, the gap between the noiseless and the noisy floor is the noise term over-subtracting: subtracting the noise maps' positive residual, which on a real image adds in quadrature to a residual that is not zero, removes more than the noise contributed.
+Only E3 is near zero without noise.</figcaption></figure>
+
+<h2 id="q">5. Dependence on axis ratio</h2>
+<figure><img src="figures/f3_qmodels.png" alt="q on models"><figcaption>Figure 8. Top: S against the fitted q of the 200 smooth models (sky-shaped noise; line: binned median). Bottom: the noisy model grid (n 1, 2, 4; R<sub>e</sub> 5 and 12 px).
+QRANGE is S(q 0.2) − S(q 1), in units of the hold-out spread of each statistic. Before: S_bkg and S_stm rise steeply below q ≈ 0.5. After: E1 and E3 are flat (ρ −0.05, +0.11; QRANGE +0.40 and −0.03).
+E2 retains part of the trend (ρ −0.31).</figcaption></figure>
+<figure><img src="figures/f3_qreal.png" alt="q on real"><figcaption>Figure 9. S against MER q on the hold-out galaxies with flag 0 (N 1,398; band: 16–84 %). On real galaxies, ρ goes from −0.62 (S_bkg) to −0.03 (E1) and −0.07 (E3).</figcaption></figure>
+
+<h2 id="inj">6. Clump recovery by injection (most weight)</h2>
+<figure><img src="figures/f4_injection_example.png" alt="injection example"><figcaption>Figure 10. One INJ_R galaxy at f = 0, 0.05 and 0.20 (circles: clump positions). Every candidate picks the clumps up. The counted flux per clump is a fraction of the clump's flux, because the blurred clump is subtracted from itself.</figcaption></figure>
+<figure><img src="figures/f4_injection.png" alt="injection response"><figcaption>Figure 11. S(f) − S(0) against the injected fraction φ. Top: real smooth galaxies (INJ_R, N 200). Bottom: smooth models (INJ_M, N 200). Black: median; band: 16–84 %; dashed: 1:1.
+All statistics respond far below 1:1. Slopes are medians over galaxies of a fit through the origin. "Monotonic" is the fraction of galaxies whose S rises at every step of f.
+E3 is the most monotonic (0.89 real, 1.00 models), and S_bkg the least (0.55, 0.66).</figcaption></figure>
+<figure><img src="figures/f4_strata.png" alt="strata"><figcaption>Figure 12. Median slope by tercile of size (Rp<sub>ell</sub>), axis ratio and S/N (INJ_R + INJ_M). The response depends on q and S/N for S_bkg and S_stm, and hardly at all for E1–E3.
+For every statistic the response roughly triples from small to large galaxies (E3: 0.17 → 0.44; E1: 0.09 → 0.30). The kernel scales with the galaxy, so for a small galaxy it is not much wider than a clump, and it captures less of the clump's flux.
+This size effect fails criterion I3 for every statistic. Table: <a href="data/strata.csv">strata.csv</a>.</figcaption></figure>
+<div class="step"><b>Why the slope is well below 1</b> (dev diagnostic, before the hold-out: <a href="data/d1_slope_diag.log">d1_slope_diag.log</a>).
+A lone PSF-sized clump keeps 0.25, 0.39, 0.51 and 0.67 of its flux as positive residual for kernel σ of 1, 1.5, 2 and 3 px. On noiseless models with the true model and no re-fit, the slopes are E1 0.26, E2 0.27 and E3 0.45.
+For E3, the re-fit lowers this to about 0.2 on the development set, because the Sérsic model absorbs part of the clump light. So none of these statistics measures the clump flux fraction itself.
+At best each measures a size-dependent fraction of it.</div>
+
+<h2 id="roc">7. ROC curves</h2>
+<figure><img src="figures/f5_roc.png" alt="ROC"><figcaption>Figure 13. Left: Zoobot featured (N 611) against smooth (N 351), hold-out flag 0. E3 has an AUC of 0.894, against 0.743 for S_bkg; read it with the caveat in Section 3.
+Right: CLUMP_AUC, the same 200 real smooth galaxies with 5 % clumps against without, unpaired, so the galaxy-to-galaxy scatter of S acts as the nuisance it is in a classifier.
+E2 0.737 and E3 0.709, against S_bkg 0.612. At 2 % clumps no statistic exceeds 0.58 (<a href="data/results.csv">results.csv</a>, column clump_auc_02).</figcaption></figure>
+
+<h2 id="rob">8. Robustness</h2>
+<figure><img src="figures/f6_robust.png" alt="robustness"><figcaption>Figure 14. Left: median |ΔS| in units of each statistic's hold-out standard deviation (N 60; noise: 180 pairs). E3 is the least sensitive to added noise (0.050, against S_bkg's 0.137).
+It is the most sensitive to the PSF (0.117, above the adopt limit of 0.088 = 1.25 × S_bkg + 0.02) and to the stamp cut (0.021, inside the limit of 0.027).
+Right: the PSF test per galaxy. When the PSF broadens, E3 falls for all 55 galaxies that have a fit (median ΔS −0.0028). That is a systematic shift, not scatter.
+NaN rate over the 2,000: S_bkg, S_stm and E1 0 %; E2 0.1 % (2 galaxies); E3 6.0 %, all without a converged fit (120 of 2,000), and 0 % given a fit.</figcaption></figure>
+
+<h2 id="montage">9. Montages ordered by S</h2>
+<p>Thirty hold-out flag-0 galaxies at evenly spaced ranks, from low S (top left) to high S (bottom right). Use these to judge by eye whether high S means clumpy.</p>
+<figure><img src="figures/f8_montage_E3.png" alt="montage E3"><figcaption>Figure 15. E3. The low end is smooth, round and concentrated. The high end is spirals with knots and clumpy discs, and rank 1,315 (0.213) is a clumpy, disturbed system.
+The edge-on disc at rank 907 sits in the middle. This is the clearest ordering of the four.</figcaption></figure>
+<figure><img src="figures/f8_montage_E1.png" alt="montage E1"><figcaption>Figure 16. E1. Edge-on discs no longer dominate the high end (compare Figure 18). Rank 1,398 (0.235) is a saturated star with diffraction spikes inside a flag-0 MER segment, an artefact that every statistic ranks high.</figcaption></figure>
+<figure><img src="figures/f8_montage_E2.png" alt="montage E2"><figcaption>Figure 17. E2. The low end holds negative values: 13 % of real galaxies are below 0, from the noise term's over-subtraction. Edge-on discs still reach the upper ranks (ranks 915, 1,107 and 1,300), in line with its ρ(S, q) of −0.31 on models. The top rank is the same saturated star.</figcaption></figure>
+<figure><img src="figures/f8_montage_S_bkg.png" alt="montage S_bkg"><figcaption>Figure 18. S_bkg, the adopted S, for reference. Its high end is dominated by edge-on and inclined discs (q 0.24–0.47): geometry, not clumps. The top rank is a satellite trail in a MER segment.</figcaption></figure>
+
+<h2 id="cmp">10. Against statmorph and MER (reference only)</h2>
+<figure><img src="figures/f7_compare.png" alt="compare"><figcaption>Figure 19. Ours against statmorph (flag ≤ 1, N 1,350; E3 1,270) and MER (N 1,398; E3 1,315), hold-out flag 0, with the 1:1 line, median Δ and NMAD.
+The medians of E1 and E3 match statmorph's (Δ −0.001, +0.014), but their per-object correlation is low (r 0.28 and 0.17; S_bkg 0.47). All the candidates move far from MER (Δ −0.15 to −0.17; r 0.25–0.36, against 0.72 for S_bkg).
+Neither reference is a clumpiness truth: statmorph's S has the same circular-kernel geometry floor, and MER's S has the old floor.</figcaption></figure>
+
+<h2 id="decision">11. Decision table</h2>
+<p>Applied once by <code>scripts/p5_decide.py</code>. Output: <a href="data/decision.txt">data/decision.txt</a>, <a href="data/results.csv">data/results.csv</a>. ✓ = criterion met.</p>
+<table>
+<tr><th>criterion (adopt needs all)</th><th>E1</th><th>E2</th><th>E3</th></tr>
+<tr><td>I1 slope in [0.5, 1.5], real and models</td><td>✗ 0.17 / 0.20</td><td>✗ 0.19 / 0.23</td><td>✗ 0.22 / 0.34</td></tr>
+<tr><td>I2 monotonic ≥ 0.90, real and models</td><td>✗ 0.74 / 0.82</td><td>✗ 0.84 / 0.86</td><td>✗ 0.89 / 1.00</td></tr>
+<tr><td>I3 every stratum slope in [0.67, 1.5] × overall</td><td>✗ 0.49–1.65</td><td>✗ 0.52–1.61</td><td>✗ 0.61–1.60</td></tr>
+<tr><td>I4 CLUMP_AUC ≥ S_bkg + 0.05 (0.662)</td><td>✓ 0.680</td><td>✓ 0.737</td><td>✓ 0.709</td></tr>
+<tr><td>F1 floor ≤ 0.25, and noiseless ≤ 0.25</td><td>✗ 0.30 / 0.80</td><td>✗ 0.06 / 0.71</td><td>✓ 0.05 / 0.00</td></tr>
+<tr><td>Q1 |ρ models| ≤ 0.20, |QRANGE| ≤ 0.80</td><td>✓ −0.05 / 0.40</td><td>✗ −0.31 / 0.83</td><td>✓ +0.11 / −0.03</td></tr>
+<tr><td>D1 NaN ≤ S_bkg + 0.5 pp (E3: given a fit)</td><td>✓ 0 %</td><td>✓ 0.1 %</td><td>✓ 0 % (6.0 % without a fit)</td></tr>
+<tr><td>D2 noise, stamp, PSF ≤ 1.25 × S_bkg + 0.02</td><td>✓</td><td>✓</td><td>✗ PSF 0.117 &gt; 0.088</td></tr>
+<tr><td>D3 featured AUC ≥ 0.60</td><td>✓ 0.809</td><td>✓ 0.832</td><td>✓ 0.894</td></tr>
+<tr><th>reject if any</th><th></th><th></th><th></th></tr>
+<tr><td>slope (real) &lt; 0.25 or &gt; 2</td><td><b>yes</b> 0.17</td><td><b>yes</b> 0.19</td><td><b>yes</b> 0.22</td></tr>
+<tr><td>monotonic (real) &lt; 0.75</td><td><b>yes</b> 0.74</td><td>no</td><td>no</td></tr>
+<tr><td>floor ≥ S_stm's (0.58)</td><td>no</td><td>no</td><td>no</td></tr>
+<tr><td>robustness &gt; 2 × S_bkg + 0.05</td><td>no</td><td>no</td><td>no</td></tr>
+<tr><td>NaN &gt; S_bkg + 2.5 pp</td><td>no</td><td>no</td><td>no</td></tr>
+<tr><th>OUTCOME</th><th>REJECT</th><th>REJECT</th><th>REJECT</th></tr>
+</table>
+<p>The reject limit on the slope was an expectation written before anything was measured. The development diagnostic showed before the hold-out that it is out of reach for this whole class of statistic, and the adopted S_bkg (slope 0.29, monotonic 0.55) would fail the same rule.
+The outcome stands as pre-registered. Read the rejection as "S of this kind does not measure the clump flux fraction", not as "E3 is worse than S_bkg": on every other measure except the PSF, E3 is better than S_bkg.</p>
+
+<h2 id="rec">12. Recommendation</h2>
+<div class="step">
+1. Adopt none of them: all three fail the pre-registered rule. Keep S_bkg as the stored S, and do not describe any S in this pipeline as a clump fraction.<br>
+2. If a clumpiness feature is wanted for the classifier, E3 is the candidate to take further. It has no floor, no q-dependence, a monotonic response and the best ordering by eye. It needs a new pre-registered test with a size-calibrated response target and a PSF-robust high-pass.<br>
+3. E1 shows that a shape-matched kernel removes the q-dependence. It is worth adopting only if the owner prefers a fit-free statistic and accepts a floor of 0.30 and a non-monotonic response.</div>
+<p><b>What adopting E3 would involve.</b></p>
+<ul>
+<li>A dependence on the Sérsic fit. 120 of 2,000 galaxies (6.0 %) have no converged fit and would get NaN. They need a fallback, for example E1 with a flag, or NaN with flag 1. The fit already runs in the same job as the non-parametric stage, so no extra fit is needed in production.</li>
+<li>Rendering the fitted model over the whole stamp, with the object's PSF. The stored model covers only the 101 px fit crop, and larger galaxies extend beyond it. That costs about 0.5–1 s per stamp.</li>
+<li>A per-stamp estimate of the sky noise correlation, for the noise term.</li>
+<li>Accepting a PSF sensitivity of 0.12 std per 20 % of PSF FWHM, and a stamp-cut sensitivity of 0.02 std, so the PSF model's accuracy matters.</li>
+<li>Accepting that E3 changes when the fit changes. Clumps bright enough to pull the fit lower E3 (re-fit: 0.45 → about 0.2 of the clump flux kept).</li>
+<li>Agreement with MER drops (r 0.25), so <code>smoothness_mer_style</code> must remain the column to compare with Q1.</li>
+</ul>
+
+<h2 id="wrong">13. What is still wrong</h2>
+<ul>
+<li><b>No statistic here measures the clump flux fraction.</b> All of them recover 17–34 % of the injected flux, and the share roughly triples from small to large galaxies. A given S therefore means more clumps on a small galaxy than on a large one.</li>
+<li><b>The noise term over-subtracts</b> (E1 and E2; inherited from S_bkg and S_stm). On noiseless models the floor is 0.80 (E1) and 0.71 (E2). It looks small with noise only because the subtracted noise term exceeds the noise's real contribution, and E2 is negative for 13 % of real galaxies.</li>
+<li><b>E3 depends on the fit and on the PSF.</b> It is NaN for 6 % of galaxies, it loses clump flux into the re-fit, and it has the largest PSF sensitivity.</li>
+<li><b>No clump labels.</b> The catalogue's Zoobot clump, peculiar and lopsided columns are empty, so no label tests clumpiness directly. The featured AUC mixes clumps with arms and bars, and the hold-out labels had been seen in earlier work.</li>
+<li><b>Artefacts</b> in MER's flag-0 segments, such as a saturated star with spikes, still get the highest S of E1 and E2 (Figure 16).</li>
+<li><b>Tuning range.</b> E1 and E2 chose the narrowest width on the grid (0.07), so the best width may be smaller. The grid was fixed in advance and was not extended.</li>
+<li>The models are single Sérsic profiles. Real smooth galaxies with a bulge and a disc are tested only through INJ_R, where E3's model mismatch is present but its response was not separately calibrated.</li>
+</ul>
+
+<h2 id="repro">14. Reproduction</h2>
+<p>Scripts are in <code>scripts/</code>. Run each with <code>KMP_DUPLICATE_LIB_OK=TRUE OMP_NUM_THREADS=1 conda run -n e-hive python scripts/&lt;name&gt;.py</code>.</p>
+<ul>
+<li><code>sec.py</code> (paths, helpers, house plot style); <code>ell.py</code> (the definitions: E1, E2, E3, the sky-shaped noise, the kernels, rendering, re-fit); <code>metrics.py</code>.</li>
+<li><code>x0_explore.py</code> (before the pre-registration) → <code>p1_sets.py</code> → <code>t0_check.py</code> (rendering and S_bkg reproduction checks) → <code>p2_run.py dev</code> → <code>p3_tune.py</code> → <code>d1_slope_diag.py</code> → <code>p2_run.py hold</code> → <code>p5_decide.py</code>.</li>
+<li>Figures: <code>f1_examples.py</code>, <code>f2_hold.py</code>, <code>f3_montages.py</code>. PNG at 130 dpi.</li>
+<li>Run times: development 340 + 60 + 326 s; hold-out 29 + 79 + 327 + 358 + 246 s, with 7 workers and 0 error rows.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<title>Morphology fits: inputs and procedure</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a class="here" aria-current="page" href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a></nav><!--/ehive-nav-->
+<p><a href="index.html">Report index</a></p>
+<h1>Morphology fits of 2,000 Euclid galaxies: inputs and procedure</h1>
+<p>Test 1 measures the morphology of 2,000 non-lensed galaxies in the Euclid Deep Field South (Q1). Each galaxy
+gets a single-Sersic fit of its VIS image with AstroPhot, set up like the Euclid MER catalogue's own
+SourceXtractor++ fit (pixel-integrated model, centre fixed at the catalogue position, neighbours masked, robust
+loss, n in [0.3, 5.5]), and the non-parametric statistics C, A, S, Gini and M20 measured on MER's segmentation map.
+The results are compared with the MER catalogue on the <a href="morph_results.html">statistics page</a>; this page
+shows the inputs and every step of the procedure on real objects. Data: the stored run
+(<code>$EUCLID_DATA/tests/morph/measurements.parquet</code>, <code>sersic_models.h5</code>), the stamps in
+<code>$EUCLID_DATA/cutouts/morph_vis_owntile_v2.h5</code> and the per-object PSFs the run used. Code:
+<code>scripts/run_morph_test.py</code>, <code>src/ehive/morph.py</code>, <code>src/ehive/nonparam.py</code>.
+The plotting scripts are in <code>scripts/morph_procedure/</code> of this report.</p>
+<nav>
+<a href="#inputs">1. Input sample</a>
+<a href="#recompute">2. How intermediate products were obtained</a>
+<a href="#examples">3. Example galaxies (22)</a>
+<a href="#walk">4. Step-by-step walk-through</a>
+<a href="#debug">5. Debugging views</a>
+<a href="#issues">6. Problems found</a>
+</nav>
+<h2 id="inputs">1. The input sample</h2>
+<div class="step"><b>Selection</b> (<code>run_morph_test.select_targets</code>, <code>select_in_box</code>). One MER
+query for VIS &lt; 21 in a box about RA 63.0, Dec −48.0, with MER's galaxy cut (point_like_flag not 1,
+spurious_flag 0, vis_det 1); sources within 2" of an ECLIPSE lens candidate removed (none were); joined to the MER
+morphology table; resolved = MER R_e &gt; 0.1" and 0.305 &lt; n &lt; 5.45. The box grew from 0.5° in 0.25° steps
+until at least 2,000 resolved galaxies remained (1.00°), and 2,000 were drawn with seed 42.
+DET_QUALITY_FLAG was not cut.</div>
+<figure><img src="figures/morph_procedure/01_funnel.png" alt="01_funnel"><figcaption>Left: sources surviving each cut (log axis). The 933 point-like sources removed by the galaxy cut are an IRSA count quoted in the write-up; the other numbers are from <code>summary.txt</code> and the stored measurements. 1,999 of 2,000 fits ran without error, 1,880 converged by the official rule; 1,994 have non-parametric flag 0. Right: the box scan: the 0.5° box held 584 resolved galaxies, the 1.0° box 2,275.</figcaption></figure>
+<figure><img src="figures/morph_procedure/02_sky_positions.png" alt="02_sky_positions"><figcaption>Positions of the 2,000 galaxies, coloured by the MER tile their stamps were cut from (9 tiles). Black: the 1° box. Grey grid: the 0.1° cells that set which PSF each galaxy gets (162 cells hold galaxies). The sample is spread over the box without gaps; tile 102021015 contributes only 34 galaxies.</figcaption></figure>
+<figure><img src="figures/morph_procedure/03_stamp_sizes_tiles.png" alt="03_stamp_sizes_tiles"><figcaption>Stamp side 2(7a + 10) px from MER's SEMIMAJOR_AXIS a, between 101 and 600 px; 19 stamps are capped at 600 px. Most stamps are near the 101-px minimum. The Sersic fit always uses the central 101 px (10.1"), whatever the stamp size; the non-parametric statistics use the whole stamp.</figcaption></figure>
+<figure><img src="figures/morph_procedure/04_photometry.png" alt="04_photometry"><figcaption>MER photometry of the sample: VIS aperture magnitude (the selection quantity, 15.7 to 21), Y/J/H, VIS − H colour, MUMAX_MINUS_MAG, and the total VIS magnitude from FLUX_DETECTION_TOTAL against the aperture magnitude (total is brighter by about 0.3–1.5 mag for extended galaxies).</figcaption></figure>
+<figure><img src="figures/morph_procedure/05_mer_sersic_inputs.png" alt="05_mer_sersic_inputs"><figcaption>MER's own Sersic fit for the sample, the reference for the comparison. The VIS n peaks near 0.8–1 with a long tail to 5.5; the NIR n piles up on both bounds. A few objects have MER R_e above 10" (one at 134": the saturated star of example 14). One object has a MER reduced chi2 near 2×10<sup>4</sup>.</figcaption></figure>
+<figure><img src="figures/morph_procedure/06_segmentation_shape.png" alt="06_segmentation_shape"><figcaption>MER segmentation area, moment semi-major axis a, ellipticity and Kron radius. a sets the stamp size. The segment area grows with R_e and with brightness.</figcaption></figure>
+<figure><img src="figures/morph_procedure/07_quality_flags.png" alt="07_quality_flags"><figcaption>Quality flags. DET_QUALITY_FLAG is non-zero for 843 galaxies: 747 have the value 2 only; 96 have the bits 128, 256 or 512 set as well. The meaning of each bit is defined in MER's documentation and is not interpreted here. All 2,000 have spurious_flag 0 and a null point_like_flag, MER fit flags 0, and none needed a fallback PSF.</figcaption></figure>
+<figure><img src="figures/morph_procedure/08_mer_nonparam_inputs.png" alt="08_mer_nonparam_inputs"><figcaption>MER's catalogue values of C, A, S, Gini and M20 for the sample, the reference for the non-parametric comparison. MER M20 is missing for some objects.</figcaption></figure>
+<figure><img src="figures/morph_procedure/09_zoobot_labels.png" alt="09_zoobot_labels"><figcaption>Zoobot predictions (Dirichlet concentrations turned into an expected 'featured' vote fraction) used by the Gini–M20 criterion. 1,404 galaxies have a prediction and 596 do not; 504 are smooth (&lt; 0.5) and 900 featured (&gt; 0.5) before the non-parametric flag cut (the criterion itself uses 501 and 898). The featured fraction is high for low MER n and low for high n, as expected.</figcaption></figure>
+<figure><img src="figures/morph_procedure/10_input_pairs.png" alt="10_input_pairs"><figcaption>Joint distributions: size against magnitude coloured by n, size against n coloured by magnitude, axis ratio against n coloured by size. Large galaxies at VIS &lt; 19 are where most fits fail the chi2nu rule (section 5).</figcaption></figure>
+<figure><img src="figures/morph_procedure/11_montage_random.png" alt="11_montage_random"><figcaption>100 random input stamps (the 10.1" fit field), sorted by VIS magnitude, terracotta labels for fits that did not converge. Arcsinh stretch with a = 3 × sky NMAD; scale bar 2". The sample is dominated by discs and spirals; the brighter ones overflow the fit field.</figcaption></figure>
+<figure><img src="figures/morph_procedure/12_montage_mag_0_19.png" alt="12_montage_mag_0_19"><figcaption>Random stamps with VIS 0–19 (108 galaxies in the bin), sorted by MER R_e; label: MER R_e (") / MER n; terracotta: not converged. Arcsinh, 2" bar. Most of the unconverged fits are here: large spirals, bright early types, and the saturated star (top left).</figcaption></figure>
+<figure><img src="figures/morph_procedure/13_montage_mag_19_19p5.png" alt="13_montage_mag_19_19p5"><figcaption>Random stamps with VIS 19–19.5 (125 galaxies in the bin), sorted by MER R_e; label: MER R_e (") / MER n; terracotta: not converged. Arcsinh, 2" bar.</figcaption></figure>
+<figure><img src="figures/morph_procedure/14_montage_mag_19p5_20.png" alt="14_montage_mag_19p5_20"><figcaption>Random stamps with VIS 19.5–20 (269 galaxies in the bin), sorted by MER R_e; label: MER R_e (") / MER n; terracotta: not converged. Arcsinh, 2" bar.</figcaption></figure>
+<figure><img src="figures/morph_procedure/15_montage_mag_20_20p5.png" alt="15_montage_mag_20_20p5"><figcaption>Random stamps with VIS 20–20.5 (537 galaxies in the bin), sorted by MER R_e; label: MER R_e (") / MER n; terracotta: not converged. Arcsinh, 2" bar.</figcaption></figure>
+<figure><img src="figures/morph_procedure/16_montage_mag_20p5_21.png" alt="16_montage_mag_20p5_21"><figcaption>Random stamps with VIS 20.5–21 (961 galaxies in the bin), sorted by MER R_e; label: MER R_e (") / MER n; terracotta: not converged. Arcsinh, 2" bar. At the faint end the galaxies are small and smooth and almost all fits converge.</figcaption></figure>
+<figure><img src="figures/morph_procedure/17_montage_by_n.png" alt="17_montage_by_n"><figcaption>Ten random galaxies (R_e &gt; 0.5") in each MER n bin, one row per bin (0–1, 1–2, 2–3, 3–4, 4–5.5). Low n are discs and irregulars, high n are concentrated early types.</figcaption></figure>
+<figure><img src="figures/morph_procedure/18_montage_dqflag.png" alt="18_montage_dqflag"><figcaption>All 96 galaxies with DET_QUALITY_FLAG other than 0 or 2. Many are bright or large, close to bright stars or at tile edges; they were kept in the sample.</figcaption></figure>
+<h2 id="recompute">2. How the intermediate products were obtained</h2>
+<div class="step">The run stored the fitted parameters and the PSF-convolved model of each galaxy, but not the
+mask, the detection map, the initial guess, the optimiser history or the non-parametric maps. For the 22 example
+galaxies these were <b>recomputed</b> by calling the pipeline's own functions on the stored stamps with the run's
+settings (<code>scripts/morph_procedure/examples.py</code>): the fit field from the stored <code>fit_x0, fit_y0</code>,
+the centre from the stored <code>target_x, target_y</code>, <code>morph.fit_mask</code>,
+<code>morph._sersic_model</code> (initial model), <code>morph.fit_sersic</code> (the fit; every Levenberg–Marquardt
+call it makes was recorded by a thin subclass that only copies the optimiser's own history), and
+<code>nonparam.measure_nonparametric</code> on the whole stamp with MER's segmap, the stored per-tile sky sigma and,
+for capped stamps, MER's FLUX_DETECTION_TOTAL. The PSF is the per-object stamp that
+<code>run_morph_test.get_psfs</code> returned; it was not stored by the run but was cached by the later
+neighbour-mask trial with the same function (a control re-fit with those PSFs reproduced the run bit-identically for
+60 of 60 objects; copy in <code>scripts/morph_procedure/cache/psf_cache.npz</code>). For all 2,000 objects the
+mask, the residual histograms and the stacked residuals were recomputed from the stored stamps and models
+(<code>precompute.py</code>); the recomputed chi2nu agrees with the stored one to 7×10<sup>−8</sup> (relative),
+and the counts of galaxies with &gt; 10% / &gt; 30% of their own segment masked (568 / 208) equal those in
+<code>summary.txt</code>.</div>
+<figure><img src="figures/morph_procedure/19_recompute_check.png" alt="19_recompute_check"><figcaption>|recomputed − stored| for each example and quantity: n, R_e, q, chi2nu, the largest pixel difference of the model image, and C, A, S, Gini, M20. Every entry is exactly 0 (bit-identical). The blank cells are quantities that are NaN in both (the fit that raised, and the non-finite M20).</figcaption></figure>
+<h2 id="examples">3. Every intermediate product, for 22 example galaxies</h2>
+<div class="step">Each figure has 18 numbered panels. <b>Row 1</b>: (1) the VIS science image of the 101-px fit
+field with the fixed catalogue centre; (2) MER's rms map; (3) the photutils detection at 1.5 rms with ≥ 10 px,
+deblended with 32 levels and contrast 0.005 (random colours, black outline: the segment at the centre);
+(4) the fit mask (ochre) = every other deblended segment, with the target's MER segment in terracotta;
+(5) the PSF (log scale) with its FWHM and ellipticity measured here; (6) AstroPhot's initial model.
+<b>Row 2</b>: (7) the fitted PSF-convolved model on the same stretch as (1); (8) (data − model)/rms, masked pixels
+grey; (9) chi2 per pixel; (10) the surface-brightness profile of data, model and initial model in elliptical
+annuli (axis ratio and angle from the model's moments; masked pixels excluded); (11) initial, fitted and MER
+parameters, the LM exit message and the convergence verdict, and whether the re-run equals the stored run;
+(12) the LM loss (robust chi2 per degree of freedom) per iteration for each LM call. <b>Row 3</b>, non-parametric
+statistics on the whole stamp: (13) MER's segmap with the target outlined and the Sersic fit field dashed;
+(14) the cluster image (target segment only) with the r20, r50, r80 and Kron (7a) ellipses used for C; (15) the
+image minus its 180° rotation about the asymmetry centre (x), giving A = raw − noise term; (16) the image minus its
+Gaussian-smoothed copy (sigma 0.1 Rp), with the central core excluded, giving S; (17) the pixels used for Gini and
+M20 (ASTErIsM's Petrosian ellipse, slate) and the brightest pixels holding 20% of their flux (ochre); (18) the
+recomputed, stored and MER values. Images: arcsinh stretch, a = 3 × sky sigma; residuals on a diverging scale centred on 0.
+</div>
+<table><tr><th>#</th><th>Example</th><th>#</th><th>Example</th></tr>
+<tr><td>1</td><td><a href="#ex1">typical disc (VIS 20.6, n 1.7)</a></td><td>2</td><td><a href="#ex2">featured / spiral (Zoobot featured 0.99)</a></td></tr>
+<tr><td>3</td><td><a href="#ex3">large spiral shredded by the deblender (66% of field masked)</a></td><td>4</td><td><a href="#ex4">bright (VIS 16.8), chi2nu 45</a></td></tr>
+<tr><td>5</td><td><a href="#ex5">faint and compact (R_e 0.17")</a></td><td>6</td><td><a href="#ex6">large disc (R_e 5.4"), stamp capped at 600 px</a></td></tr>
+<tr><td>7</td><td><a href="#ex7">low Sersic index (n 0.50)</a></td><td>8</td><td><a href="#ex8">high Sersic index (n 5.37)</a></td></tr>
+<tr><td>9</td><td><a href="#ex9">edge-on (q 0.12)</a></td><td>10</td><td><a href="#ex10">own segment 44% masked, high n</a></td></tr>
+<tr><td>11</td><td><a href="#ex11">fit raised an error (no fit)</a></td><td>12</td><td><a href="#ex12">LM 'success by immobility'</a></td></tr>
+<tr><td>13</td><td><a href="#ex13">high chi2nu (203)</a></td><td>14</td><td><a href="#ex14">brightest object (VIS 15.7), chi2nu 9979</a></td></tr>
+<tr><td>15</td><td><a href="#ex15">chi2nu 14: unconverged by the chi2 rule only</a></td><td>16</td><td><a href="#ex16">outlier: n 0.97 -> 5.5</a></td></tr>
+<tr><td>17</td><td><a href="#ex17">outlier: R_e 0.78" -> 7.9"</a></td><td>18</td><td><a href="#ex18">det_quality_flag 512</a></td></tr>
+<tr><td>19</td><td><a href="#ex19">non-parametric flag (non-finite M20)</a></td><td>20</td><td><a href="#ex20">n on the upper bound (5.5)</a></td></tr>
+<tr><td>21</td><td><a href="#ex21">crowded: 11 MER neighbours in the fit field</a></td><td>22</td><td><a href="#ex22">beside a large neighbour (70% of field); n 1.8 -> 4.7</a></td></tr>
+</table>
+<h3 id="ex1">Example 1: typical disc (VIS 20.6, n 1.7) (object -628441594477500822)</h3>
+<figure><img src="figures/morph_procedure/20_example_01.png" alt="20_example_01"><figcaption>A typical, well-fitted disc: the mask removes only small neighbours (1.1% of the field), the residual is close to noise except a small centre excess, and every parameter agrees with MER to the third decimal (n 1.66 against 1.66, R_e 0.81" against 0.82").</figcaption></figure>
+<h3 id="ex2">Example 2: featured / spiral (Zoobot featured 0.99) (object -626376578477557822)</h3>
+<figure><img src="figures/morph_procedure/21_example_02.png" alt="21_example_02"><figcaption>A barred spiral. The single Sersic profile fits the light profile well (chi2nu 1.86); the arms remain in the residual. The deblender cuts a piece of the arm off as a separate segment and masks it (11.7% of the MER segment). Our Gini is 0.520 against MER's 0.719: the systematic Gini offset for discs that the results page discusses.</figcaption></figure>
+<h3 id="ex3">Example 3: large spiral shredded by the deblender (66% of field masked) (object -630818862475568815)</h3>
+<figure><img src="figures/morph_procedure/22_example_03.png" alt="22_example_03"><figcaption>A large face-on spiral. The 1.5-sigma detection merges the whole field into one segment, and the deblender then cuts it into 20 pieces: 66% of the field and 71% of the galaxy's own MER segment are masked, so the fit only sees the bulge and the inner disc (n 2.01 against MER's 1.51). It still counts as converged.</figcaption></figure>
+<h3 id="ex4">Example 4: bright (VIS 16.8), chi2nu 45 (object -631142022483883836)</h3>
+<figure><img src="figures/morph_procedure/23_example_04.png" alt="23_example_04"><figcaption>A bright (VIS 16.8) early-type galaxy. The fit is reasonable (n 3.33 against 3.58) but the residual shows structure at many sigma, so chi2nu = 45 and the fit is labelled not converged. Bright galaxies fail the chi2nu &lt; 10 rule because the noise is small, not because the optimiser failed.</figcaption></figure>
+<h3 id="ex5">Example 5: faint and compact (R_e 0.17") (object -628396732482162524)</h3>
+<figure><img src="figures/morph_procedure/24_example_05.png" alt="24_example_05"><figcaption>A faint compact galaxy, R_e 0.17", barely larger than the PSF (FWHM about 0.2"). Fit and MER agree within 0.4 in n; chi2nu 0.54 (below 1 because the rms map over-states the noise, see the debugging section).</figcaption></figure>
+<h3 id="ex6">Example 6: large disc (R_e 5.4"), stamp capped at 600 px (object -635686382478138596)</h3>
+<figure><img src="figures/morph_procedure/25_example_06.png" alt="25_example_06"><figcaption>A large inclined disc, R_e 5.4". The stamp is capped at 600 px; the Sersic fit sees only the central 10.1", about twice R_e, so most of the disc lies outside the fit field. C uses MER's FLUX_DETECTION_TOTAL as total flux.</figcaption></figure>
+<h3 id="ex7">Example 7: low Sersic index (n 0.50) (object -633748335477443625)</h3>
+<figure><img src="figures/morph_procedure/26_example_07.png" alt="26_example_07"><figcaption>A low-index profile (MER n 0.50; ours 0.56).</figcaption></figure>
+<h3 id="ex8">Example 8: high Sersic index (n 5.37) (object -630024634481091173)</h3>
+<figure><img src="figures/morph_procedure/27_example_08.png" alt="27_example_08"><figcaption>A high-index galaxy (n 5.37 / 5.39): the steep central profile is reproduced, chi2nu 0.56.</figcaption></figure>
+<h3 id="ex9">Example 9: edge-on (q 0.12) (object -628456660478942628)</h3>
+<figure><img src="figures/morph_procedure/28_example_09.png" alt="28_example_09"><figcaption>An edge-on disc (MER q 0.12; ours 0.18). The fit field cuts the ends of the disc; R_e 2.74" against MER's 3.57". Our Gini 0.53 against MER's 0.82.</figcaption></figure>
+<h3 id="ex10">Example 10: own segment 44% masked, high n (object -625455202478231094)</h3>
+<figure><img src="figures/morph_procedure/29_example_10.png" alt="29_example_10"><figcaption>A high-n galaxy with 44% of its own MER segment masked by the deblended mask: n drops from MER's 5.35 to 3.96 and R_e from 3.98" to 2.15". This is the low-n bias of the default mask described in the write-up.</figcaption></figure>
+<h3 id="ex11">Example 11: fit raised an error (no fit) (object -627206496477879030)</h3>
+<figure><img src="figures/morph_procedure/30_example_11.png" alt="30_example_11"><figcaption>The one fit that raised an error. The galaxy is a diffuse source with MER R_e 13.7"; at 1.5 sigma the whole field is detected and deblended into 47 segments, and the mask covers 99.2% of the field. AstroPhot's initialisation then has no pixels to work with ('array of sample points is empty'), so there is no initial model, no LM call and no model. The non-parametric side (on MER's segmap) works.</figcaption></figure>
+<h3 id="ex12">Example 12: LM 'success by immobility' (object -632219404480542175)</h3>
+<figure><img src="figures/morph_procedure/31_example_12.png" alt="31_example_12"><figcaption>LM ended with 'success by immobility' (the loss stopped improving for 10 steps) after 16 iterations; the official rule counts this as success. n 3.39 against 2.93.</figcaption></figure>
+<h3 id="ex13">Example 13: high chi2nu (203) (object -627858286475719986)</h3>
+<figure><img src="figures/morph_procedure/32_example_13.png" alt="32_example_13"><figcaption>A bright spiral at a tile edge (blank wedge in the stamp: pixels without data). The deblender splits the galaxy into 9 segments, 66% of the field is masked, and the model (n 0.84) does not describe the remaining light: chi2nu 203.</figcaption></figure>
+<h3 id="ex14">Example 14: brightest object (VIS 15.7), chi2nu 9979 (object -634553010481070671)</h3>
+<figure><img src="figures/morph_procedure/33_example_14.png" alt="33_example_14"><figcaption>The brightest object of the sample (VIS 15.7) is a saturated star with diffraction spikes, at the edge of the tile coverage (the rms map is 1e16 in the blank strip). MER gives it R_e 134" and DET_QUALITY_FLAG 386, yet it passed the galaxy cut. The first LM call stopped by immobility with q on its bound, the second (q held at 1) ended in success; chi2nu 9979.</figcaption></figure>
+<h3 id="ex15">Example 15: chi2nu 14: unconverged by the chi2 rule only (object -633820523478342832)</h3>
+<figure><img src="figures/morph_procedure/34_example_15.png" alt="34_example_15"><figcaption>Unconverged by the chi2nu rule only: the fit (n 1.26 against 1.27) is as good as MER's, but the galaxy is bright enough that its spiral structure gives chi2nu 14.</figcaption></figure>
+<h3 id="ex16">Example 16: outlier: n 0.97 -> 5.5 (object -636938382479638002)</h3>
+<figure><img src="figures/morph_procedure/35_example_16.png" alt="35_example_16"><figcaption>|Delta n| outlier: MER n 0.97, ours 5.5 (on the bound). 65% of the field is masked: the galaxy's own faint halo is detected and cut into 13 segments. Our profile fit to the remaining pixels follows the data closely (panel 10); MER's total magnitude (18.22) is 1.2 mag fainter than ours (16.99), so MER's own fit may be the odd one here.</figcaption></figure>
+<h3 id="ex17">Example 17: outlier: R_e 0.78" -> 7.9" (object -628114319480137562)</h3>
+<figure><img src="figures/morph_procedure/36_example_17.png" alt="36_example_17"><figcaption>Size outlier: a faint galaxy where our fit runs to n = 5.5 and R_e 7.9" (MER 0.78"), with chi2nu 0.42 and 'converged'. The extended low-surface-brightness wing of an n = 5.5 profile is not constrained by the 10" field. The official convergence rule has no size check.</figcaption></figure>
+<h3 id="ex18">Example 18: det_quality_flag 512 (object -630176234484525869)</h3>
+<figure><img src="figures/morph_procedure/37_example_18.png" alt="37_example_18"><figcaption>A DET_QUALITY_FLAG 512 galaxy: the fit is normal (n 4.08 against 3.91).</figcaption></figure>
+<h3 id="ex19">Example 19: non-parametric flag (non-finite M20) (object -636975885481808437)</h3>
+<figure><img src="figures/morph_procedure/38_example_19.png" alt="38_example_19"><figcaption>The non-parametric statistics failed (non-finite M20): the brightest-20% set is empty because the brightest pixel alone holds more than 20% of the flux in the Petrosian ellipse (Gini 0.98). MER also has no M20 for it. The Sersic fit is fine.</figcaption></figure>
+<h3 id="ex20">Example 20: n on the upper bound (5.5) (object -636024978482919025)</h3>
+<figure><img src="figures/morph_procedure/39_example_20.png" alt="39_example_20"><figcaption>n on its upper bound (5.5). The first LM call stops by immobility with n at the bound; the active set then holds n at 5.5 and refits the rest (second call, 4 free parameters).</figcaption></figure>
+<h3 id="ex21">Example 21: crowded: 11 MER neighbours in the fit field (object -625295686481400483)</h3>
+<figure><img src="figures/morph_procedure/40_example_21.png" alt="40_example_21"><figcaption>A crowded field: 11 separate MER neighbours lie in the fit field; they are masked cleanly and the fit agrees with MER (n 2.72 against 2.51).</figcaption></figure>
+<h3 id="ex22">Example 22: beside a large neighbour (70% of field); n 1.8 -> 4.7 (object -626152423484939452)</h3>
+<figure><img src="figures/morph_procedure/41_example_22.png" alt="41_example_22"><figcaption>A small galaxy next to the diffraction spike of a bright star (70% of the field in other MER segments). The spike is masked, the fit converges with n 4.72 against MER's 1.77: one of the 35 |Delta n| &gt; 1 outliers.</figcaption></figure>
+<h2 id="walk">4. Step-by-step walk-through for three galaxies</h2>
+<p>One figure per pipeline step, in the order the code runs it, with the same three galaxies as rows:
+A, a typical disc (example 1); B, a featured barred spiral (example 2); C, a large spiral that the deblender
+shreds (example 3).</p>
+<div class="step"><b>Step 1, stamp cut</b> (<code>run_morph_test.fetch_owntile</code>, <code>stamp_side_px</code>,
+<code>target_pixels</code>, <code>fit_window</code>). VIS science and rms cutouts from each galaxy's own MER tile
+(IRSA), side 2(7a + 10) px, and the same tile's FINAL-SEGMAP (ESA), 2" larger and aligned to the science grid
+(<code>nonparam.align_segmap</code>). The catalogue RA/Dec goes to a pixel through the cutout's WCS; the fit field
+is the 101 × 101 px window centred on the nearest pixel.</div>
+<figure><img src="figures/morph_procedure/50_step1_stamp.png" alt="50_step1_stamp"><figcaption>Column 1: the whole stamp with the fit field (terracotta) and MER's Kron ellipse 7a (slate), which the stamp size is built to contain. Column 2: the fit field and the fixed centre. Column 3: MER's segmap on the science grid, target outlined. For C the Kron ellipse is larger than the fit field: the 10.1" field holds only the inner part of large galaxies.</figcaption></figure>
+<div class="step"><b>Step 2, background and noise.</b> No background is estimated or subtracted: the MER
+mosaics are background-subtracted. The fit's weights are 1/rms<sup>2</sup> from MER's rms map, used as they are.</div>
+<figure><img src="figures/morph_procedure/51_step2_noise.png" alt="51_step2_noise"><figcaption>Column 1: the rms map (it includes the galaxy's Poisson noise, and has a square-patch structure from the mosaic). Column 2: S/N per pixel. Columns 3–4: the sky pixels (unmasked, outside every detected segment) against Gaussians with the rms-map sigma and with the measured NMAD. The real pixel scatter is only 0.61–0.69 of the rms map (correlated noise in resampled mosaics), so pure noise gives chi2nu ≈ 0.4. For galaxy C the 'sky' median is +0.0037, about one rms: the galaxy's outskirts are in it, because the detection map leaves little true sky.</figcaption></figure>
+<div class="step"><b>Step 3, detection and neighbour mask</b> (<code>morph.fit_mask</code>,
+<code>morph._neighbour_mask</code>). photutils <code>detect_sources</code> at 1.5 × rms, ≥ 10 connected pixels,
+then <code>deblend_sources</code> (32 levels, contrast 0.005, SExtractor's defaults). Every segment except the one at
+the centre is masked, plus any pixel without a usable rms. Recomputed here (the run did not store it).</div>
+<figure><img src="figures/morph_procedure/52_step3_mask.png" alt="52_step3_mask"><figcaption>Columns: pixels above threshold; detected segments; deblended segments with the central one outlined; the final mask over the image with the target's MER segment in terracotta. A: 1.1% masked. B: the deblender splits off part of the arm, 11.7% of the MER segment is masked. C: 86% of the field is above 1.5 rms, the detection is one segment, and deblending cuts it into 20 pieces: 71% of the galaxy itself is masked.</figcaption></figure>
+<div class="step"><b>Step 4, PSF</b> (<code>run_morph_test.get_psfs</code> → <code>stamps.psf_stamp</code>
+→ <code>_psf_grid_stamp</code>). One PSF per 0.1° × 0.1° sky cell: the 21 × 21 px stamp of MER's Q1 VIS GRID-PSF
+grid point nearest the cell centre, negative pixels set to 0, normalised. <code>morph._odd_psf</code> leaves it
+unchanged (already odd). The FWHM and ellipticity are measured here from the stamp (area above half maximum).</div>
+<figure><img src="figures/morph_procedure/53_step4_psf.png" alt="53_step4_psf"><figcaption>PSF stamps, linear and log, and radial profile with the galaxy's inner profile for comparison. FWHM 0.203–0.215". The stamp ends at 1" radius (truncated, as in MER's own fit), and its outer ring (≈ 0.4–1") sits on a ~4×10<sup>−3</sup> plateau; about 30 pixels at the corners are exactly 0. The galaxy is 0.24–1.36' from its cell centre.</figcaption></figure>
+<div class="step"><b>Step 5, initial parameters</b> (<code>morph._sersic_model</code>). An AstroPhot
+'sersic galaxy model' on the masked target image, pixel-integrated ('bright' integration), centre set to the
+catalogue pixel and held fixed, then AstroPhot's own <code>initialize()</code>; n is pushed inside (0.35, 5.45) if
+the guess falls outside. The MER values are not used as a start.</div>
+<figure><img src="figures/morph_procedure/54_step5_init.png" alt="54_step5_init"><figcaption>Initial model, (data − initial)/rms (±10) and profiles. The initial guess is close for A, too large and too elongated for B (R_e 2.76" against the final 1.47"), and too small for C (1.66" against 2.75").</figcaption></figure>
+<div class="step"><b>Step 6, optimisation</b> (<code>morph._fit_bounded</code>, <code>_robust_lm</code>).
+AstroPhot's Levenberg–Marquardt (max 300 iterations) on SE++'s robust loss: each residual u = (data − model)/rms
+enters as 10 asinh(u/10). Free: q, PA, n, R_e, I_e. If n or q ends on a bound it is held there and the rest refitted,
+and released if the gradient points back inside (up to 4 rounds). The histories below were recorded during the
+re-run; the run did not store iteration counts.</div>
+<figure><img src="figures/morph_procedure/55_step6_optimise.png" alt="55_step6_optimise"><figcaption>Per galaxy: loss, damping parameter L, and the tracks of n, R_e, q and PA through the iterations (dotted: MER). All three need one LM call of 7–8 iterations; L drops to 10<sup>−8</sup> as the fit settles. For C, n climbs from 1.6 to 2.0 and R_e from 1.7" to 2.75" because the inner part is all the masked fit sees.</figcaption></figure>
+<div class="step"><b>Step 7, convergence check</b> (<code>morph._fit_sersic</code>). Converged = the LM exit message
+starts with 'success' (which includes 'success by immobility') and chi2nu &lt; 10, where chi2nu is the plain
+chi2 per unmasked pixel of the 101-px field. n or q within 0.001 of a bound are flagged.</div>
+<figure><img src="figures/morph_procedure/56_step7_convergence.png" alt="56_step7_convergence"><figcaption>Final model, residual, and the residual distribution against a unit Gaussian (black) and a Gaussian of the measured NMAD (dashed). The cores are close to the sky width (NMAD 0.71–1.19), and the wings are heavy where spiral structure is left; all three pass the rule.</figcaption></figure>
+<div class="step"><b>Step 8, non-parametric statistics</b> (<code>nonparam.measure_nonparametric</code>,
+on the whole stamp with MER's segmap). Shape from second moments of the cluster image; C = 5 log(r80/r20) from
+elliptical curves of growth to the Kron (7a) total; A by steepest descent over integer rotation centres from the
+catalogue position, minus the noise expectation from the per-tile sky sigma; S with a 0.1 Rp core removed and a
+0.1 Rp Gaussian blur, Rp = 1.5 r(η = 0.2); Gini and M20 over ASTErIsM's Petrosian ellipse about the brightest pixel.
+</div>
+<figure><img src="figures/morph_procedure/57_step8_nonparam.png" alt="57_step8_nonparam"><figcaption>Curve of growth with r20/r50/r80, the cluster image and C apertures, the A, S residual maps, and the Gini/M20 pixels. C and A match MER closely; Gini for the two spirals is 0.52 and 0.55 against MER's 0.72 and 0.59, and C's M20 (−1.81) is far from MER's −0.87, illustrating the Gini/M20 disagreement discussed on the results page.</figcaption></figure>
+<h2 id="debug">5. Debugging views over the whole sample</h2>
+<div class="step">From the stored measurements and models and the recomputation over all 2,000 fit fields
+(<code>precompute.py</code>, <code>fig_debug.py</code>); no re-fit.</div>
+<figure><img src="figures/morph_procedure/60_psf_montage.png" alt="60_psf_montage"><figcaption>The 162 distinct PSF stamps (one per 0.1° cell), log scale, with their FWHM. Each galaxy in a cell carries exactly its cell's PSF (checked). The stamps look alike; the corner zero pixels are visible.</figcaption></figure>
+<figure><img src="figures/morph_procedure/61_psf_fwhm.png" alt="61_psf_fwhm"><figcaption>PSF FWHM per cell (median 0.193", range 0.164–0.227"), half-maximum ellipticity (median 0.07, up to 0.21), and FWHM on the sky. The FWHM changes from cell to cell by up to about 35%, with no smooth pattern across the field.</figcaption></figure>
+<figure><img src="figures/morph_procedure/62_rms_statistics.png" alt="62_rms_statistics"><figcaption>Noise: median rms per field by tile; the ratio of the sky-pixel NMAD to the rms map (median 0.66: the rms map over-states the per-pixel scatter because the noise is correlated); the median sky pixel in units of rms (median +0.21: the 'sky' outside MER's segments still holds galaxy light, largest for bright galaxies); 61 fit fields contain pixels with rms = 1e16 (no valid data, science value 0; median 14 such pixels per field) which are not masked but carry no weight; sky pixels per field; and the per-tile sky sigma used in A.</figcaption></figure>
+<figure><img src="figures/morph_procedure/63_mask_fraction.png" alt="63_mask_fraction"><figcaption>Neighbour mask over the sample: fraction of the field masked (median 3.1%, 32 above 50%); fraction of the target's own MER segment masked (568 above 10%, 208 above 30%, 66 above 50%); this rises with MER R_e; n offset against that fraction for converged fits; chi2nu against field mask fraction; and a check that the masks recomputed here equal the neighbour-mask trial's records exactly.</figcaption></figure>
+<figure><img src="figures/morph_procedure/64_residual_histograms.png" alt="64_residual_histograms"><figcaption>(data − model)/rms of the unmasked pixels from the stored models, for converged fits with chi2nu &lt; 2 (1,397), converged with 2–10 (483), and unconverged (119), against a unit Gaussian and a Gaussian of sigma 0.65 (the measured sky width). Sky pixels follow the 0.65-sigma Gaussian for all groups; the heavy wings come from the galaxies themselves and grow with chi2nu. End bins hold everything beyond ±10. Right: per-stamp residual NMAD.</figcaption></figure>
+<figure><img src="figures/morph_procedure/65_stacked_residuals.png" alt="65_stacked_residuals"><figcaption>Median residual per pixel over many fits, the central 5.1" of the field: all converged, unconverged, by MER n bin, and for targets with &gt; 10% of their segment masked. Every stack shows a positive centre (the data are brighter than the model in the central pixel, median +3.7 to +7.7 rms) inside a negative ring, and for n ≥ 2 a dipole along x (teal left, terracotta right).</figcaption></figure>
+<figure><img src="figures/morph_procedure/75_centre_residual.png" alt="75_centre_residual"><figcaption>Per converged fit: the residual difference between the pixels one to the right and one to the left of the fixed centre (median +1.22 rms, positive for 53.7%), the same along y (median −0.46, 48.4%), and the residual at the centre pixel (median +6.05 rms, positive for 77%). Values beyond ±40 (±40/+80) are in the end bins.</figcaption></figure>
+<figure><img src="figures/morph_procedure/66_chi2.png" alt="66_chi2"><figcaption>chi2nu: distribution with the limit at 10 (119 fits above), against VIS magnitude coloured by size (the failures are bright and large), and the chi2 over the target's own MER segment against chi2nu over the whole field (sky pixels pull chi2nu down by up to an order of magnitude).</figcaption></figure>
+<figure><img src="figures/morph_procedure/67_optimiser.png" alt="67_optimiser"><figcaption>Optimiser outcomes (stored): 1,988 plain success, 11 'success by immobility', 1 error. Fitted n with 55 on a bound (mostly 5.5), fitted q with 44 within 0.001 of a bound (mostly q = 1), and R_e ours/MER against R_e: the outliers above 3× MER are almost all fits with n on a bound. Iteration counts and status codes beyond the exit message were not stored by the run.</figcaption></figure>
+<figure><img src="figures/morph_procedure/68_unconverged_data.png" alt="68_unconverged_data"><figcaption>All 120 fits that did not converge, sorted by chi2nu (label: chi2nu, VIS mag). Apart from the one error (top left), every one ended with optimiser success but chi2nu ≥ 10: large spirals, bright early types, the saturated star, galaxies at tile edges and mergers.</figcaption></figure>
+<figure><img src="figures/morph_procedure/69_unconverged_residuals.png" alt="69_unconverged_residuals"><figcaption>Residuals of the same 120 fits (±5, masked pixels shown too). Spiral arms, bars and rings are the common cause: one Sersic component cannot describe them at this S/N. Several also show strong residuals from neighbours inside the masked areas.</figcaption></figure>
+<figure><img src="figures/morph_procedure/70_failed_measurements.png" alt="70_failed_measurements"><figcaption>The 6 non-parametric failures (M20 not finite: the brightest pixels before the one crossing 20% of the flux form an empty set, e.g. a bright compact core or a star beside the galaxy) and the one Sersic error (a diffuse source whose field is 99.2% masked).</figcaption></figure>
+<figure><img src="figures/morph_procedure/71_n_on_bound.png" alt="71_n_on_bound"><figcaption>All 55 fits with n on a bound (label: n ours/MER, R_e ours/MER in arcsec). Most are at n = 5.5: bright compact cores with extended envelopes, objects near bright stars, and a few with MER n far lower.</figcaption></figure>
+<figure><img src="figures/morph_procedure/72_n_on_bound_residuals.png" alt="72_n_on_bound_residuals"><figcaption>Residuals of the 55 n-on-bound fits.</figcaption></figure>
+<figure><img src="figures/morph_procedure/73_own_segment_masked.png" alt="73_own_segment_masked"><figcaption>All 66 galaxies with more than half of their own MER segment masked by the default mask (label: fraction masked, n ours/MER). Nearly all are well-resolved spirals whose arms and H II regions the deblender cuts off as separate sources.</figcaption></figure>
+<figure><img src="figures/morph_procedure/74_no_coverage.png" alt="74_no_coverage"><figcaption>The 61 fit fields that contain pixels with rms = 1e16 (label: chi2nu, converged). Most are single pixels or short strips; a few are tile edges (large blank areas). 82% of these fits converged.</figcaption></figure>
+<h2 id="issues">6. Problems the figures show</h2>
+<div class="warn"><b>The deblended neighbour mask shreds large galaxies.</b> At 1.5 rms the halo of a large galaxy
+fills the field and the deblender cuts the galaxy itself into many segments (examples 3, 13, 16; figures 52, 63, 73).
+568 galaxies lose more than 10% of their own MER segment, 66 more than half. This is the known low-n bias of the
+default mask; the alternative MER-segment mask is described in the write-up.</div>
+<div class="warn"><b>A saturated star is in the galaxy sample.</b> The brightest object (VIS 15.7, example 14) is a
+star with diffraction spikes, at a tile edge, with MER R_e 134" and DET_QUALITY_FLAG 386. It passed MER's galaxy cut
+and the resolved cut. Other bright stars' spikes sit next to sample galaxies (examples 19, 22).</div>
+<div class="warn"><b>Systematic residual at the fixed centre.</b> The stacked residuals (figures 65, 75) show the data
+brighter than the model in the central pixel for 77% of the converged fits (median +6 rms), and a small dipole along
+x for n ≥ 2. The x-dipole suggests that the fixed catalogue centre sits slightly to the left of the light peak for
+many galaxies; the central excess may come from the PSF (truncated at 1") or from cores a single Sersic profile cannot
+follow. Neither cause was investigated here.</div>
+<div class="warn"><b>The rms map over-states the noise</b> by a factor of about 1.5 (sky NMAD / rms = 0.66), so
+chi2nu ≈ 0.4 for pure noise and the chi2nu &lt; 10 limit is effectively a looser cut than it reads. Bright galaxies
+fail it because of real structure (spiral arms), not because the optimiser failed: 119 of the 120 unconverged fits
+ended with optimiser success.</div>
+<div class="warn"><b>No size check in the convergence rule.</b> Converged fits can reach n = 5.5 with R_e several
+times MER's (example 17: 7.9" against 0.78", chi2nu 0.42), because the 10.1" field does not constrain the wings.</div>
+<div class="warn"><b>Not stored by the run:</b> the PSF stamps, masks, initial models, optimiser iteration counts and
+non-parametric maps. They were recomputed for this page (section 2); the PSFs come from a cache made by a later
+trial with the same function, which lives in a temporary folder (a copy is kept with this report's scripts).</div>
+</body>
+</html>

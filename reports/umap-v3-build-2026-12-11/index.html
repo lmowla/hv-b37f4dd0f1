@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<title>UMAP v3: the rotation-invariant map in the pipeline</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css">
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a class="here" aria-current="page" href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a></nav><!--/ehive-nav-->
+<h1>UMAP v3: the rotation-invariant map, built into the pipeline and the visualizer</h1>
+<p>The rotation experiment (<a href="../umap-rotation-2026-12-11/index.html">report</a>) found that the galaxy maps v1 and v2 group galaxies by the direction they point, and compared embeddings that do not. The user chose its variant D2, the "80/20 mix": rotation-invariant image features weighted 20%, explicit physical features 80%, with the neighbour mask, because its 2-D layout is stable across UMAP seeds. This build moves D2 from the experiment's scripts into the library (<code>ehive.embed.FeatureEmbedder</code>), runs it in the pipeline (<code>scripts/run_umap_patch.py --variant v3</code>) on the 5,000 objects of the v2 map from the stored stamps, and makes it the visualizer's default map. All computation ran with one BLAS/OpenMP thread.</p>
+<div class="warn"><b>Headline.</b> The pipeline reproduces the experiment's D2 exactly: the 132 features and the 2-D map are identical to the stored ones (largest difference 0 and 0; Procrustes 6e-32, neighbour overlap 1.00), so every score equals the experiment's. Rotated and mirrored copies land on their original (median displacement 0.000), the map no longer predicts position angle (2-D score -0.004, shuffled 0.005), mean R² over 17 properties is 0.666 / 0.497 (feature space / 2-D), point sources separate (0.945 in 2-D) and the Zoobot smooth/featured AUC is 0.922 / 0.890. The visualizer shows the v3 map; the earlier maps are colour-by columns for the axes.</div>
+
+<h2 id="repro">1. Reproduction: pipeline against the experiment</h2>
+<p>The pipeline reads the stamps from the two bundles (galaxies and point sources) in the v2 map's row order, converts them to µJy, fills the zeroed saturated cores, fits one sky softening per band (the sample median of each band's sky σ), measures every object in 8 worker processes and fits the scaler, block weights and UMAP. Scores are recomputed from the pipeline's own outputs by the experiment's rules (<code>scripts/s1_scores.py</code>); catalogue targets are the experiment's catalogue table. Tolerance: equality to 1e-9; every difference is exactly 0.</p>
+<table><tr><th>score (k = 10)</th><th>pipeline</th><th>experiment D2</th><th>difference</th></tr>
+<tr><td>90° rotations and mirrors, feature space (median ratio)</td><td>0.0000</td><td>0.0000</td><td>0.0e+00</td></tr>
+<tr><td>90° rotations and mirrors, 2-D</td><td>0.0000</td><td>0.0000</td><td>0.0e+00</td></tr>
+<tr><td>30/45/60/135°, feature space</td><td>0.2440</td><td>0.2440</td><td>0.0e+00</td></tr>
+<tr><td>30/45/60/135°, 2-D</td><td>0.7850</td><td>0.7850</td><td>0.0e+00</td></tr>
+<tr><td>interpolation floor, feature space</td><td>0.1302</td><td>0.1302</td><td>0.0e+00</td></tr>
+<tr><td>interpolation floor, 2-D</td><td>0.7829</td><td>0.7829</td><td>0.0e+00</td></tr>
+<tr><td>PA predictability, feature space</td><td>0.0159</td><td>0.0159</td><td>0.0e+00</td></tr>
+<tr><td>… shuffled baseline</td><td>-0.0005</td><td>-0.0005</td><td>0.0e+00</td></tr>
+<tr><td>PA predictability, 2-D</td><td>-0.0042</td><td>-0.0042</td><td>0.0e+00</td></tr>
+<tr><td>… shuffled baseline</td><td>0.0049</td><td>0.0049</td><td>0.0e+00</td></tr>
+<tr><td>mean R², 17 properties, feature space</td><td>0.6664</td><td>0.6664</td><td>0.0e+00</td></tr>
+<tr><td>mean R², 17 properties, 2-D</td><td>0.4974</td><td>0.4974</td><td>0.0e+00</td></tr>
+<tr><td>mean R², 5 properties not measured by any feature, feature space</td><td>0.6088</td><td>0.6088</td><td>0.0e+00</td></tr>
+<tr><td>… 2-D</td><td>0.4628</td><td>0.4628</td><td>0.0e+00</td></tr>
+<tr><td>point-source separation, feature space</td><td>0.9796</td><td>0.9796</td><td>0.0e+00</td></tr>
+<tr><td>point-source separation, 2-D</td><td>0.9452</td><td>0.9452</td><td>0.0e+00</td></tr>
+<tr><td>Zoobot smooth vs featured AUC, feature space</td><td>0.9220</td><td>0.9220</td><td>0.0e+00</td></tr>
+<tr><td>Zoobot smooth vs featured AUC, 2-D</td><td>0.8901</td><td>0.8901</td><td>0.0e+00</td></tr>
+<tr><td>trustworthiness</td><td>0.9404</td><td>0.9404</td><td>0.0e+00</td></tr>
+<tr><td>continuity</td><td>0.9707</td><td>0.9707</td><td>0.0e+00</td></tr>
+</table>
+<p>A first run differed by up to 2e-9 in the 44 radial-profile features, which moved the map (Procrustes 0.005, neighbour overlap 0.91): the library had fitted the sky softening on the float32 filled stamps, the experiment on the full-precision ones. After the fix the run is bit-identical. A thread check found that importing <code>umap</code> loads a second OpenMP runtime with one thread per core whatever <code>OMP_NUM_THREADS</code> says; the run script now holds every library to one thread after that import. On these features the UMAP layout came out the same with 1 or 8 BLAS threads.</p>
+<figure><img src="figures/11_pipeline_vs_experiment.png" alt="11_pipeline_vs_experiment"><figcaption>The experiment's stored D2 map and the pipeline's v3 map, coloured by VIS magnitude: identical.</figcaption></figure>
+<table><tr><th>property</th><th>R², feature space</th><th>R², 2-D</th></tr>
+<tr><td>mag_vis</td><td>0.937</td><td>0.822</td></tr>
+<tr><td>log_re</td><td>0.852</td><td>0.782</td></tr>
+<tr><td>sersic_n</td><td>0.784</td><td>0.628</td></tr>
+<tr><td>q_mer</td><td>0.850</td><td>0.527</td></tr>
+<tr><td>color_vis_y</td><td>0.891</td><td>0.649</td></tr>
+<tr><td>color_y_j</td><td>0.833</td><td>0.576</td></tr>
+<tr><td>color_j_h</td><td>0.839</td><td>0.595</td></tr>
+<tr><td>color_vis_h</td><td>0.856</td><td>0.621</td></tr>
+<tr><td>cgrad_vis_h_cat</td><td>0.468</td><td>0.298</td></tr>
+<tr><td>conc</td><td>0.774</td><td>0.606</td></tr>
+<tr><td>gini</td><td>0.097</td><td>0.044</td></tr>
+<tr><td>m20</td><td>0.240</td><td>0.167</td></tr>
+<tr><td>asym</td><td>0.483</td><td>0.289</td></tr>
+<tr><td>smooth</td><td>0.634</td><td>0.465</td></tr>
+<tr><td>photz</td><td>0.464</td><td>0.306</td></tr>
+<tr><td>mstar</td><td>0.624</td><td>0.474</td></tr>
+<tr><td>featured</td><td>0.704</td><td>0.608</td></tr>
+</table>
+
+<h2 id="maps">2. The old v2 map and the new v3 map, side by side</h2>
+<figure><img src="figures/01_v2_v3_props_1.png" alt="01_v2_v3_props_1"><figcaption>Coloured by catalogue properties (galaxies; grey = no value or point source): size (MER log R_e), brightness, compactness (MER concentration and Sérsic n). v3 orders all of them more smoothly.</figcaption></figure>
+<figure><img src="figures/01_v2_v3_props_2.png" alt="01_v2_v3_props_2"><figcaption>Clumpiness (MER smoothness S), colour (VIS − H), axis ratio and the Zoobot featured fraction (0–1, diverging at 0.5). In v3 the featured galaxies gather on one side.</figcaption></figure>
+<figure><img src="figures/02_pa_v2_v3.png" alt="02_pa_v2_v3"><figcaption>Position angle from the VIS adaptive moments, galaxies with q &lt; 0.8, cyclic colours. v2 shows bands of angle (score 0.47); in v3 the angle is noise (score −0.004, shuffled 0.005).</figcaption></figure>
+<figure><img src="figures/03_controls_v2_v3.png" alt="03_controls_v2_v3"><figcaption>The 250 point-source controls: spread through v2, an island of their own in v3 (separation 0.461 → 0.945).</figcaption></figure>
+
+<h2 id="mosaic">3. The v3 map as images</h2>
+<figure><img src="figures/04_v3_mosaic.png" alt="04_v3_mosaic"><figcaption>For each cell of a 30 × 30 grid over the map, the object nearest the cell centre. Size grows to the right, compact and red objects sit at the top, elongated discs at the bottom; the point sources form the island at left. Orientation varies freely within a region.</figcaption></figure>
+
+<h2 id="rotation">4. Rotation test</h2>
+<p>300 galaxies without a filled core or a border gap (the experiment's seeded draw) are rotated by 90, 180 and 270° and mirrored (2,100 copies), and 100 of them also by 30, 45, 60 and 135° (cubic interpolation). Each copy goes through the frozen transform (scaler, weights, UMAP <code>.transform</code>).</p>
+<figure><img src="figures/05_rotation_copies.png" alt="05_rotation_copies"><figcaption>Twelve galaxies (stars) and their seven dihedral copies (dots). On the v2 map (the experiment’s single-thread refit) the copies scatter across the map; on v3 they fall on the star.</figcaption></figure>
+<figure><img src="figures/06_rotation_hist.png" alt="06_rotation_hist"><figcaption>Displacement of the copies over the distance to the original’s 10th neighbour. Dihedral copies: exactly 0 in feature space. Arbitrary angles: median 0.24 in feature space, close to the interpolation floor (0.13); in 2-D, UMAP’s .transform adds scatter (0.79).</figcaption></figure>
+
+<h2 id="mask">5. Neighbour mask</h2>
+<figure><img src="figures/07_mask_examples.png" alt="07_mask_examples"><figcaption>Six galaxies with two or more masked neighbours: RGB; VIS with the target (green) and the grown mask (red); what the features see (masked pixels in red). Right: physical features without and with the mask. Unmasked neighbours make the target brighter and more asymmetric; size and concentration move either way.</figcaption></figure>
+
+<h2 id="flags">6. Flags</h2>
+<figure><img src="figures/08_flags.png" alt="08_flags"><figcaption>Per-object flags of the 5,000: filled saturated cores, cores filled at the centre, stamps cut by a tile edge, overlap (a neighbour too close to separate cleanly), a merged second bright peak, and the brightest source not being the target; number of masked neighbour segments; masked fraction of the stamp.</figcaption></figure>
+<figure><img src="figures/09_flags_on_map.png" alt="09_flags_on_map"><figcaption>Where the flagged objects sit on the v3 map.</figcaption></figure>
+
+<h2 id="nn">7. Nearest neighbours</h2>
+<figure><img src="figures/10_nn_galleries.png" alt="10_nn_galleries"><figcaption>Six random galaxies (VIS &lt; 20.5) and their 8 nearest neighbours in the 132-d feature space. Neighbours share size, shape, colour and concentration, in any orientation.</figcaption></figure>
+
+<h2 id="viz">8. The visualizer</h2>
+<p><code>scripts/export_viz.py</code> now reads <code>embedding_v3.parquet</code> by default, so the UMAP tab opens on the v3 map; there is no new control. The v1 and v2 maps travel as catalogue columns <code>umap_v1_x/y</code> and <code>umap_v2_x/y</code> (group "UMAP embedding"), which the x and y axis buttons can show; v1 has no value for the 240 point sources that are new in the v2 sample. The v3 flags (filled core, border gap, masked neighbours, masked fraction, overlap, merged peak and others, 15 columns) and the VIS position angle and axis ratio from the adaptive moments are colour-by columns in the same group. The 240 new point sources take their stamps from the v2 control bundle (240 of 240 found). Before this build the visualizer showed the v1 map, not v2. The non-parametric A and S were refreshed: the export rebuilds <code>ours_asymmetry</code> and <code>ours_smoothness</code> (and the MER-style versions, both exported) from the current <code>measurements.parquet</code>; for all 1,994 objects with a clean fit they equal the measurements to 4 significant digits (largest relative difference 4.9e-4, the export's rounding). The catalogue table was refetched for the 5,240 ids of the v1 and v2 samples (archive columns identical to the old table for the shared 5,000). Export: 5,000 points, 371 colour-by columns in 13 groups, 98.9 MB. Browser tests: verify 96/96, perf 17/17.</p>
+<figure><img src="figures/viz_points_featured.png" alt="viz_points_featured"><figcaption>Points mode, the default v3 map, coloured by the Zoobot featured fraction (grey: no Zoobot value). The small island at left is the point sources.</figcaption></figure>
+<figure><img src="figures/viz_points_pa.png" alt="viz_points_pa"><figcaption>Points mode, coloured by the VIS position angle (new column): no structure on the v3 map.</figcaption></figure>
+<figure><img src="figures/viz_old_v2_pa.png" alt="viz_old_v2_pa"><figcaption>The same colour with the axes set to the old v2 map (umap_v2_x, umap_v2_y): bands of angle.</figcaption></figure>
+<figure><img src="figures/viz_images.png" alt="viz_images"><figcaption>Images mode on the v3 map, coloured by VIS magnitude: one thumbnail per tile.</figcaption></figure>
+
+<h2 id="limits">9. What v3 does not capture</h2>
+<ul>
+<li>Gini (R² 0.10) and M20 (0.24) as MER defines them, in feature space: the stamp versions use every pixel in a circular aperture, sky included.</li>
+<li>Asymmetry only partly (R² 0.48 in feature space, 0.29 in 2-D) and photo-z (0.46 and 0.31).</li>
+<li>Arm handedness and winding, and the phase of a bar relative to the arms: every phase is dropped.</li>
+<li>Structure beyond 3.1″ (the largest aperture).</li>
+<li>The mask still merges about 23% of injected neighbours into the target, and 31 of the 238 largest galaxies lose more than 20% of their detection's VIS flux to it (experiment, sections 2 and 10).</li>
+<li>Arbitrary angles are invariant only to interpolation accuracy.</li>
+</ul>
+
+<h2 id="code">10. Code, outputs, tests</h2>
+<p>Commits on <code>euclid-laptop-tests</code>: 873e061 library and tests (<code>ehive.embed.FeatureEmbedder</code>, 31 tests in <code>tests/test_embed_v3.py</code>, a 328 KB regression fixture of 5 objects); 9dc5307 run script (<code>run_umap_patch.py --variant v3</code>, 5 tests); 8e3ee66 export and visualizer columns (3 tests); e2d86c8 docs; f408ae6 a browser-test update for the MER-style A/S rows that an earlier commit added. Outputs in <code>$EUCLID_DATA/tests/umap/</code>: <code>embedding_v3.parquet</code>, <code>features_v3.parquet</code>, <code>features_v3_raw.parquet</code>, <code>embedder_v3.joblib</code>, <code>rotation_v3.parquet</code>, <code>umap_v3.png</code>, <code>summary_v3.txt</code>; the replaced catalogue table is backed up in <code>tests/umap_before_v3/</code>. This report: <code>scripts/s1_scores.py</code> (scores against the experiment), <code>s2_figs.py</code>, <code>s3_page.py</code>.</p>
+</body>
+</html>
