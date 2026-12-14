@@ -711,7 +711,15 @@ async function start() {
   try {
     await A.init;
   } catch (e) {
-    note('This browser cannot draw the sky map: it needs WebGL 2. The explorer and the planner still work.', 'nowebgl');
+    // say which it is: no WebGL 2 at all, or the viewer failing for another reason (then show the reason)
+    let gl2 = false;
+    try { gl2 = !!document.createElement('canvas').getContext('webgl2'); } catch (_) { gl2 = false; }
+    const why = String((e && e.message) || e || 'no message').slice(0, 200);
+    note(gl2
+      ? `The sky viewer could not start in this browser (${why}). The explorer and the planner still work.`
+      : 'This browser cannot draw the sky map: WebGL 2 is not available. Turn on hardware acceleration (graphics '
+        + 'acceleration) in the browser settings, or open the page in a current Chrome, Firefox or Safari. '
+        + 'The explorer and the planner still work.', 'nowebgl');
     return;
   }
   S.layer = want.layer || LAYERS[0];
