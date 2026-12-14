@@ -257,6 +257,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 details.p-more { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); }
 details.p-more > summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
 details.p-more > summary:hover { color: var(--ink); }
+/* "About this map" (meta.json about): behind a click in the help panel, never on the main view */
+details.about-map { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+details.about-map > summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
+details.about-map > summary:hover { color: var(--ink); }
+details.about-map p { margin: 8px 0 0; font-size: 12px; }
+/* what an export's images lack for this object, said plainly (export_viz PANEL_PARTS, meta.json notes) */
+.panel p.degraded { margin: 8px 0 10px; padding-left: 8px; border-left: 2px solid var(--line); }
 /* Observe: opens the follow-up planner (observe.html) on the object, in a new tab */
 a.observe {
   display: inline-flex; align-items: center; gap: 4px;
@@ -279,6 +286,7 @@ a.sky-link:hover { text-decoration: underline; }
 .tiles { display: grid; gap: 6px; }
 .tiles.four { grid-template-columns: repeat(4, 1fr); }
 .tiles.three { grid-template-columns: repeat(3, 1fr); }
+.tiles.one { grid-template-columns: minmax(0, 220px); }  /* a lone VIS image (the 10k run's thumbnails) */
 .tiles figure { margin: 0; }
 .tiles canvas { display: block; width: 100%; height: auto; border-radius: 4px; background: var(--plot-dark); image-rendering: pixelated; }
 figcaption { margin-top: 3px; font-size: 11px; color: var(--ink-2); text-align: center; }

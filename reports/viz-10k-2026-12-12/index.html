@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>The visualizer on the 10k run (2026-12-12)</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css">
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><a class="here" aria-current="page" href="../viz-10k-2026-12-12/index.html" title="The visualizer on the 10k run"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer 10k</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
+<h1>The visualizer on the 10k run</h1>
+<p>Build report, 2026-12-12 to 2026-12-14. The explorer tab of the visualizer now shows the 10k run, 10,000 galaxies and
+500 point-like controls, in place of the 5,000-object v3 sample. The run deleted its image stamps after measuring them,
+so every image on the site is built from the thumbnails it kept, and nothing was downloaded. This page shows what was
+exported, how big it is against the 5k export, how fast the explorer stays, every view as it now looks, and what is
+missing and why.</p>
+<nav>
+<a href="#exported">1. What was exported</a>
+<a href="#sizes">2. Sizes</a>
+<a href="#images">3. From thumbnails to images</a>
+<a href="#map">4. The map</a>
+<a href="#views">5. Every view</a>
+<a href="#perf">6. Responsiveness</a>
+<a href="#degraded">7. What is missing and why</a>
+<a href="#tests">8. Tests</a>
+</nav>
+
+<h2 id="exported">1. What was exported</h2>
+<p><code>python scripts/export_viz.py --run 10k</code> reads only what the 10k run kept under the data folder: the
+embedding (<code>tests/umap_10k/embedding_10k.parquet</code>, written by code 7250439), our measurements
+(<code>tests/morph_10k/measurements.parquet</code>, code 5418ce0), the sample and its MER columns, the photo-z and
+stellar-mass table, the thumbnails (<code>cutouts/sample_10k_thumbs.h5</code>) and the 210 full products
+(<code>cutouts/sample_10k_examples.h5</code>). The 5k path (<code>--run 5k</code>, the default) is unchanged.</p>
+<table>
+<tr><th>Product</th><th>What it holds</th></tr>
+<tr><td>UMAP points</td><td style="text-align:left">10,500 positions; magnitude, VIS − H, morphology flags, links to the panels</td></tr>
+<tr><td>Sprites</td><td style="text-align:left">the run's 64 px colour thumbnails, decoded and redrawn with the 5k sprites' stretch; 11 JPEG sheets</td></tr>
+<tr><td>Object panels</td><td style="text-align:left">10,009: 9,799 galaxies with the VIS thumbnail of their fit's field, 210 objects (201 galaxies, 9 controls) with full products</td></tr>
+<tr><td>Colour-by catalogue</td><td style="text-align:left">118 columns in 10 groups: MER photometry and morphology, Zoobot, photo-z, stellar mass, ours, flags, and the 5k map's x and y for the 2,328 objects that were on it</td></tr>
+<tr><td>meta.json</td><td style="text-align:left">run, sample, input code versions, how the images were made, the UMAP checks, the About text</td></tr>
+<tr><td>Sparkly tab</td><td style="text-align:left">unchanged (250 lenses, 710 VIS clumps)</td></tr>
+</table>
+
+<h2 id="sizes">2. Sizes</h2>
+<figure><img src="figures/01_sizes.png" alt="Site data by product, 10k against 5k">
+<figcaption>The 10k site is 92.8 MB in 20,545 files, against 98.9 MB in 4,524 files for the 5k one, though it has
+twice the objects. The object panels went from 54 MB (2,000 palette PNGs) to 57 MB for 10,009 objects because most
+panels are now one greyscale JPEG. The sprite sheets halved, as JPEG rather than PNG. The JSON of 10,009 panels
+(16.4 MB) is the largest new cost. <code>followup.json</code> (2.1 MB, the same file in both) is not counted.</figcaption></figure>
+<figure><img src="figures/02_per_object.png" alt="Bytes per object">
+<figcaption>What one object costs. A thumbnail panel is 5.3 kB (a 3.7 kB JPEG and 1.6 kB of JSON); a full panel 26 kB,
+the same as on the 5k map. A sprite is 0.65 kB as a JPEG cell against 2.8 kB as PNG.</figcaption></figure>
+
+<h2 id="images">3. From thumbnails to images</h2>
+<figure><img src="figures/03_pipeline.png" alt="Stored thumbnails, sprites and panel images">
+<figcaption>Six galaxies that were also on the 5k map. Left to right: the colour JPEG as the run stored it (the run's own
+stretch, so it looks flat); the 10k sprite redrawn from it with the 5k colour weights; the 5k sprite made from the full
+stamps; the stored 8-bit VIS PNG; the panel image the site shows. The redrawn sprites match the 5k ones closely; detail
+is lost only where the 64 px JPEG had none.</figcaption></figure>
+
+<h2 id="map">4. The map</h2>
+<figure><img src="figures/04_maps.png" alt="5k map and 10k map">
+<figcaption>The 5k v3 map the site showed until now and the 10k map, coloured by VIS magnitude, controls in sage. The 10k
+map splits the galaxies into two islands; the controls stay apart.</figcaption></figure>
+<figure><img src="figures/05_shared.png" alt="10k map coloured by 5k x">
+<figcaption>The 2,328 objects shared with the 5k map, placed on the 10k map and coloured by their x on the 5k map. This
+is the colour-by column <code>umap_v3_5k_x</code>; other objects have no value and are drawn grey.</figcaption></figure>
+<div class="warn"><p><b>The map failed its seed-stability check.</b> Rerun with seeds 1, 2 and 3, each object's ten nearest
+neighbours overlap those on this map by 0.378, 0.463 and 0.384 (mean 0.409, 0.5 needed). The overall shape holds
+(Procrustes disparity 0.004 to 0.024), trustworthiness passed (0.942, 0.9 needed) and 0.937 of the controls'
+neighbours are controls. The site says this in "About this map" on the help panel, behind a click, not on the main
+view.</p></div>
+<figure><img src="figures/06_pa.png" alt="Position angle check">
+<figcaption>The sky map draws each galaxy's ellipse at a position angle. The 10k run kept no MER position angle, so the
+export uses our <code>np_position_angle</code>. On the 2,078 galaxies that also have the MER value, the median
+difference is 0.03° and the 99th percentile 0.88°; the few large ones are near-round galaxies, where the angle is
+undefined.</figcaption></figure>
+
+<h2 id="views">5. Every view</h2>
+<p>Screenshots of the installed site, served locally, at device pixel ratio 2.</p>
+<h3>Scatter and colour-bys</h3>
+<figure><img src="figures/v01_scatter_mag.jpg" alt="Scatter, VIS magnitude"><figcaption>The opening view: 10,500
+points coloured by VIS magnitude.</figcaption></figure>
+<figure><img src="figures/v02_colour_sersic_ours.jpg" alt="Coloured by our Sérsic n"><figcaption>Our Sérsic index;
+1,113 objects without a value (the 500 controls and the failed fits) are grey.</figcaption></figure>
+<figure><img src="figures/v03_colour_featured.jpg" alt="Coloured by Zoobot featured fraction"><figcaption>Zoobot's
+featured fraction.</figcaption></figure>
+<figure><img src="figures/v04_colour_photoz.jpg" alt="Coloured by photo-z"><figcaption>Photometric redshift.</figcaption></figure>
+<figure><img src="figures/v05_colour_controls.jpg" alt="Coloured by resolved flag"><figcaption>Resolved galaxies against
+point-like controls.</figcaption></figure>
+<figure><img src="figures/v06_colour_5kmap.jpg" alt="Coloured by 5k x"><figcaption>The 5k map's x: 8,172 objects were
+not on that map.</figcaption></figure>
+<figure><img src="figures/v07_colour_mass.jpg" alt="Coloured by stellar mass"><figcaption>Stellar mass.</figcaption></figure>
+<h3>Image grid</h3>
+<figure><img src="figures/v08_images.jpg" alt="Images mode"><figcaption>Images mode at zoom 1: one sprite per tile.</figcaption></figure>
+<figure><img src="figures/v09_images_zoom.jpg" alt="Images mode zoomed"><figcaption>Zoomed in on the edge of an
+island.</figcaption></figure>
+<h3>Object panels</h3>
+<figure><img src="figures/v10_panel_thumb.jpg" alt="Panel of a galaxy with a thumbnail"><figcaption>A normal galaxy
+(9,799 of them): the VIS thumbnail of its fit's field, and a note on what is not available.</figcaption></figure>
+<figure><img src="figures/v11_panel_full.jpg" alt="Panel of a galaxy with full products"><figcaption>A galaxy with full
+products (201): four-band strip, VIS data, Sérsic model and residual, as on the 5k map.</figcaption></figure>
+<figure><img src="figures/v11b_panel_full_table.jpg" alt="Parameter table"><figcaption>Its fit status and parameters,
+ours against Euclid Q1, behind a click.</figcaption></figure>
+<figure><img src="figures/v12_panel_control.jpg" alt="Panel of a control"><figcaption>A point-like control (491): the
+colour thumbnail only, and a note saying so.</figcaption></figure>
+<figure><img src="figures/v13_panel_control_full.jpg" alt="Panel of a control with full products"><figcaption>One of the
+9 controls with full products: the four-band strip; controls have no fits.</figcaption></figure>
+<figure><img src="figures/v14_about.jpg" alt="About this map"><figcaption>"About this map", opened: the run, the failed
+seed-stability check, the other checks, how the images were made and the code version.</figcaption></figure>
+<h3>Sky map</h3>
+<figure><img src="figures/v15_sky_whole.jpg" alt="Sky map, whole sample"><figcaption>The whole sample at zoom 2.4: all
+10,500 markers (galaxies terracotta, controls sage). In this run the Euclid tiles did not load at this zoom and the page
+said so; the markers are drawn on a blank ground.</figcaption></figure>
+<figure><img src="figures/v16_sky_zoom.jpg" alt="Sky map zoomed"><figcaption>Zoom 8.5.</figcaption></figure>
+<figure><img src="figures/v17_sky_popup.jpg" alt="Sky map popup"><figcaption>A galaxy's popup on the Euclid mosaic, with
+its ellipse drawn at our position angle, and links back to the explorer and to the planner.</figcaption></figure>
+
+<h2 id="perf">6. Responsiveness</h2>
+<figure><img src="figures/07_perf.png" alt="Performance numbers">
+<figcaption><code>viz/tests/perf.mjs</code> (17 of 17 passed) and <code>viz/tests/sky-checks.mjs</code> (40 of 40) on the 10k
+data. The explorer is ready in about 1 s; a draw takes under 5 ms at the 95th percentile; hover picking under 0.3 ms;
+switching the colour-by column at most 5.5 ms; panning holds 60 frames a second. The sky map draws all 10,500 markers in
+12.6 ms at the 95th percentile, after caching the pixels-per-degree once per drawing pass (it was 15.1 ms). The same
+numbers for the 5k data could not be measured in this session: the machine was heavily loaded by other programs and
+the 5k run of the suite timed out.</figcaption></figure>
+
+<h2 id="degraded">7. What is missing and why</h2>
+<figure><img src="figures/08_degraded.png" alt="Panels by kind"></figure>
+<div class="warn">
+<p><b>Panels.</b> 9,799 galaxies show an 8-bit VIS thumbnail instead of the four-band strip, Sérsic model and residual:
+the run kept those for 210 objects only. 491 controls show only their 64 px colour thumbnail. Each panel says what it
+lacks.</p>
+<p><b>Sprites.</b> Redrawn from a 64 px JPEG, so faint outer detail and the noise floor differ slightly from the 5k
+sprites.</p>
+<p><b>Colour-by list.</b> 118 columns instead of 371: the run kept no spectroscopic redshifts, SED-fit fluxes and physical
+parameters, photo-z flags, flux errors (so no colours with a signal-to-noise cut), and no MER position angle. Ten browser
+checks that need those columns are skipped on the 10k data and still run on the 5k-catalogue demo.</p>
+<p><b>Follow-up planner.</b> <code>followup.json</code> was not rebuilt (that needs the network). Its archive matrix covers the 5k map's
+objects and the 250 lenses; 2,088 of the 10,500 objects are in it by id. For the others the planner says the position is
+not in the precomputed matrix and searches only ESASky live; the other archives are left as links.</p>
+<p><b>Map.</b> The fine layout is not seed-stable (section 4).</p>
+</div>
+
+<h2 id="tests">8. Tests</h2>
+<table>
+<tr><th>Suite</th><th>Data</th><th>Result</th></tr>
+<tr><td>verify.mjs</td><td>10k export</td><td>90 passed, 10 skipped, 0 failed</td></tr>
+<tr><td>verify.mjs</td><td>demo with the 5k catalogue</td><td>96 passed, 4 skipped (the new 10k checks), 0 failed</td></tr>
+<tr><td>verify.mjs</td><td>10k-shaped demo</td><td>91 passed, 9 skipped, 0 failed</td></tr>
+<tr><td>perf.mjs</td><td>10k export</td><td>17 of 17 passed</td></tr>
+<tr><td>sky-checks.mjs</td><td>10k export</td><td>40 of 40 passed</td></tr>
+<tr><td>observe browser-checks.mjs</td><td>10k export</td><td>124 passed, 0 failed, 0 skipped</td></tr>
+<tr><td>pytest, offline</td><td>synthetic</td><td>541 passed (11 new for the 10k export)</td></tr>
+</table>
+<p>verify.mjs has four new checks: a thumbnail-only galaxy, a control with only a colour thumbnail, a control with full
+products, and "About this map" closed until clicked. sky-checks.mjs now computes the zoom that shows the whole sample
+from its extent instead of a fixed value for 5,000 objects. Figures: <code>scripts/make_figures.py</code>; numbers in
+<code>data/facts.json</code>.</p>
+</body>
+</html>

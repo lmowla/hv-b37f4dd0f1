@@ -704,7 +704,7 @@ function showTip(i, mx, my) {
       : 'The only object in this tile');
   }
   const hint = p.morph ? 'Morphology sample · click for fits'
-    : p.resolved === false ? 'Point-like control · click for details' : 'Click for details';
+    : p.resolved === false ? `Point-like control · click for ${p.panel ? 'images' : 'details'}` : 'Click for details';
   $('.tt-text', tip).replaceChildren(
     h('div', {class: 'tt-val'}, h('i', {class: 'key', style: `background:${U.bins[i] < 0 ? NONE() : U.binColors[U.bins[i]]}`}),
       h('strong', {}, value), unit && h('span', {}, unit)),
@@ -762,20 +762,37 @@ async function openPanel(i) {
       ['Gini (ours)', fmt(p.gini, 3)]]
     : [['VIS magnitude', fmt(p.mag_vis)], ['VIS − H', fmt(p.color_vis_h)],
       ['Sérsic n (Euclid Q1)', fmt(p.mer_n)], ['Zoobot featured fraction', fmt(p.zoobot_featured)]]));
-  if (!p.morph) {
+  // what this export kept of the controls' images, when it kept less than the panel shows (meta.json notes)
+  const controlNote = p.resolved === false && META.notes && META.notes.control
+    ? h('p', {class: 'muted small degraded'}, META.notes.control) : null;
+  if (!p.morph && !p.panel) {
     return panel.append(h('p', {class: 'muted'}, p.resolved === false
       ? 'A point-like control object, included to test that the UMAP separates unresolved sources from galaxies.'
         + ' It has no morphology fits.'
-      : 'Not in the morphology sample, so there are no fits for this object.'));
+      : 'Not in the morphology sample, so there are no fits for this object.'), controlNote || '');
   }
-  const note = h('p', {class: 'muted'}, 'Loading fits…');
+  const note = h('p', {class: 'muted'}, p.morph ? 'Loading fits…' : 'Loading images…');
   panel.append(note);
   try {
-    const obj = await getJSON(`objects/${encodeURIComponent(p.id)}.json`), img = await loadImage(DATA + obj.image.src);
+    const obj = await getJSON(`objects/${encodeURIComponent(p.id)}.json`);
+    const img = obj.image.src ? await loadImage(DATA + obj.image.src) : null;
     if (U.sel === i) note.replaceWith(...objectViews(obj, img));
   } catch (e) {
-    if (U.sel === i) note.textContent = 'Could not load the fits for this object.';
+    if (U.sel === i) note.textContent = `Could not load the ${p.morph ? 'fits' : 'images'} for this object.`;
   }
+}
+
+// A panel image's parts that an export may lack (image.missing; scripts/export_viz.py PANEL_PARTS): said plainly
+const PART_NAMES = {bands: 'the four-band strip (VIS, Y, J, H)', data: 'a VIS image of the fit’s field', model: 'the Sérsic model',
+  resid: 'the residual'};
+function missingNote(image, fitted) {
+  // without fits (a control among the full products) only the band strip is expected: its VIS band is the image
+  const miss = (image.missing || []).filter((k) => fitted || k === 'bands');
+  if (!miss.length) return null;
+  const names = miss.map((k) => PART_NAMES[k] || k);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+  const why = image.kind === 'thumb' && META.notes && META.notes.thumb_panel ? ` ${META.notes.thumb_panel}` : '';
+  return h('p', {class: 'muted small degraded'}, `Not available for this object: ${list}.${why}`);
 }
 
 function objectViews(obj, img) {
@@ -786,16 +803,25 @@ function objectViews(obj, img) {
     return h('figure', {}, c, h('figcaption', {}, t.label));
   };
   const section = (group, title, note, cls) => {
-    const ts = tiles.filter((t) => t.group === group);
+    const ts = img ? tiles.filter((t) => t.group === group) : [];
     if (!ts.length) return;
     out.push(h('h3', {}, title, h('span', {class: 'muted'}, `${(ts[0].w * px).toFixed(1)}″ · ${note}`)),
       h('div', {class: `tiles ${cls}`}, ts.map(tile)));
   };
+  const hasModel = tiles.some((t) => t.key === 'model');
   section('bands', 'Bands', 'own stretch per band', 'four');
-  section('fit', 'VIS Sérsic fit', 'data and model share a stretch', 'three');
+  if (hasModel) section('fit', 'VIS Sérsic fit', 'data and model share a stretch', 'three');
+  else section('fit', 'VIS image', obj.image.kind === 'thumb' ? 'the fit’s field, 8-bit thumbnail' : 'the fit’s field', 'one');
+  const missing = missingNote(obj.image, !!f);
+  if (missing) out.push(missing);
   if (tiles.some((t) => t.key === 'resid')) {
     out.push(h('div', {class: 'resid-legend', title: 'Residual = data − model, in units of the background noise σ'},
       scaleLegend(RESID, [`−${s}σ`, '0', `+${s}σ`], ['model brighter', 'data brighter'])));
+  }
+  if (!f) {  // images without measurements (a point-like control among the full products)
+    out.push(h('p', {class: 'muted'}, 'A point-like control object, included to test that the UMAP separates '
+      + 'unresolved sources from galaxies. It has no morphology fits.'));
+    return out;
   }
   // the non-parametric statistics and their flag: statmorph's in the first runs, ehive.nonparam's since
   const flagName = f.flag_by === 'nonparam' ? 'non-parametric flag' : 'statmorph flag';
@@ -1282,6 +1308,17 @@ async function exportCSV() {  // uid,grade,notes,grader,date: one row per graded
 }
 
 // ---------- start ----------
+// meta.json: which export this is; its notes say what the images lack, and "about" (scripts/export_viz.py
+// meta_10k) is shown behind the help panel's "About this map", never on the main view
+const META = {};
+function renderAbout(m) {
+  const box = $('#about-map');
+  if (!box || !Array.isArray(m.about) || !m.about.length) return;
+  const facts = [m.exported && `Exported ${m.exported.slice(0, 10)}`, m.code && `code ${m.code}`].filter(Boolean);
+  $('#about-body').replaceChildren(...m.about.map((t) => h('p', {}, t)),
+    facts.length ? h('p', {class: 'small'}, facts.join(' · ')) : '');
+  box.hidden = false;
+}
 for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon));
 {  // More: the colour scale, its range and the tiles' frames, one click away
   const btn = $('#more-btn'), pop = $('#more-pop');
@@ -1311,7 +1348,9 @@ const START = readHash();  // read before showTab rewrites the hash
 const DEEP_ID = location.hash.startsWith('#id=') ? new URLSearchParams(location.hash.slice(1)).get('id') : null;
 showTab(START.tab === 'sparkly' ? 'sparkly' : 'umap');
 getJSON('meta.json').then((m) => {
+  Object.assign(META, m);
   $('#export-info').textContent = m.exported ? `Data exported ${m.exported.slice(0, 10)}` : '';
+  renderAbout(m);
 }).catch(() => {});
 initUmap();
 initSparkly();

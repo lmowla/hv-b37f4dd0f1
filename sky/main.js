@@ -250,7 +250,16 @@ function shapeOf(rec) {
 // Screen pixels per degree, from the view: getFov()[0] spans the map's width. (Aladin's getViewParams, handed to
 // the shape functions, divides by the height in a portrait window, 1.2 times too large at 800 x 950: not used.)
 const pxPerDegNow = () => span() / S.al.getFov()[0];
-const pxPerDeg = () => pxPerDegNow();
+// The shapes ask for it once per marker (10,500 with the 10k run): read it once per drawing pass, which Aladin
+// runs synchronously, and forget it as soon as the pass ends (a microtask), so the next pass reads it afresh
+let pxPerDegPass = null;
+const pxPerDeg = () => {
+  if (pxPerDegPass == null) {
+    pxPerDegPass = pxPerDegNow();
+    queueMicrotask(() => { pxPerDegPass = null; });
+  }
+  return pxPerDegPass;
+};
 // The smallest ring: 2 px across the whole field (thousands of markers), 3.5 px from zoom 7 in
 let MINR = MIN_R;
 const minR = () => MINR;
