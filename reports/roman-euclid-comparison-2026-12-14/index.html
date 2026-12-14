@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>Roman and Euclid compared</title>
+<title>Roman, Euclid and Rubin compared</title>
 <link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css">
 <style>
-:root { --slate: #5B7C99; --plum: #8C5A7C; }
+:root { --slate: #5B7C99; --plum: #8C5A7C; --sage: #5FA583; }
+.ru { color: var(--sage); font-weight: 600; }
 .eu { color: var(--terra); font-weight: 600; }
 .ro { color: var(--slate); font-weight: 600; }
 .lede { color: var(--soft); max-width: 860px; font-size: 17px; }
@@ -16,9 +17,10 @@
   padding: 14px 18px; font-size: 14.5px; }
 .card b.big { display: block; font-size: 24px; line-height: 1.2; margin-bottom: 2px; }
 .card.e { border-top: 3px solid var(--terra); } .card.r { border-top: 3px solid var(--slate); }
-.card.b { border-top: 3px solid var(--ochre); }
+.card.b { border-top: 3px solid var(--ochre); } .card.u { border-top: 3px solid var(--sage); }
 .glance th.e, .glance td.e { color: var(--terra); }
 .glance th.r { color: var(--slate); }
+.glance th.u { color: var(--sage); }
 .glance td { vertical-align: top; text-align: left; }
 .glance td:first-child { color: var(--soft); white-space: nowrap; }
 table.l td, table.l th { text-align: left; }
@@ -52,14 +54,14 @@ stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ehn .sp{flex:1 1 12px}
 .ehn a.site{color:#A9472F}
 .ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
-</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><a href="../smoothness-kernel-fix-2026-12-14/index.html" title="Smoothness kernel fix: S, and the 5k and 10k maps rebuilt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>S kernel fix</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><a href="../viz-10k-2026-12-12/index.html" title="The visualizer on the 10k run"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer 10k</a><i></i><a class="here" aria-current="page" href="../roman-euclid-comparison-2026-12-14/index.html" title="Roman and Euclid compared"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Roman vs Euclid</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
-<h1>Roman and Euclid compared</h1>
-<p class="lede">What the Nancy Grace Roman Space Telescope adds to a project built on Euclid Q1, and what is public on
-the patch of sky both missions have released. Every number below was fetched on 14 December 2026 from mission,
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><a href="../smoothness-kernel-fix-2026-12-14/index.html" title="Smoothness kernel fix: S, and the 5k and 10k maps rebuilt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>S kernel fix</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><a href="../explorer-linked-plots-2026-12-14/index.html" title="Explorer: two linked plots, side by side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Linked plots</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><a href="../viz-10k-2026-12-12/index.html" title="The visualizer on the 10k run"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer 10k</a><i></i><a class="here" aria-current="page" href="../roman-euclid-comparison-2026-12-14/index.html" title="Roman, Euclid and Rubin compared"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Roman · Euclid · Rubin</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
+<h1>Roman, Euclid and Rubin compared</h1>
+<p class="lede">What the Nancy Grace Roman Space Telescope and the Vera C. Rubin Observatory's Legacy Survey of Space and Time (LSST)
+add to a project built on Euclid Q1, and what is available on the patch of sky where all three have data. Every number below was fetched on 14 December 2026 from mission,
 archive or instrument pages or the mission reference papers; the superscript numbers point to the
 <a href="#sources">source list</a>. Values marked <span class="meas">measured for this project</span> come from our
-own queries and files today. <span class="eu">Euclid</span> is terracotta and <span class="ro">Roman</span> is
-slate throughout.</p>
+own queries and files today. <span class="eu">Euclid</span> is terracotta, <span class="ro">Roman</span> is
+slate and <span class="ru">Rubin</span> is sage throughout.</p>
 
 <div class="cards">
 <div class="card r"><b class="big ro">2&times; sharper</b>Roman's near-infrared PSF is 0.087&ndash;0.146&Prime; FWHM
@@ -70,10 +72,16 @@ on top of Q1 (63.1 deg&sup2;, Mar 2025)<a class="src" href="#s30">30</a>. Roman'
 survey releases come no earlier than late 2027<a class="src" href="#s4">4</a>.</div>
 <div class="card b"><b class="big">0.71 deg&sup2; overlap today</b>Roman commissioning dataset A (programme 1062) sits
 in the Euclid Deep Field South, fully inside Euclid Q1: six filters plus prism, public at MAST since 8 Dec 2026<a class="src" href="#s1">1</a>.
+It also lies inside Rubin's DP2 EDFS_a deep-drilling field (visit radius 1.5&deg;)<a class="src" href="#s57">57</a>.
 <span class="meas">measured for this project</span></div>
 <div class="card r"><b class="big ro">0.281 vs 0.54 deg&sup2;</b>Roman WFI's field is about half of Euclid's
 per pointing<a class="src" href="#s12">12</a><span class="src">,</span><a class="src" href="#s26">26</a>, but Roman reaches 5&sigma; &asymp; 24.4 AB in one 57 s exposure<a class="src" href="#s12">12</a>,
 about Euclid Wide's full NISP depth (24.5&ndash;24.6)<a class="src" href="#s28">28</a>.</div>
+<div class="card u"><b class="big ru">ugrizy for 10 years</b>Rubin's LSST began on 30 Jun 2026<a class="src" href="#s68">68</a>: 9.6 deg&sup2; per visit, single-visit
+r &asymp; 24.0&ndash;24.5 and 10-year coadd r &asymp; 26.9<a class="src" href="#s60">60</a><span class="src">,</span><a class="src" href="#s61">61</a>. Its EDFS deep-drilling fields are the Roman HLTDS south fields<a class="src" href="#s64">64</a><span class="src">,</span><a class="src" href="#s25">25</a>,
+but Data Previews and releases are for data-rights holders only; alerts are world public<a class="src" href="#s66">66</a><span class="src">,</span><a class="src" href="#s58">58</a>.</div>
+<div class="card u"><b class="big ru">&asymp;0.8&Prime;&ndash;1.6&Prime; seeing</b>Rubin's fiducial delivered FWHM is 0.76&ndash;0.92&Prime;<a class="src" href="#s61">61</a>; the DP2 EDFS_a visits averaged
+0.98&ndash;1.56&Prime; during commissioning<a class="src" href="#s57">57</a>. That is 5&ndash;18&times; Roman's NIR PSF and 2&ndash;4.5&times; Euclid NISP's: Rubin adds colours and time, not resolution.</div>
 </div>
 
 <nav>
@@ -85,28 +93,29 @@ about Euclid Wide's full NISP depth (24.5&ndash;24.6)<a class="src" href="#s28">
 
 <h2 id="glance">1. At a glance</h2>
 <table class="glance">
-<tr><th></th><th class="e">Euclid</th><th class="r">Roman</th></tr>
-<tr><td>Primary mirror</td><td>1.2 m, effective collecting area 0.9926 m&sup2;<a class="src" href="#s26">26</a></td><td>2.4 m (effective aperture 2.36 m)<a class="src" href="#s13">13</a><span class="src">,</span><a class="src" href="#s15">15</a></td></tr>
-<tr><td>Orbit</td><td>Sun&ndash;Earth L2<a class="src" href="#s26">26</a></td><td>quasi-halo orbit around Sun&ndash;Earth L2<a class="src" href="#s15">15</a></td></tr>
-<tr><td>Launch</td><td>1 Jul 2023, Falcon 9<a class="src" href="#s40">40</a>; survey from 14 Feb 2024</td><td>30 Aug 2026, Falcon Heavy<a class="src" href="#s15">15</a><span class="src">,</span><a class="src" href="#s16">16</a>; science operations from 1 Jan 2027<a class="src" href="#s4">4</a></td></tr>
-<tr><td>Instruments</td><td>VIS (optical imager); NISP (NIR photometer + slitless spectrograph)<a class="src" href="#s26">26</a></td><td>Wide Field Instrument (imaging, grism, prism); Coronagraph Instrument<a class="src" href="#s15">15</a></td></tr>
-<tr><td>Field of view</td><td>VIS 0.54 deg&sup2;; NISP 0.57 deg&sup2;<a class="src" href="#s26">26</a></td><td>0.281 deg&sup2; active (0.320 incl. gaps), 0.8&deg; &times; 0.4&deg;<a class="src" href="#s11">11</a><span class="src">,</span><a class="src" href="#s12">12</a></td></tr>
-<tr><td>Detectors</td><td>VIS 36 CCDs, 4132 &times; 4096 px each (6.09 &times; 10<sup>8</sup> px); NISP 16 H2RGs, 2040 &times; 2040 science px<a class="src" href="#s26">26</a><span class="src">,</span><a class="src" href="#s28">28</a></td><td>18 H4RG-10, 4096 &times; 4096 (4088 &times; 4088 active), &asymp;300 Mpx<a class="src" href="#s11">11</a><span class="src">,</span><a class="src" href="#s12">12</a></td></tr>
-<tr><td>Pixel scale</td><td>VIS 0.1&Prime;; NISP 0.3&Prime; (0.298&Prime;)<a class="src" href="#s26">26</a><span class="src">,</span><a class="src" href="#s28">28</a></td><td>0.11&Prime;<a class="src" href="#s12">12</a></td></tr>
-<tr><td>Served mosaics</td><td>MER tiles 32&prime; &times; 32&prime; at 0.1&Prime;/px, all bands<a class="src" href="#s30">30</a><span class="src">,</span><a class="src" href="#s32">32</a></td><td>L3 skycells 5000 &times; 5000 px at 0.055&Prime;/px (4.6&prime; side)<a class="src" href="#s5">5</a><span class="src">,</span><a class="src" href="#s6">6</a>; verified on a served file<a class="src" href="#s59">59</a></td></tr>
-<tr><td>Wavelengths</td><td>VIS 530&ndash;920 nm; NISP 950&ndash;2021 nm (50% edges)<a class="src" href="#s26">26</a><span class="src">,</span><a class="src" href="#s28">28</a></td><td>0.48&ndash;2.30 &micro;m<a class="src" href="#s12">12</a></td></tr>
-<tr><td>Imaging filters</td><td>I<sub>E</sub> (VIS), Y<sub>E</sub>, J<sub>E</sub>, H<sub>E</sub></td><td>F062, F087, F106, F129, F158, F184, F213, and wide F146</td></tr>
-<tr><td>Spectroscopy</td><td>red grism 1206&ndash;1892 nm, R &gt;&sim; 480; blue grism 926&ndash;1366 nm, R &gt;&sim; 400 (deep fields only)<a class="src" href="#s26">26</a></td><td>grism 1.00&ndash;1.93 &micro;m, R = 461 &lambda;/&micro;m; prism 0.75&ndash;1.80 &micro;m, R = 80&ndash;180<a class="src" href="#s12">12</a></td></tr>
-<tr><td>Mission length</td><td>6 yr nominal, to 31 Dec 2029<a class="src" href="#s26">26</a><span class="src">,</span><a class="src" href="#s34">34</a></td><td>5 yr prime (10 yr goal)<a class="src" href="#s13">13</a><span class="src">,</span><a class="src" href="#s15">15</a></td></tr>
-<tr><td>Data rate</td><td>&asymp;826 Gbit compressed per day, 4 h daily downlink<a class="src" href="#s26">26</a></td><td>11 Tbit per day (1.375 TB), downlink 250&ndash;500 Mbps<a class="src" href="#s13">13</a>; NASA: &ldquo;1.4 terabytes &hellip; every day&rdquo;<a class="src" href="#s16">16</a></td></tr>
-<tr><td>Public data today</td><td>Q1 63.1 deg&sup2;, Q2 (Jun 2026), DR1-Foundation &asymp;1,900 deg&sup2;<a class="src" href="#s30">30</a><span class="src">,</span><a class="src" href="#s36">36</a><span class="src">,</span><a class="src" href="#s39">39</a></td><td>18 curated commissioning datasets (all Roman data are public, no proprietary period)<a class="src" href="#s1">1</a><span class="src">,</span><a class="src" href="#s17">17</a></td></tr>
+<tr><th></th><th class="e">Euclid</th><th class="r">Roman</th><th class="u">Rubin (LSST)</th></tr>
+<tr><td>Primary mirror</td><td>1.2 m, effective collecting area 0.9926 m&sup2;<a class="src" href="#s26">26</a></td><td>2.4 m (effective aperture 2.36 m)<a class="src" href="#s13">13</a><span class="src">,</span><a class="src" href="#s15">15</a></td><td>8.4 m primary; mean effective aperture 6.49 m (area-weighted over the field)<a class="src" href="#s60">60</a>; overview paper: 6.5 m effective<a class="src" href="#s62">62</a></td></tr>
+<tr><td>Orbit / site</td><td>Sun&ndash;Earth L2<a class="src" href="#s26">26</a></td><td>quasi-halo orbit around Sun&ndash;Earth L2<a class="src" href="#s15">15</a></td><td>ground: El Pe&ntilde;&oacute;n, Cerro Pach&oacute;n, Chile, 2,647 m<a class="src" href="#s60">60</a></td></tr>
+<tr><td>Launch / first light</td><td>1 Jul 2023, Falcon 9<a class="src" href="#s40">40</a>; survey from 14 Feb 2024</td><td>30 Aug 2026, Falcon Heavy<a class="src" href="#s15">15</a><span class="src">,</span><a class="src" href="#s16">16</a>; science operations from 1 Jan 2027<a class="src" href="#s4">4</a></td><td>LSSTCam installed Mar 2025; First Look images 23 Jun 2025<a class="src" href="#s67">67</a>; LSST started 30 Jun 2026<a class="src" href="#s68">68</a></td></tr>
+<tr><td>Instruments</td><td>VIS (optical imager); NISP (NIR photometer + slitless spectrograph)<a class="src" href="#s26">26</a></td><td>Wide Field Instrument (imaging, grism, prism); Coronagraph Instrument<a class="src" href="#s15">15</a></td><td>LSSTCam, optical imager only; no spectroscopy<a class="src" href="#s60">60</a></td></tr>
+<tr><td>Field of view</td><td>VIS 0.54 deg&sup2;; NISP 0.57 deg&sup2;<a class="src" href="#s26">26</a></td><td>0.281 deg&sup2; active (0.320 incl. gaps), 0.8&deg; &times; 0.4&deg;<a class="src" href="#s11">11</a><span class="src">,</span><a class="src" href="#s12">12</a></td><td>9.6 deg&sup2;, 3.5&deg; across<a class="src" href="#s60">60</a></td></tr>
+<tr><td>Detectors</td><td>VIS 36 CCDs, 4132 &times; 4096 px each (6.09 &times; 10<sup>8</sup> px); NISP 16 H2RGs, 2040 &times; 2040 science px<a class="src" href="#s26">26</a><span class="src">,</span><a class="src" href="#s28">28</a></td><td>18 H4RG-10, 4096 &times; 4096 (4088 &times; 4088 active), &asymp;300 Mpx<a class="src" href="#s11">11</a><span class="src">,</span><a class="src" href="#s12">12</a></td><td>189 science CCDs of 4k &times; 4k, 10 &micro;m pixels, 3.2 Gpx<a class="src" href="#s60">60</a></td></tr>
+<tr><td>Pixel scale</td><td>VIS 0.1&Prime;; NISP 0.3&Prime; (0.298&Prime;)<a class="src" href="#s26">26</a><span class="src">,</span><a class="src" href="#s28">28</a></td><td>0.11&Prime;<a class="src" href="#s12">12</a></td><td>0.2&Prime;<a class="src" href="#s60">60</a></td></tr>
+<tr><td>Served mosaics</td><td>MER tiles 32&prime; &times; 32&prime; at 0.1&Prime;/px, all bands<a class="src" href="#s30">30</a><span class="src">,</span><a class="src" href="#s32">32</a></td><td>L3 skycells 5000 &times; 5000 px at 0.055&Prime;/px (4.6&prime; side)<a class="src" href="#s5">5</a><span class="src">,</span><a class="src" href="#s6">6</a>; verified on a served file<a class="src" href="#s59">59</a></td><td>DP2: deep coadds and catalogues in the Rubin Science Platform<a class="src" href="#s56">56</a>; coadd grid not checked</td></tr>
+<tr><td>Wavelengths</td><td>VIS 530&ndash;920 nm; NISP 950&ndash;2021 nm (50% edges)<a class="src" href="#s26">26</a><span class="src">,</span><a class="src" href="#s28">28</a></td><td>0.48&ndash;2.30 &micro;m<a class="src" href="#s12">12</a></td><td>&asymp;0.32&ndash;1.08 &micro;m; 50% edges 350&ndash;1011 nm (our calculation from the v1.9 throughputs)<a class="src" href="#s71">71</a></td></tr>
+<tr><td>Imaging filters</td><td>I<sub>E</sub> (VIS), Y<sub>E</sub>, J<sub>E</sub>, H<sub>E</sub></td><td>F062, F087, F106, F129, F158, F184, F213, and wide F146</td><td>u, g, r, i, z, y</td></tr>
+<tr><td>Spectroscopy</td><td>red grism 1206&ndash;1892 nm, R &gt;&sim; 480; blue grism 926&ndash;1366 nm, R &gt;&sim; 400 (deep fields only)<a class="src" href="#s26">26</a></td><td>grism 1.00&ndash;1.93 &micro;m, R = 461 &lambda;/&micro;m; prism 0.75&ndash;1.80 &micro;m, R = 80&ndash;180<a class="src" href="#s12">12</a></td><td>none</td></tr>
+<tr><td>Mission length</td><td>6 yr nominal, to 31 Dec 2029<a class="src" href="#s26">26</a><span class="src">,</span><a class="src" href="#s34">34</a></td><td>5 yr prime (10 yr goal)<a class="src" href="#s13">13</a><span class="src">,</span><a class="src" href="#s15">15</a></td><td>10-year survey; 2.1 million visits; fiducial main survey 18,000 deg&sup2;<a class="src" href="#s60">60</a></td></tr>
+<tr><td>Data rate</td><td>&asymp;826 Gbit compressed per day, 4 h daily downlink<a class="src" href="#s26">26</a></td><td>11 Tbit per day (1.375 TB), downlink 250&ndash;500 Mbps<a class="src" href="#s13">13</a>; NASA: &ldquo;1.4 terabytes &hellip; every day&rdquo;<a class="src" href="#s16">16</a></td><td>10 TB per night; final database (DR11) 15 PB; &asymp;7 million alerts per night<a class="src" href="#s60">60</a></td></tr>
+<tr><td>Public data today</td><td>Q1 63.1 deg&sup2;, Q2 (Jun 2026), DR1-Foundation &asymp;1,900 deg&sup2;<a class="src" href="#s30">30</a><span class="src">,</span><a class="src" href="#s36">36</a><span class="src">,</span><a class="src" href="#s39">39</a></td><td>18 curated commissioning datasets (all Roman data are public, no proprietary period)<a class="src" href="#s1">1</a><span class="src">,</span><a class="src" href="#s17">17</a></td><td>alert stream (from Feb 2026)<a class="src" href="#s65">65</a><span class="src">,</span><a class="src" href="#s58">58</a>; DP1, DP2 for data-rights holders only<a class="src" href="#s54">54</a><span class="src">,</span><a class="src" href="#s56">56</a></td></tr>
 </table>
 
 <h2 id="filters">2. Filters</h2>
-<figure><img src="figures/01_bandpasses.png" alt="Euclid and Roman bandpasses on one wavelength axis">
-<figcaption>Bandpasses on one wavelength axis. Top: Euclid total throughput; NISP Y, J, H are ESA's reference passbands
+<figure><img src="figures/01_bandpasses.png" alt="Rubin, Euclid and Roman bandpasses on one wavelength axis">
+<figcaption>Bandpasses on one wavelength axis, 0.30&ndash;2.45 &micro;m. Top: <span class="ru">Rubin</span> total throughput including the atmosphere at airmass 1.2,
+from the lsst/throughputs baseline v1.9 files<a class="src" href="#s71">71</a> (the version SMTN-002 uses<a class="src" href="#s61">61</a>). Second: Euclid total throughput; NISP Y, J, H are ESA's reference passbands
 (pre-launch, field centre)<a class="src" href="#s44">44</a>; VIS (dashed) is the SVO Filter Profile Service curve, because no
-official VIS download was found (it cites a 2018 pre-launch mission-database file)<a class="src" href="#s45">45</a>. Middle:
+official VIS download was found (it cites a 2018 pre-launch mission-database file)<a class="src" href="#s45">45</a>. Third:
 Roman effective area, mean of the 18 detectors' official tables<a class="src" href="#s13">13</a>. Bottom: spectroscopic ranges
 from the tabulated edges<a class="src" href="#s12">12</a><span class="src">,</span><a class="src" href="#s26">26</a>. All curves are real downloaded throughputs;
 only the bottom bars are drawn from edges.</figcaption></figure>
@@ -137,25 +146,56 @@ share of the Euclid band's peak-normalised throughput that lies under the Roman 
 VIS spans two Roman filters, so no single Roman band reproduces it; H<sub>E</sub> falls between F158 and F184.</p>
 </div></div>
 
+<div class="two"><div>
+<h3 class="ru">Rubin LSST filters</h3>
+<table class="l"><tr><th>band</th><th class="n">50% edges (nm)</th><th class="n">&lambda;<sub>eff</sub> (nm)<a class="src" href="#s61">61</a></th><th class="n">exposure per visit<a class="src" href="#s61">61</a></th></tr>
+<tr><td>u</td><td class="n">350&ndash;395</td><td class="n">366</td><td class="n">1 &times; 30 s</td></tr>
+<tr><td>g</td><td class="n">403&ndash;551</td><td class="n">482</td><td class="n">2 &times; 15 s</td></tr>
+<tr><td>r</td><td class="n">550&ndash;689</td><td class="n">622</td><td class="n">2 &times; 15 s</td></tr>
+<tr><td>i</td><td class="n">693&ndash;820</td><td class="n">754</td><td class="n">2 &times; 15 s</td></tr>
+<tr><td>z</td><td class="n">819&ndash;922</td><td class="n">869</td><td class="n">2 &times; 15 s</td></tr>
+<tr><td>y</td><td class="n">925&ndash;1011</td><td class="n">971</td><td class="n">2 &times; 15 s</td></tr>
+</table>
+<p class="note">50% edges are our calculation (half of each curve's peak) from the v1.9 total throughputs<a class="src" href="#s71">71</a>.</p>
+</div><div>
+<h3>Which Rubin bands sit under Euclid VIS and Roman F062 / F087</h3>
+<table class="l"><tr><th>band</th><th>Rubin bands that overlap it (share of the band's throughput)</th></tr>
+<tr><td class="eu">Euclid VIS</td><td><b>r</b> (38%) + <b>i</b> (36%) + z (22%); g 3%</td></tr>
+<tr><td class="ro">Roman F062</td><td><b>r</b> (54%); i (28%); g (19%)</td></tr>
+<tr><td class="ro">Roman F087</td><td><b>z</b> (47%); i (26%); y (24%)</td></tr>
+<tr><td class="eu">Euclid Y</td><td>y (24%)</td></tr>
+<tr><td class="ro">Roman F106</td><td>y (29%)</td></tr>
+</table>
+<p class="note">Same calculation as the Euclid&ndash;Roman table, from the curves above. <span class="meas">measured for this project</span>
+Rubin's u and g lie blueward of everything Euclid and Roman image (Roman F062 starts at 0.48 &micro;m), so ugrizy add the rest-frame UV and the 4000 &Aring; break at z &lt; 1.</p>
+</div></div>
+
 <h2 id="fov">3. Field of view and footprint</h2>
 <figure><img src="figures/02_fov_to_scale.png" alt="Fields of view to scale">
-<figcaption>To scale. Roman: the 18 detector outlines from the in-flight Roman SIAF (PRDOPSRSOC-016, updated with in-flight positions
+<figcaption>Left panel, to scale. Roman: the 18 detector outlines from the in-flight Roman SIAF (PRDOPSRSOC-016, updated with in-flight positions
 in Sep&ndash;Oct 2026)<a class="src" href="#s14">14</a>, rotated so the long side is horizontal. Euclid: VIS 6 &times; 6 and NISP 4 &times; 4 drawn as
 regular grids from the tabulated detector sizes and gaps (VIS 6.82&prime; &times; 6.89&prime;, gaps 12.7&Prime; and 64.4&Prime;; NISP 10.21&prime;, gaps
 50.6&Prime; and 101.4/86.1&Prime;)<a class="src" href="#s29">29</a>, so their exact positions are schematic. Full Moon 1896&Prime; mean apparent
-diameter<a class="src" href="#s53">53</a>; HST WFC3/IR 136&Prime; &times; 123&Prime;<a class="src" href="#s51">51</a>; JWST NIRCam two 132&Prime; modules with a 44&Prime; gap<a class="src" href="#s52">52</a>.</figcaption></figure>
+diameter<a class="src" href="#s53">53</a>; HST WFC3/IR 136&Prime; &times; 123&Prime;<a class="src" href="#s51">51</a>; JWST NIRCam two 132&Prime; modules with a 44&Prime; gap<a class="src" href="#s52">52</a>. Right panel, at a smaller scale:
+<span class="ru">Rubin</span> LSSTCam drawn as 21 rafts of 3 &times; 3 CCDs (189 science CCDs, 4096 px at 0.2&Prime; = 13.65&prime; each)<a class="src" href="#s60">60</a>, without gaps and without
+the corner wavefront sensors, so the layout is schematic; the dashed circle is the 3.5&deg; field. Euclid VIS, Roman WFI and the Moon are redrawn inside it at the same scale.</figcaption></figure>
 <ul class="tight">
 <li><span class="eu">Euclid</span>: VIS array 0.700&deg; &times; 0.778&deg; (0.54 deg&sup2;, fill factor 0.861); NISP 0.723&deg; &times; 0.763&deg; (0.57 deg&sup2;)<a class="src" href="#s27">27</a><span class="src">,</span><a class="src" href="#s29">29</a>.
 The two instruments see nearly the same field (offset 52.5&Prime;, 0.078&deg;)<a class="src" href="#s26">26</a>.</li>
 <li><span class="ro">Roman</span>: 0.281 deg&sup2; effective, 0.320 deg&sup2; including gaps, &asymp;2800&Prime; &times; 1400&Prime;; one detector covers 450&Prime; &times; 450&Prime;<a class="src" href="#s11">11</a>.
 The SIAF corners we drew give 0.268 deg&sup2;, because the SIAF's in-flight scales (0.1093 &times; 0.1064&Prime;/px) are slightly below the nominal 0.11&Prime;.</li>
+<li><span class="ru">Rubin</span>: 9.6 deg&sup2; per pointing<a class="src" href="#s60">60</a>, &asymp;18 times Euclid VIS and &asymp;34 times Roman WFI; one visit covers all of
+Roman dataset A and about a third of the Q1 EDF-S area (28.1 deg&sup2;). Our schematic CCD layout sums to 9.8 deg&sup2; because gaps are not drawn.</li>
 <li>Sampling: Euclid VIS (0.1&Prime;/px) samples its 0.13&Prime; PSF at 1.3 px per FWHM; NISP (0.3&Prime;) at &asymp;1.1&ndash;1.2 px (&ldquo;typical FWHM of 1.10, 1.17, and 1.19 pixel&rdquo;)<a class="src" href="#s26">26</a>.
-Roman's 0.11&Prime; pixels undersample its PSF below &asymp;1.3 &micro;m (F062: 0.53 px per FWHM); the skycell mosaics at 0.055&Prime;/px recover &asymp;1 px per FWHM in F062 and 2.3 px in F158.</li>
+Roman's 0.11&Prime; pixels undersample its PSF below &asymp;1.3 &micro;m (F062: 0.53 px per FWHM); the skycell mosaics at 0.055&Prime;/px recover &asymp;1 px per FWHM in F062 and 2.3 px in F158. Rubin's 0.2&Prime; pixels sample a 0.8&Prime; PSF at &asymp;4 px per FWHM.</li>
 </ul>
 
 <h2 id="res">4. Resolution</h2>
 <figure><img src="figures/03_fwhm.png" alt="PSF FWHM against wavelength">
-<figcaption>PSF FWHM against wavelength. Roman: simulated, detector near the centre, K0V source, 8 mas jitter<a class="src" href="#s12">12</a>.
+<figcaption>PSF FWHM against wavelength (log scale). <span class="ru">Rubin</span> filled: fiducial FWHM<sub>eff</sub> per band, 0.92, 0.87, 0.83, 0.80, 0.78, 0.76&Prime;
+(SMTN-002, the reference seeing used for its depth estimates)<a class="src" href="#s61">61</a>; open circles: DP2 EDFS_a mean visit seeing 1.56, 1.39, 1.39, 1.12, 1.29, 0.98&Prime;; open diamonds: DP2 EDFS_a coadd
+FWHM at the field centre 1.16, 1.09, 1.01, 1.11, 0.96&Prime; (g&ndash;y)<a class="src" href="#s57">57</a>; open squares: DP1 EDFS average seeing over all detectors and visits 1.88, 1.20, 1.20, 1.05, 1.17, 0.98&Prime;<a class="src" href="#s69">69</a>.
+DP2 notes that commissioning seeing is not representative<a class="src" href="#s57">57</a>. Roman: simulated, detector near the centre, K0V source, 8 mas jitter<a class="src" href="#s12">12</a>.
 Euclid filled: VIS typical in single science exposures (0.13&Prime;)<a class="src" href="#s26">26</a> and NISP in flight (0.35, 0.34, 0.35&Prime;)<a class="src" href="#s28">28</a>.
 Euclid open: median FWHM measured on the Q1 MER mosaics (VIS 0.203&Prime;; Y 0.475, J 0.504, H 0.542&Prime;)<a class="src" href="#s32">32</a>; the
 resampled mosaics are broader than the instrument PSF. Dotted lines: native and served pixel scales.</figcaption></figure>
@@ -174,10 +214,14 @@ prompt L3 products are resampled at the native pixel scale<a class="src" href="#
 <tr><td class="eu">Euclid VIS, Q1 MER mosaic</td><td class="n">0.203</td><td class="n">1.28</td><td class="n">1.67</td><td class="n">1.74</td></tr>
 <tr><td class="eu">Euclid Y or H, instrument</td><td class="n">0.35</td><td class="n">2.20</td><td class="n">2.88</td><td class="n">3.00</td></tr>
 <tr><td class="eu">Euclid H, Q1 MER mosaic</td><td class="n">0.542</td><td class="n">3.41</td><td class="n">4.46</td><td class="n">4.65</td></tr>
+<tr><td class="ru">Rubin r, fiducial (SMTN-002)</td><td class="n">0.83</td><td class="n">5.22</td><td class="n">6.83</td><td class="n">7.12</td></tr>
+<tr><td class="ru">Rubin i, DP2 EDFS_a coadd</td><td class="n">1.01</td><td class="n">6.35</td><td class="n">8.31</td><td class="n">8.66</td></tr>
+<tr><td class="ru">Rubin r, DP2 EDFS_a mean visit</td><td class="n">1.39</td><td class="n">8.74</td><td class="n">11.44</td><td class="n">11.92</td></tr>
 </table>
 <p class="note">Proper kpc for astropy's Planck18 cosmology: 6.29, 8.23 and 8.58 kpc per arcsec at z = 0.5, 1 and 2. In the rest-frame
 optical at z &asymp; 1&ndash;2 (observed J&ndash;H), Roman resolves &asymp;1 kpc where Euclid NISP resolves &asymp;3 kpc; Euclid VIS reaches &asymp;1 kpc only
-in the rest-frame UV/blue at those redshifts.</p>
+in the rest-frame UV/blue at those redshifts. Rubin's &asymp;0.8&ndash;1.4&Prime; corresponds to 5&ndash;12 kpc: galaxy-integrated colours,
+not internal structure. A median delivered seeing for the LSST survey itself was not found; the range quoted is the fiducial values<a class="src" href="#s61">61</a> and the commissioning fields<a class="src" href="#s57">57</a><span class="src">,</span><a class="src" href="#s69">69</a>.</p>
 
 <h2 id="depth">5. Sensitivity</h2>
 <figure><img src="figures/04_depth.png" alt="5 sigma point-source depth against wavelength">
@@ -185,17 +229,24 @@ in the rest-frame UV/blue at those redshifts.</p>
 57 s exposure from the WFI reference table (2&times; minimum zodiacal light)<a class="src" href="#s12">12</a>. Euclid Wide in flight: VIS 26.7<a class="src" href="#s26">26</a>, NISP 24.6/24.6/24.5<a class="src" href="#s28">28</a>;
 pre-launch medians 26.2, 24.3, 24.5, 24.4<a class="src" href="#s29">29</a>; Euclid Deep NIR &asymp;26.4<a class="src" href="#s26">26</a>. Euclid Deep VIS has no tabulated 5&sigma;
 value, only &ldquo;a gain in depth of about 2 magnitudes&rdquo;<a class="src" href="#s26">26</a> and the VIS paper's &ldquo;m<sub>AB</sub> &ge; 26.4&rdquo;<a class="src" href="#s27">27</a>; the open
-diamond is Wide + 2 mag, our derivation.</figcaption></figure>
+diamond is Wide + 2 mag, our derivation. <span class="ru">Rubin</span> (legend below the plot): 10-year WFD coadd from the key-numbers page<a class="src" href="#s60">60</a>; single visit
+from SMTN-002 v1.9<a class="src" href="#s61">61</a> and, differently, from the key-numbers page<a class="src" href="#s60">60</a>; DP2 EDFS_a coadd 5&sigma; at the field centre<a class="src" href="#s57">57</a>; DP1 EDFS average magnitude limit
+over all detectors and visits, whose &sigma; level is not stated<a class="src" href="#s69">69</a>.</figcaption></figure>
 <table class="l"><tr><th>survey</th><th>bands</th><th>exposure</th><th>5&sigma; point source (AB)</th></tr>
 <tr><td class="eu">Euclid Wide</td><td>VIS; Y J H</td><td>VIS 4 &times; 566 s (+2 &times; 95 s short); NISP 4 &times; 87.2 s effective (110.5 s clock; Table 3 lists 112 s)<a class="src" href="#s26">26</a></td><td>VIS 26.7 (design S/N 10 at 25.0 for 0.3&Prime; galaxies); Y 24.6, J 24.6, H 24.5 in flight<a class="src" href="#s26">26</a><span class="src">,</span><a class="src" href="#s28">28</a></td></tr>
 <tr><td class="eu">Euclid Wide, DR1 MER tiles</td><td></td><td>median tile exposure I<sub>E</sub> 2274 s, Y/J/H &asymp;313 s<a class="src" href="#s35">35</a></td><td>depths given only as figures<a class="src" href="#s35">35</a></td></tr>
 <tr><td class="eu">Euclid Deep (EDF-N, -S, -F)</td><td>all</td><td>40&ndash;52 visits; median tile exposure EDF-S 20,265 s, EDF-N 20,828 s<a class="src" href="#s35">35</a><span class="src">,</span><a class="src" href="#s42">42</a></td><td>&asymp;2 mag deeper than Wide; NIR &asymp;26.4<a class="src" href="#s26">26</a></td></tr>
 <tr><td class="eu">Euclid Q1</td><td>VIS</td><td>4 nominal + 2 short, 2422 s per pixel</td><td>10&sigma; I<sub>E</sub> = 25.6 (1.3&Prime; apertures)<a class="src" href="#s31">31</a></td></tr>
 <tr><td class="ro">HLWAS Wide</td><td>F158</td><td>107 s &times; 3 dithers &times; 2 passes</td><td>26.2<a class="src" href="#s18">18</a></td></tr>
-<tr><td class="ro">HLWAS Medium</td><td>F106, F129, F158 + grism</td><td>107 s &times; 3 &times; 2; grism 190 s &times; 2 &times; 4</td><td>26.5, 26.4, 26.4; grism 1.5 &times; 10<sup>&minus;16</sup> erg cm<sup>&minus;2</sup> s<sup>s<sup>&minus;1</sup><a class="src" href="#s18">18</a></td>minus;1</sup>&ensp;<a class="src" href="#s18">18</a></td></tr>
+<tr><td class="ro">HLWAS Medium</td><td>F106, F129, F158 + grism</td><td>107 s &times; 3 &times; 2; grism 190 s &times; 2 &times; 4</td><td>26.5, 26.4, 26.4; grism 1.5 &times; 10<sup>&minus;16</sup> erg cm<sup>&minus;2</sup> s<sup>&minus;1</sup>&ensp;<a class="src" href="#s18">18</a></td></tr>
 <tr><td class="ro">HLWAS Deep</td><td>F087&ndash;F213, F146 + grism</td><td>294 s &times; 3 &times; 5 (F146: 6); grism 36 passes</td><td>27.7, 27.7, 27.6, 27.5, 27.0, 25.9; F146 28.3<a class="src" href="#s18">18</a></td></tr>
 <tr><td class="ro">HLWAS Ultra-Deep</td><td>F106, F129, F158</td><td>294 s &times; 3 &times; 10</td><td>28.2, 28.2, 28.1<a class="src" href="#s18">18</a></td></tr>
 <tr><td class="ro">HLTDS wide / deep</td><td>see section 6</td><td>wide F062 60 s, F087 85, F106 95, F129 152, F158 294 s; deep F087 193, F106 294, F129 307, F158 420, F184 1636 s<a class="src" href="#s19">19</a></td><td>per-filter depths not found; only &ldquo;S/N 20 at peak&rdquo; for SNe Ia at z &asymp; 0.9 / 1.7<a class="src" href="#s19">19</a></td></tr>
+<tr><td class="ru">Rubin single visit</td><td>u g r i z y</td><td>30 s (u 1 &times; 30 s, others 2 &times; 15 s)<a class="src" href="#s61">61</a></td><td>23.70, 24.97, 24.52, 24.13, 23.56, 22.55 (SMTN-002)<a class="src" href="#s61">61</a>; key numbers: 23.8, 24.5, 24.0, 23.4, 22.7, 22.0<a class="src" href="#s60">60</a></td></tr>
+<tr><td class="ru">Rubin WFD, 10-year coadd</td><td>u g r i z y</td><td>&asymp;800 visits per pointing over all bands<a class="src" href="#s63">63</a></td><td>25.6, 26.9, 26.9, 26.4, 25.6, 24.8<a class="src" href="#s60">60</a>; overview paper: r &asymp; 27.5<a class="src" href="#s62">62</a></td></tr>
+<tr><td class="ru">Rubin DDFs, 10 years</td><td>u g r i z y</td><td>&asymp;20,000 visits per field (COSMOS about double)<a class="src" href="#s64">64</a></td><td>not found</td></tr>
+<tr><td class="ru">Rubin DP2 EDFS_a (reached)</td><td>u g r i z y</td><td>173 visits: 7, 31, 33, 59, 34, 9 over 51 nights<a class="src" href="#s57">57</a></td><td>coadd at centre: u not given, 25.63, 25.53, 25.65, 24.53, 23.08; mean visit 23.1, 23.62, 23.23, 23.47, 22.52, 21.94<a class="src" href="#s57">57</a></td></tr>
+<tr><td class="ru">Rubin DP1 EDFS (reached)</td><td>u g r i z y</td><td>272 visits: 20, 61, 87, 42, 42, 20 over 9 nights<a class="src" href="#s55">55</a></td><td>average visit limit 23.30, 24.57, 24.15, 23.87, 23.18, 22.15 (&sigma; not stated)<a class="src" href="#s69">69</a>; coadd depth only as a map</td></tr>
 <tr><td class="ro">single exposure / 1 hour</td><td>all</td><td>57 s; 3600 s</td><td>F062&ndash;F213: 24.77, 24.46, 24.46, 24.43, 24.36, 23.72, 23.14 (57 s); 27.97, 27.63, 27.60, 27.60, 27.52, 26.95, 25.64 (1 h)<a class="src" href="#s12">12</a></td></tr>
 </table>
 <p><b>Extended sources.</b> <span class="eu">Euclid</span>: surface-brightness limits 29.8 (VIS), 28.2 (Y), 28.4 (J), 28.4 (H) mag arcsec<sup>&minus;2</sup> as 1&sigma; asinh
@@ -205,7 +256,8 @@ r<sub>50</sub> = 0.3&Prime; (26.70 F062 &hellip; 26.37 F158 in 1 h) and the scal
 
 <h2 id="surveys">6. Survey programmes relevant to galaxies</h2>
 <figure><img src="figures/06_sky_footprints.png" alt="Survey footprints on the sky">
-<figcaption>Equatorial Mollweide, RA increasing to the left. <span class="eu">Euclid</span>: centres of every WIDE pointing in the official Reference Survey
+<figcaption>Equatorial Mollweide, RA increasing to the left. <span class="ru">Rubin</span>: the six Deep Drilling Fields at the survey-strategy coordinates<a class="src" href="#s64">64</a>
+(open diamonds); the WFD footprint is not drawn because no footprint file was obtained. <span class="eu">Euclid</span>: centres of every WIDE pointing in the official Reference Survey
 Definition 2026B schedule<a class="src" href="#s43">43</a> (coordinates converted from ecliptic), rasterised on a 0.5&deg; grid with 0.55&deg; around each centre and
 shaded by the earliest scheduled date. The &ldquo;before Apr 2025&rdquo; shade approximates the DR1 period (&ldquo;spring 2024 to spring 2025&rdquo;<a class="src" href="#s36">36</a>);
 it is not the DR1 footprint, which is not published as a file. <span class="ro">Roman</span>: HLWAS mosaic-segment centres from the APT file of programme 1400<a class="src" href="#s25">25</a>,
@@ -239,12 +291,31 @@ Wide imaging F062 every 5 days and F087/F106/F129/F158 every 10 days (south 9.3 
 (a GAS survey) 700 h: &asymp;691 deg&sup2; wide, &asymp;19 deg&sup2; time-domain, 15 deep pointings, within the first two years<a class="src" href="#s21">21</a>.</li>
 </ul>
 </div></div>
-<figure><img src="figures/05_timeline.png" alt="Timeline of both missions">
-<figcaption>Both missions from launch to the end of the prime mission. Euclid releases: Q1 19 Mar 2025<a class="src" href="#s37">37</a>, Q2 24 Jun 2026<a class="src" href="#s39">39</a>,
+<h3 class="ru">Rubin LSST</h3>
+<ul class="tight">
+<li><b>Wide-Fast-Deep (WFD)</b>: about 80% of survey time; baseline v5.3 covers &asymp;19.6k deg&sup2; with &asymp;800 visits per pointing in ten years<a class="src" href="#s63">63</a> (the key-numbers page
+gives a fiducial 18,000 deg&sup2;<a class="src" href="#s60">60</a>). Visits come in pairs &asymp;33 min apart in different filters, and a field returns every 2&ndash;4 days during rolling seasons<a class="src" href="#s63">63</a>.</li>
+<li><b>Deep Drilling Fields</b>: six fields with &asymp;20,000 visits each (COSMOS about double, reaching its 10-year depth in the first 3 years), 6.5&ndash;7% of survey time<a class="src" href="#s64">64</a>.</li>
+</ul>
+<table class="l"><tr><th>DDF</th><th>RA, Dec (survey strategy)<a class="src" href="#s64">64</a></th><th>DP2 centre<a class="src" href="#s57">57</a></th><th>relation to Euclid and Roman</th></tr>
+<tr><td>ELAIS-S1</td><td>9.45, &minus;44.02</td><td>not checked</td><td>Roman HLWAS Medium includes ELAIS-S1<a class="src" href="#s18">18</a></td></tr>
+<tr><td>XMM-LSS</td><td>35.57, &minus;4.82</td><td>not checked</td><td>Roman HLWAS Deep field<a class="src" href="#s18">18</a></td></tr>
+<tr><td>ECDFS</td><td>52.98, &minus;28.12</td><td>not checked</td><td>0.05&deg; from the Euclid EDF-F centre<a class="src" href="#s42">42</a> (our calculation); Roman HLWAS Medium includes CDF-S<a class="src" href="#s18">18</a></td></tr>
+<tr><td>COSMOS</td><td>150.11, 2.23</td><td>in DP2 (714 visits)</td><td>Roman HLWAS Deep and Ultra-Deep<a class="src" href="#s18">18</a>; Euclid auxiliary field<a class="src" href="#s26">26</a></td></tr>
+<tr><td><b>EDFS_a</b></td><td>58.9, &minus;49.32</td><td>59.2, &minus;49.2 (173 visits)</td><td>same coordinates as the Roman HLTDS deep target in the Euclid Deep Field South<a class="src" href="#s25">25</a><span class="src">,</span><a class="src" href="#s19">19</a>; inside Euclid EDF-S</td></tr>
+<tr><td><b>EDFS_b</b></td><td>63.6, &minus;47.6</td><td>63.2, &minus;47.8 (178 visits)</td><td>same coordinates as the Roman HLTDS wide target<a class="src" href="#s25">25</a><span class="src">,</span><a class="src" href="#s19">19</a>; inside the Euclid Q1 EDF-S tiles (section 8)</td></tr>
+</table>
+<p class="note">So Rubin's two EDFS fields, Roman's southern time-domain fields and the Euclid Deep Field South are one patch of sky, observed by all three with
+repeated visits: a natural place for joint time-domain and photometric-redshift work.</p>
+<figure><img src="figures/05_timeline.png" alt="Timeline of the three surveys">
+<figcaption>The three surveys from launch or first light to the end of the prime mission or survey. Euclid releases: Q1 19 Mar 2025<a class="src" href="#s37">37</a>, Q2 24 Jun 2026<a class="src" href="#s39">39</a>,
 DR1-Foundation 12 Nov 2026<a class="src" href="#s36">36</a>, full DR1 16 Jun 2027<a class="src" href="#s41">41</a>; Q3 2028, DR2 June 2029, Q4 2030, DR3 October 2031 are
 &ldquo;tentative&rdquo; on ESA's timeline<a class="src" href="#s41">41</a> (only the year or month is given; markers are placed mid-period). Roman: commissioning data 8 Dec 2026<a class="src" href="#s1">1</a>,
 science operations 1 Jan 2027, first survey releases &ldquo;no earlier than late 2027&rdquo;<a class="src" href="#s4">4</a>, each about six months after a survey's observations are complete<a class="src" href="#s7">7</a>.
-Roman survey blocks are the first-two-years schedule (subject to change)<a class="src" href="#s22">22</a>; the end of the prime mission is drawn at launch + 5 years, not a published date.</figcaption></figure>
+Roman survey blocks are the first-two-years schedule (subject to change)<a class="src" href="#s22">22</a>; the end of the prime mission is drawn at launch + 5 years, not a published date.
+<span class="ru">Rubin</span>: LSSTCam installed Mar 2025 and First Look images 23 Jun 2025<a class="src" href="#s67">67</a>; DP2 visits from Apr 2025<a class="src" href="#s57">57</a>; DP1 30 Jun 2025<a class="src" href="#s54">54</a>; alerts streaming from
+February 2026 (marker mid-month); early DP2 27 Jul 2026; PPDB 30 Nov 2026; complete DP2 target 15 Dec 2026; prompt images target Jan&ndash;Mar 2027; DR1 expected Jul&ndash;Nov 2028<a class="src" href="#s65">65</a>;
+LSST start 30 Jun 2026<a class="src" href="#s68">68</a>. The 10-year end (mid-2036) is start + 10 years, not a published date.</figcaption></figure>
 
 <h2 id="data">7. Data so far</h2>
 <h3 class="eu">Euclid: collected and public</h3>
@@ -295,10 +366,28 @@ latency L1 24 h, L2 48 h, L3 5 days, L4 7 days<a class="src" href="#s8">8</a>. <
 downloading<a class="src" href="#s4">4</a><span class="src">,</span><a class="src" href="#s10">10</a>. The files are served from the public <code>stpubdata</code> S3 bucket under <code>roman/public/</code>
 <span class="meas">measured for this project</span>; no AWS Open Data registry entry for Roman was found.</p>
 
-<h2 id="overlap">8. Where they overlap now: Roman dataset A in the Euclid Deep Field South</h2>
-<figure><img src="figures/07_overlap_A.png" alt="Roman dataset A footprint over Euclid Q1 source density">
-<figcaption>Roman dataset A (programme 1062): the 144 detector outlines of 8 pointings over the density of Euclid Q1 sources (VIS &lt; 24).
-Rubin field centres for reference (section 9)<a class="src" href="#s55">55</a><span class="src">,</span><a class="src" href="#s57">57</a>.
+<h3 class="ru">Rubin: collected, and who can use it</h3>
+<table class="l"><tr><th>product</th><th>date</th><th>contents</th><th>access</th></tr>
+<tr><td>Data Preview 1</td><td>30 Jun 2025<a class="src" href="#s54">54</a></td><td>LSSTComCam, 24 Oct&ndash;11 Dec 2024; seven fields of &asymp;1 deg&sup2;; EDFS centre 59.10, &minus;48.73, 272 visits in ugrizy<a class="src" href="#s54">54</a><span class="src">,</span><a class="src" href="#s55">55</a></td><td>data-rights holders, in the RSP<a class="src" href="#s54">54</a></td></tr>
+<tr><td>Data Preview 2</td><td>early 27 Jul 2026; complete expected Dec 2026 (target 15 Dec)<a class="src" href="#s56">56</a><span class="src">,</span><a class="src" href="#s65">65</a></td><td>LSSTCam, Apr 2025&ndash;Jan 2026: 28,698 visits over 131 nights; coadds over &asymp;3,000 deg&sup2;, single-epoch data over &asymp;15,000 deg&sup2;; Science Pipelines v30<a class="src" href="#s57">57</a>; early DP2 has the deep coadds and all catalogues<a class="src" href="#s56">56</a></td><td>data-rights holders, in the RSP<a class="src" href="#s56">56</a></td></tr>
+<tr><td>Alerts</td><td>streaming since Feb 2026<a class="src" href="#s65">65</a></td><td>&asymp;7 million per night at full operation<a class="src" href="#s60">60</a></td><td>world public, no proprietary period; full-stream brokers ALeRCE, AMPEL, ANTARES, Babamul, Fink, Lasair, Pitt-Google<a class="src" href="#s58">58</a></td></tr>
+<tr><td>Prompt Products Database</td><td>released 30 Nov 2026<a class="src" href="#s65">65</a></td><td>contents of the prompt pipeline</td><td>&ldquo;public&rdquo; under the data policy<a class="src" href="#s66">66</a></td></tr>
+<tr><td>Prompt images</td><td>target Jan&ndash;Mar 2027<a class="src" href="#s65">65</a></td><td>visit and difference images, 80-hour embargo</td><td>data-rights holders</td></tr>
+<tr><td>DR1</td><td>expected Jul&ndash;Nov 2028<a class="src" href="#s65">65</a></td><td>&ldquo;approximately two years after the start of LSST&rdquo;</td><td>data-rights holders; two-year proprietary period<a class="src" href="#s66">66</a></td></tr>
+</table>
+<p><b>Access rule, plainly.</b> Rubin's Data Previews and annual data releases are restricted to data-rights holders. The data policy gives annual releases (including raw
+images) and prompt processed images &ldquo;a proprietary period of two years&rdquo;, and says &ldquo;No access to public (including post-proprietary) data sets is provided by Rubin
+Observatory&rdquo; to anyone without data rights; &ldquo;Alert packets, data reported to the Minor Planet Center, and the contents of the Prompt Products Database are public&rdquo;,
+and &ldquo;Anyone may access the public data products, alerts and moving objects, via Alert Brokers or the Minor Planet Center&rdquo;<a class="src" href="#s66">66</a>. Whether this project has Rubin data
+rights decides whether DP2 is usable at all; check it before planning Rubin work.</p>
+<p><b>Formats and services.</b> Rights holders work in the Rubin Science Platform: the Portal, Notebook (Butler, LSDB, WebDAV) and API aspects (TAP/ADQL, SIAv2, ObsTAP,
+SODA)<a class="src" href="#s70">70</a>. File formats and the data volumes of DP1 and DP2 were not stated on the pages fetched.</p>
+
+<h2 id="overlap">8. Where they overlap now: Roman dataset A, Euclid Q1 and Rubin in the Euclid Deep Field South</h2>
+<figure><img src="figures/07_overlap_A.png" alt="Roman dataset A footprint over Euclid Q1 tiles, source density and Rubin fields">
+<figcaption>Left: the Euclid Q1 EDF-S tiles (from the Q1 footprint region file), Roman dataset A, the Rubin DP2 EDFS_a and EDFS_b fields drawn at their listed visit radius of 1.5&deg;
+about the DP2 centres<a class="src" href="#s57">57</a>, and the DP1 EDFS field (centre 59.10, &minus;48.73<a class="src" href="#s55">55</a>) as a 1 deg&sup2; circle (r = 0.56&deg;): <b>its radius is assumed</b>, because DP1 gives only &ldquo;&asymp;1 deg&sup2;&rdquo;<a class="src" href="#s54">54</a>.
+Right: the 144 detector outlines of 8 Roman pointings over the density of Euclid Q1 sources (VIS &lt; 24), with the Rubin centres.
 <span class="meas">measured for this project</span></figcaption></figure>
 <div class="cards">
 <div class="card b"><b class="big">&asymp;0.71 deg&sup2;</b>Roman footprint; two pointing centres near (58.635, &minus;49.439) and (59.165, &minus;49.200), four roll angles each; visits
@@ -309,6 +398,18 @@ VIS &lt; 22; 3,321 at VIS &lt; 21. <span class="meas">measured for this project<
 per skycell. Per-visit source catalogues exist (80 columns; aperture, PSF and Kron photometry) but no merged multi-band catalogue.
 <span class="meas">measured for this project</span></div>
 </div>
+<h3 class="ru">Rubin in the same patch</h3>
+<table class="l"><tr><th>Rubin field</th><th class="n">distance to Roman pointing 1 / 2</th><th class="n">r = 0.5&deg;</th><th class="n">0.7&deg;</th><th class="n">1.0&deg;</th><th class="n">1.5&deg;</th></tr>
+<tr><td>DP2 EDFS_a (59.2, &minus;49.2)</td><td class="n">0.44&deg; / 0.02&deg;</td><td class="n">0.53</td><td class="n">0.71</td><td class="n">0.73</td><td class="n"><b>0.73</b> (listed radius)</td></tr>
+<tr><td>DP1 EDFS (59.10, &minus;48.73)</td><td class="n">0.77&deg; / 0.47&deg;</td><td class="n">0.19</td><td class="n">0.38</td><td class="n">0.69</td><td class="n">0.73</td></tr>
+<tr><td>DP2 EDFS_b (63.2, &minus;47.8)</td><td class="n">3.43&deg; / 3.02&deg;</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+<p class="note">Area (deg&sup2;) of the Roman dataset A footprint inside a circle of the given radius about each Rubin centre. <span class="meas">measured for this project; DP2 coadd coverage at the Roman pointings not verified</span>
+The overlap code uses a simplified union of the two pointings (0.73 deg&sup2;), slightly larger than the 0.71 deg&sup2; from the full detector outlines. For DP1 the
+1 deg&sup2; circle (r = 0.56&deg;) gives roughly 0.2&ndash;0.4 deg&sup2;.</p>
+<p><b>What Rubin has there today</b> (DP2, data-rights holders only): EDFS_a, 173 LSSTCam visits (u 7, g 31, r 33, i 59, z 34, y 9) over 51 nights, coadd 5&sigma; at the field
+centre g 25.63, r 25.53, i 25.65, z 24.53, y 23.08 (no u coadd depth given), mean visit seeing 0.98&ndash;1.56&Prime;<a class="src" href="#s57">57</a>. DP1 adds 272 LSSTComCam visits around 59.10, &minus;48.73<a class="src" href="#s55">55</a>.
+That is &asymp;1.3 mag shallower than the 10-year WFD in g and r<a class="src" href="#s60">60</a>; the VIS &lt; 23 galaxies counted above are 2.5 mag or more brighter than these limits.</p>
 <p>The measured image comparison (side-by-side stamps, astrometry, PSF and depth in this field) is in preparation in a separate pilot report.</p>
 
 <h2 id="others">9. Other missions on the Roman fields</h2>
@@ -333,7 +434,7 @@ access to Data Preview 1&rdquo;<a class="src" href="#s54">54</a>, and the same f
 27 Jul 2026). Only the alert stream is world-public: alerts &ldquo;are world public and have no proprietary period&rdquo;<a class="src" href="#s58">58</a>.</li>
 <li><b>Not completed</b>: the LMC fields (M, Q) timed out; the standard-star fields (P) were not queried; DES, VISTA and Spitzer coverage of dataset A was
 not verified (the DES and Spitzer queries failed); Rubin overlap areas assume field radii (0.5&ndash;1.5&deg;) because the Data Preview footprints were not
-downloaded.</li>
+downloaded (section 8).</li>
 </ul>
 
 <h2 id="joint">10. What it means for a joint analysis</h2>
@@ -356,6 +457,25 @@ but these are per-visit coadds, so we stack them ourselves.</li>
 overlap Euclid mostly in the south (figure in section 6).</li>
 <li><b>Catalogues ready to use</b>: MER photometry and morphology (including S&eacute;rsic fits)<a class="src" href="#s30">30</a>, photo-z and physical properties,
 NISP spectra, strong-lens candidates: the selection and labels for a Roman sample.</li>
+</ul>
+</div></div>
+<div class="two"><div>
+<h3 class="ru">What Rubin adds</h3>
+<ul class="tight">
+<li><b>Optical SEDs</b>: u, g, r, i, z, y split Euclid's single VIS band and reach blueward of Roman F062; with Y J H (Euclid) or F106&ndash;F213 (Roman) they give
+the 4000 &Aring; break and the UV slope needed for photometric redshifts and stellar masses below z &asymp; 1.5.</li>
+<li><b>Time domain</b>: EDFS_a and EDFS_b are Deep Drilling Fields, &asymp;20,000 visits each over ten years<a class="src" href="#s64">64</a>, on the same fields Roman's HLTDS revisits every 5&ndash;10 days:
+optical and NIR light curves of the same transients and AGN.</li>
+<li><b>Depth</b>: the 10-year WFD coadd reaches g and r &asymp; 26.9<a class="src" href="#s60">60</a>, comparable to Euclid VIS Wide (26.7) and to Roman HLWAS Medium; the DDFs go deeper (depth not found).</li>
+</ul>
+</div><div>
+<h3 class="ru">Limits of Rubin for this project</h3>
+<ul class="tight">
+<li><b>Seeing</b>: &asymp;0.8&ndash;1&Prime; fiducial and 1.0&ndash;1.6&Prime; in the commissioning data<a class="src" href="#s61">61</a><span class="src">,</span><a class="src" href="#s57">57</a>: blending with neighbours in crowded or lensed
+systems, so Rubin photometry must be forced on Euclid or Roman positions and models, not taken from Rubin's own deblending.</li>
+<li><b>Access</b>: DP1, DP2 and every data release are for data-rights holders only, with a two-year proprietary period; only alerts, the Prompt Products Database
+and Minor Planet Center data are public<a class="src" href="#s66">66</a>.</li>
+<li><b>Timing</b>: DR1 is expected Jul&ndash;Nov 2028<a class="src" href="#s65">65</a>; until then the EDFS optical data are the commissioning-era DP2 coadds.</li>
 </ul>
 </div></div>
 <h3>Practical differences</h3>
@@ -386,13 +506,22 @@ not a science sample.</li>
 <tr><td>Euclid VIS range, FoV</td><td>530&ndash;920 nm, 0.54 deg&sup2;<a class="src" href="#s26">26</a> vs 550&ndash;900 nm, &ldquo;0.5 square degrees&rdquo;<a class="src" href="#s50">50</a></td><td>papers</td></tr>
 <tr><td>NISP exposure</td><td>112 s (table) vs 110.5 s clock, 87.2 s effective<a class="src" href="#s26">26</a></td><td>87.2 s effective</td></tr>
 <tr><td>Euclid surface brightness</td><td>29.8 (1&sigma;, 10&Prime;)<a class="src" href="#s29">29</a> vs 29.5 (3&sigma;, 10&Prime;)<a class="src" href="#s26">26</a></td><td>both (different metrics)</td></tr>
+<tr><td class="ru">Rubin effective aperture</td><td>6.49 m, area-weighted over the field<a class="src" href="#s60">60</a> vs 6.5 m<a class="src" href="#s62">62</a>; the 6.4 m figure in the request was not found</td><td>6.49 m</td></tr>
+<tr><td class="ru">Rubin WFD area</td><td>fiducial 18,000 deg&sup2;<a class="src" href="#s60">60</a><span class="src">,</span><a class="src" href="#s62">62</a> vs &asymp;19.6k deg&sup2; in baseline v5.3<a class="src" href="#s63">63</a></td><td>both</td></tr>
+<tr><td class="ru">Rubin single-visit depth</td><td>SMTN-002 (v1.9): 23.70, 24.97, 24.52, 24.13, 23.56, 22.55<a class="src" href="#s61">61</a> vs key numbers: 23.8, 24.5, 24.0, 23.4, 22.7, 22.0<a class="src" href="#s60">60</a></td><td>both in the figure; SMTN-002 is the more recent and documents its assumptions</td></tr>
+<tr><td class="ru">Rubin 10-year coadd r</td><td>26.9<a class="src" href="#s60">60</a> vs &asymp;27.5<a class="src" href="#s62">62</a></td><td>26.9 (key numbers)</td></tr>
+<tr><td class="ru">EDFS DDF centres</td><td>EDFS_a 58.9, &minus;49.32 and EDFS_b 63.6, &minus;47.6 (survey strategy)<a class="src" href="#s64">64</a> vs 59.2, &minus;49.2 and 63.2, &minus;47.8 (DP2)<a class="src" href="#s57">57</a></td><td>DP2 centres for the overlap, survey-strategy centres for the sky map</td></tr>
+<tr><td class="ru">LSST start</td><td>post dated 30 Jun 2026: &ldquo;the Legacy Survey of Space and Time has begun!&rdquo;<a class="src" href="#s68">68</a>; partner news items say the night of 29 Jun (not fetched)</td><td>30 Jun 2026</td></tr>
+<tr><td class="ru">LSSTCam first light</td><td>DP2 visits from Apr 2025<a class="src" href="#s57">57</a>; a 15 Apr 2025 first-on-sky date appeared only in a search snippet (not fetched)</td><td>Apr 2025, no day</td></tr>
 </table>
 <p><b>Not found</b>: Roman surface-brightness limits; HLTDS per-filter depths; Roman first survey release date (only &ldquo;no earlier than late 2027&rdquo;); total volume of the Roman
 commissioning release; an AWS Open Data registry entry for Roman; any official machine-readable footprint (region/MOC) for Roman surveys or for the Euclid Wide/DR1 area;
-an official Euclid VIS throughput download; tabulated Q1/DR1 MER depths (figures only); Q2 total area.</p>
+an official Euclid VIS throughput download; tabulated Q1/DR1 MER depths (figures only); Q2 total area; Rubin DDF 10-year depths; a tabulated DP1 coadd depth (map only); a median delivered seeing for the
+LSST survey; DP1 and DP2 data volumes and file formats; a Rubin WFD footprint file; the DP1 field radius.</p>
 <p><b>Schematic rather than real data</b>: the Euclid detector layout in section 3 (regular grids from tabulated sizes and gaps); the Roman HLWAS footprint (APT tile centres
 as unrotated squares) and the Euclid footprint (pointing centres with a fixed radius) in section 6; the &ldquo;before Apr 2025&rdquo; shade as a stand-in for DR1; the Euclid Deep VIS
-depth (Wide + 2 mag); the Roman prime-mission end (launch + 5 years); the Euclid Q3/Q4/DR2/DR3 marker positions within their stated year or month; the spectroscopy bars in section 2.</p>
+depth (Wide + 2 mag); the Roman prime-mission end (launch + 5 years); the Euclid Q3/Q4/DR2/DR3 marker positions within their stated year or month; the spectroscopy bars in section 2; the Rubin LSSTCam layout in section 3 (no gaps, no corner sensors); the DP1 EDFS circle radius (1 deg&sup2; assumed);
+the Rubin DP2 field circles (listed visit radius, not the coadd footprint); the LSST 10-year end (start + 10 years); the Rubin alert-start marker (month only).</p>
 
 <h2 id="sources">12. Sources (all fetched 2026-12-14)</h2>
 <ol class="sources">
@@ -455,6 +584,18 @@ depth (Wide + 2 mag); the Roman prime-mission end (launch + 5 years); the Euclid
 <li id="s57">Rubin DP2 observations: https://dp2.lsst.io/overview/observations.html</li>
 <li id="s58">Rubin, alerts and brokers: https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers</li>
 <li id="s59">Measured for this project, 2026-12-14: MAST Roman WFI search API and the ASDF header of a served L3 coadd (programme 1006, F213); MAST cone queries for HST and JWST, IRSA Euclid plane tables; our footprint of dataset A and Euclid Q1 MER counts.</li>
+<li id="s60">Rubin Observatory, key numbers: https://rubinobservatory.org/for-scientists/rubin-101/key-numbers</li>
+<li id="s61">Rubin technical note SMTN-002, expected LSST performance (updated 12 Aug 2026, throughputs v1.9): https://smtn-002.lsst.io/</li>
+<li id="s62">LSST overview paper, arXiv:0805.2366 v5: https://arxiv.org/abs/0805.2366</li>
+<li id="s63">Rubin survey strategy, baseline Wide-Fast-Deep: https://survey-strategy.lsst.io/baseline/wfd.html</li>
+<li id="s64">Rubin survey strategy, baseline Deep Drilling Fields: https://survey-strategy.lsst.io/baseline/ddf.html</li>
+<li id="s65">Rubin Observatory, early science: https://rubinobservatory.org/for-scientists/resources/early-science</li>
+<li id="s66">Rubin Observatory, data policy: https://rubinobservatory.org/for-scientists/data-policy</li>
+<li id="s67">Rubin Observatory, history: https://rubinobservatory.org/about/history</li>
+<li id="s68">Rubin community forum, &ldquo;The LSST has started&rdquo; (30 Jun 2026): https://www.rubin.community/t/the-lsst-has-started/12201</li>
+<li id="s69">Rubin DP1, image quality summary: https://dp1.lsst.io/overview/iqsummary.html</li>
+<li id="s70">Rubin DP1, tutorials: https://dp1.lsst.io/tutorials/index.html</li>
+<li id="s71">lsst/throughputs, baseline total_u&hellip;total_y.dat (v1.9): https://github.com/lsst/throughputs</li>
 </ol>
 <p class="note">Figures are made by the scripts in <code>scripts/</code> (prep_data.py first) from the downloaded tables in <code>data/</code>.</p>
 </body>

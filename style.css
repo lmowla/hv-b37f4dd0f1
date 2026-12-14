@@ -43,6 +43,8 @@
   --plot-ink-dark: #b5ada2;   /* on the dark ground: 7.2:1 */
   --plot-axis-light: #d8d0c0;
   --plot-axis-dark: #4a443e;
+  --plot-grid-light: #f0ebe2;  /* quiet lines across a plot of two columns, at its ticks */
+  --plot-grid-dark: #302c29;
   --none-light: #d8d0c0;      /* objects with no value */
   --none-dark: #3f3a36;
   /* colour-by scales, low to high. Sequential: light cream-yellow, ochre, terracotta, deep plum (lightness
@@ -179,45 +181,117 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
 .dot.none { width: 7px; height: 7px; outline: 1px solid var(--line-strong); }
 
-/* UMAP */
+/* UMAP tab: two linked plots side by side (one expanded on request), each under a head bar; the panel on the right */
 .umap-body { flex: 1; min-height: 0; display: flex; }
-.plot-wrap { position: relative; flex: 1; min-width: 0; background: var(--plot-light); overflow: hidden; }
+.plots { --split: 1; flex: 1; min-width: 0; display: flex; }
+.pcol { flex: var(--split) 1 0; min-width: 0; display: flex; flex-direction: column; }
+#col-plot { flex: calc(2 - var(--split)) 1 0; }
+.plots:not([data-layout="both"]) .pcol { flex: 1 1 0; }
+.plots:not([data-layout="both"]) .split { display: none; }
+.pcol[hidden] { display: none; }
+.plots.single .plot-head { min-height: 0; }
+/* a plot's corner button: expand it to the whole width; then "Show both plots", plain to see at its top */
+.max-btn {
+  position: absolute; z-index: 4; left: 8px; bottom: 4px; width: 24px; height: 24px; padding: 0; display: grid; place-items: center;
+  color: var(--ink-2); background: rgba(251, 249, 244, 0.85); border: 1px solid var(--line); border-radius: 6px;
+}
+.max-btn .icon { width: 14px; height: 14px; }
+.max-btn:hover { color: var(--ink); border-color: var(--ink-2); background: var(--surface); }
+.both-btn {
+  position: absolute; z-index: 4; top: 10px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center;
+  gap: 6px; padding: 4px 14px 4px 10px; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap;
+  background: var(--surface); border: 1px solid var(--accent); border-radius: 999px; box-shadow: 0 4px 14px rgba(46, 41, 37, 0.12);
+}
+.both-btn .icon { width: 16px; height: 16px; color: var(--accent-text); }
+.both-btn:hover { background: var(--wash); }
+.max-btn[hidden], .both-btn[hidden] { display: none; }
+.plot-wrap.dark .max-btn { color: var(--plot-ink-dark); background: rgba(36, 33, 31, 0.8); border-color: rgba(255, 255, 255, 0.18); }
+.panel-btn { display: none; }
+/* the divider: a hairline with a grip, wider to the pointer than it looks */
+.split {
+  position: relative; flex: none; width: 9px; margin: 0 -4px; z-index: 6; cursor: col-resize; touch-action: none;
+  background: linear-gradient(to right, transparent 4px, var(--line) 4px, var(--line) 5px, transparent 5px);
+}
+.split::after {
+  content: ""; position: absolute; top: 50%; left: 2px; width: 5px; height: 26px; margin-top: -13px;
+  border-radius: 3px; background: var(--surface); border: 1px solid var(--line-strong);
+}
+.split:hover::after, .split.on::after, .split:focus-visible::after { background: var(--wash); border-color: var(--ink-2); }
+.split:focus-visible { outline: none; }
+.plot-head {
+  flex: none; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 84px; padding: 6px 12px;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.ph-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.ph-title { font-weight: 600; }
+.ph-sub { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#umap-status, #plot2-status { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plot-wrap { position: relative; flex: 1; min-height: 0; background: var(--plot-light); overflow: hidden; }
 .plot-wrap.dark { background: var(--plot-dark); }
-#plot { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.plot-wrap canvas.base, .plot-wrap canvas.over { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.plot-wrap canvas.base { cursor: crosshair; touch-action: none; }
+.plot-wrap canvas.over { pointer-events: none; }
 .hint {
   position: absolute; right: 8px; bottom: 6px; margin: 0; padding: 1px 6px; border-radius: 4px;
   font-size: 11px; color: var(--plot-ink-light); background: rgba(251, 249, 244, 0.8); pointer-events: none; user-select: none;
 }
-/* the axis selectors sit on the plot: y at the top left, x at the bottom left; they open the colour-by
-   picker's list (x opens it upwards) */
-.axis-sel { position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 4px; }
-#ax-y { left: 8px; top: 8px; }
-#ax-x { left: 8px; bottom: 6px; }
-.ax-name { font-size: 11px; font-weight: 600; color: var(--plot-ink-light); }
-.ax-btn, .ax-log {
-  display: inline-flex; align-items: baseline; gap: 6px; padding: 1px 7px; font-size: 12px;
-  background: rgba(251, 249, 244, 0.85);
+/* the second plot's axis pickers: each axis a labelled button that opens the searchable column list, with
+   its log and reverse toggles beside it */
+.axis-sel { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
+.ax-name {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 2px; border-radius: 50%;
+  font-size: 11px; font-weight: 600; color: var(--accent-text); background: var(--surface); border: 1px solid var(--line);
 }
-.ax-btn { max-width: 300px; font-weight: 600; }
+.ax-btn {
+  display: inline-flex; align-items: baseline; gap: 6px; max-width: 260px; padding: 2px 8px; font-size: 12px; font-weight: 600;
+  background: var(--surface); border: 1px solid var(--line-strong);
+}
+.ax-btn:hover { background: var(--surface); border-color: var(--ink-2); }
 .ax-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ax-unit { font-weight: 400; color: var(--ink-2); white-space: nowrap; }
 .ax-unit:empty { display: none; }
-.ax-log { color: var(--ink-2); }
-.ax-log[aria-pressed="true"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+.ax-log, .ax-flip, .ax-swap { display: inline-flex; align-items: center; padding: 2px 5px; font-size: 12px; color: var(--ink-2); }
+.ax-flip .icon, .ax-swap .icon { width: 16px; height: 16px; }
+.ax-log:hover, .ax-flip:hover, .ax-swap:hover { color: var(--ink); background: none; }
+.ax-log[aria-pressed="true"], .ax-flip[aria-pressed="true"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 4px 4px 0 0; }
+.ax-vs { padding: 0 2px; }
 .picker-pop.up { top: auto; bottom: calc(100% + 4px); }
 .picker-pop.up .picker-list { max-height: min(46vh, 380px); }
-.plane-note {
-  position: absolute; z-index: 3; top: 10px; right: 12px; max-width: 46%; margin: 0;
-  padding: 1px 6px; border-radius: 4px; font-size: 12px; color: var(--plot-ink-light); text-align: right;
-  background: rgba(251, 249, 244, 0.8); pointer-events: none;
+/* presets: each a small preview of its plot drawn from this export, and its name */
+.presets { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.preset {
+  flex: none; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 3px;
+  font-size: 11px; line-height: 1.2; color: var(--ink-2); white-space: nowrap; border-radius: 6px;
+}
+.preset canvas { width: 46px; height: 26px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); }
+.preset:hover { color: var(--ink); }
+.preset[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.preset[aria-pressed="true"] canvas { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+/* the second plot's count and zoom, and the note on objects left out, at its top right */
+.plot-cap {
+  position: absolute; z-index: 3; top: 6px; right: 10px; max-width: 62%; display: flex; flex-direction: column;
+  align-items: flex-end; gap: 1px; pointer-events: none;
+}
+.plot-cap > * {
+  margin: 0; padding: 0 6px; border-radius: 4px; font-size: 12px; color: var(--plot-ink-light); text-align: right;
+  background: rgba(251, 249, 244, 0.85);
 }
 /* on the dark image ground */
-.plot-wrap.dark .hint, .plot-wrap.dark .plane-note { color: var(--plot-ink-dark); background: rgba(36, 33, 31, 0.8); }
-.plot-wrap.dark .ax-name { color: var(--plot-ink-dark); }
-.plot-wrap.dark .ax-btn, .plot-wrap.dark .ax-log { color: #efeae0; background: rgba(36, 33, 31, 0.85); }
-.plot-wrap.dark .ax-btn:hover, .plot-wrap.dark .ax-log:hover { background: #332f2b; }
-.plot-wrap.dark .ax-unit, .plot-wrap.dark .ax-log, .plot-wrap.dark .ax-btn .caret { color: var(--plot-ink-dark); }
-.plot-wrap.dark .ax-log[aria-pressed="true"] { color: #fff; box-shadow: inset 0 -2px 0 var(--accent-ring-dark); }
+.plot-wrap.dark .hint, .plot-wrap.dark .plot-cap > * { color: var(--plot-ink-dark); background: rgba(36, 33, 31, 0.8); }
+.plot-wrap.dark .empty { color: var(--plot-ink-dark); }
+/* icon-only toggles (the drag tool) */
+.seg.icons button { padding: 3px 5px; }
+/* a box or lasso selection: its summary at the end of the legend row */
+.group-bar {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; max-width: 58%; min-width: 0; padding: 1px 2px 1px 10px;
+  font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+}
+.group-bar > .dot { flex: none; background: var(--accent); }
+#group-text { display: inline-flex; gap: 12px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#group-text b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.group-bar button { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; white-space: nowrap; }
+.group-bar button .icon { width: 15px; height: 15px; }
+.group-bar .close-x { padding: 0 8px; font-size: 16px; line-height: 1.2; }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: var(--ink-2); text-align: center; }
 .tooltip {
   position: absolute; z-index: 5; display: flex; gap: 12px; max-width: 390px; padding: 10px; pointer-events: none;
@@ -318,6 +392,19 @@ figcaption { margin-top: 3px; font-size: 11px; color: var(--ink-2); text-align: 
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 16px 0; }
 .facts dt { color: var(--ink-2); }
 .facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* where an object (a line) or the selection (terracotta) lies among all objects (grey), per quantity */
+.dists { display: grid; gap: 2px; margin: 14px 0 0; }
+.dist { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 12px; }
+.dist canvas { width: 100%; height: 26px; }
+.dist-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-2); }
+.dist-val { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+/* the selection's thumbnails */
+.g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 4px; margin-bottom: 10px; }
+.g-thumb { aspect-ratio: 1; padding: 0; overflow: hidden; border: 0; border-radius: 4px; background: var(--plot-dark); }
+.g-thumb:hover { background: var(--plot-dark); outline: 2px solid var(--accent); outline-offset: 1px; }
+.g-thumb canvas { display: block; width: 100%; height: 100%; }
+.panel .back { margin: -10px 0 8px -10px; }
 
 /* sparkly */
 .sp-body { flex: 1; min-height: 0; overflow: auto; }
@@ -431,10 +518,32 @@ dialog h2 { font-size: 16px; }
 dialog input { width: 100%; margin: 4px 0 16px; }
 dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 0; }
 
+@media (max-width: 1279px) {
+  .panel { width: 340px; }
+}
+/* under 1100 px the panel is a drawer over the plots' right side, so the two plots keep the width */
+@media (max-width: 1099px) {
+  .umap-body { position: relative; }
+  #panel {
+    position: absolute; z-index: 8; top: 0; right: 0; bottom: 0; width: min(360px, 88%);
+    box-shadow: -10px 0 28px rgba(46, 41, 37, 0.16); transform: translateX(105%); visibility: hidden;
+    transition: transform 0.16s ease, visibility 0s 0.16s;
+  }
+  .umap-body.drawer-open #panel { transform: none; visibility: visible; transition: transform 0.16s ease; }
+  .panel-btn { display: inline-flex; padding: 3px 6px; }
+  .panel-btn .icon { width: 18px; height: 18px; }
+  .panel-btn[aria-expanded="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 4px 4px 0 0; }
+}
+/* under 700 px: the two plots one above the other, both shown, the page scrolling; the panel a sheet from below */
+@media (max-width: 699px) {
+  .umap-body { overflow-y: auto; }
+  .plots { flex: none; flex-direction: column; }
+  .pcol, #col-plot { flex: none; height: 72vh; min-height: 420px; }
+  .split, .max-btn, .both-btn { display: none; }
+  #panel { position: fixed; top: auto; left: 0; right: 0; width: auto; max-height: 72vh; border-left: 0;
+    border-top: 1px solid var(--line); transform: translateY(105%); }
+}
 @media (max-width: 900px) {
-  .umap-body { flex-direction: column; }
-  .plot-wrap { flex: none; height: 60vh; }
-  .panel { width: auto; flex: 1; border-left: 0; border-top: 1px solid var(--line); }
   header.top { gap: 12px; }
   .brand span, .top-end { display: none; }
 }
@@ -443,3 +552,4 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; pad
 .reports-link { display: inline-flex; align-items: center; gap: 6px; align-self: center; font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .reports-link:hover { color: var(--ink); }
 .page-links { display: inline-flex; align-items: center; gap: 18px; align-self: center; }
+

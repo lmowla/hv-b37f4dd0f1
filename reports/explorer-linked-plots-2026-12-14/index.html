@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Explorer: two linked plots</title>
+<link rel="stylesheet" href="report.css">
+<style>
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .pair figure { margin: 12px 0 24px; }
+  .tag { display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 1px 8px;
+    border-radius: 3px; margin-right: 6px; }
+  .won { background: var(--sage); color: var(--white); }
+  .lost { background: var(--greige); color: var(--soft); }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; max-width: 1000px; }
+  .keys div { border-top: 2px solid var(--terra); padding-top: 8px; }
+  .keys b { display: block; font-size: 26px; font-weight: 600; }
+  .keys span { color: var(--soft); font-size: 14px; }
+  pre { background: var(--white); border: 1px solid var(--greige); padding: 12px 16px; font-size: 12.5px; overflow-x: auto;
+    max-width: 1100px; white-space: pre-wrap; }
+  ul { max-width: 860px; }
+</style>
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><a href="../smoothness-kernel-fix-2026-12-14/index.html" title="Smoothness kernel fix: S, and the 5k and 10k maps rebuilt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>S kernel fix</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><a class="here" aria-current="page" href="../explorer-linked-plots-2026-12-14/index.html" title="Explorer: two linked plots, side by side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Linked plots</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><a href="../viz-10k-2026-12-12/index.html" title="The visualizer on the 10k run"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer 10k</a><i></i><a href="../roman-euclid-comparison-2026-12-14/index.html" title="Roman, Euclid and Rubin compared"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Roman · Euclid · Rubin</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
+<h1>Explorer: two linked plots</h1>
+<p>The UMAP tab now shows two linked plots. On the left is the UMAP, as before. On the right is any pair of catalogue
+columns; it opens on stellar mass against photo-z. Both plots share one colour scale and one legend. An object hovered,
+clicked or caught in a box or lasso on one plot is marked on the other. Axes are chosen from buttons in the
+right plot's head bar, or with one-click presets that each show a small preview. The whole view is kept in the URL.
+Screenshots are from the 10,500-object export, at 1440 × 900 unless a width is given.</p>
+<p class="step"><b>Revision after feedback (same day):</b> the plots are now always side by side. The UMAP / Both / Plot switch
+is gone, and nothing in the toolbar reads as tabs. The divider gives one plot more room. A small corner button expands one plot,
+and a plain “Show both plots” button brings the other back. Narrow windows keep both plots side by side down to 700 px, with the
+panel as a drawer over them below 1100 px; under 700 px the plots stack, both shown. <code>layout=</code> is out of the URL,
+and old links that carry it are ignored. Both plots show on first load at 1160, 1280 and 1440 px (screenshots below).</p>
+
+<div class="keys">
+  <div><b>0.1 ms</b><span>p95 of a linked hover: pick, plus both overlays drawn</span></div>
+  <div><b>3.6 ms</b><span>median draw of both plots, 10,500 points each (DPR 2)</span></div>
+  <div><b>&lt; 20 ms</b><span>a box selection: group, bar, panel and both plots redrawn</span></div>
+  <div><b>16.7 ms</b><span>frame interval while panning (60 fps), with no long frames</span></div>
+</div>
+
+<figure><img src="img/30_linked_landing.png" alt="Landing view: UMAP on the left, stellar mass against photo-z on the right">
+<figcaption><b>Landing.</b> The UMAP is on the left. The right plot shows stellar mass (y, log₁₀ M☉) against photo-z (PDF median).
+The y and x buttons, each with log and flip toggles, a swap button and six preset tiles, sit in its head bar. The status line
+says 10,039 of 10,500 objects are on the right plot. The other 461 have no photo-z or mass. The one-line note under it, “461 left
+out: no value”, replaces the earlier sentence that wrapped over the data.</figcaption></figure>
+
+<h2>Linking</h2>
+<div class="pair">
+<figure><img src="img/31_hover_map_linked.png" alt="Hover on the map">
+<figcaption><b>Hover on the map.</b> The tooltip appears on the map. On the right plot the same object gets a ring and
+a 72 px thumbnail card, joined by a short leader line. If the object is off screen there, an arrow at the plot's edge points to it.</figcaption></figure>
+<figure><img src="img/32_hover_plot_linked.png" alt="Hover on the second plot">
+<figcaption><b>Hover on the plot.</b> The same works the other way: the card is on the map. The tooltip adds the
+right plot's two values (y: stellar mass, x: photo-z).</figcaption></figure>
+<figure><img src="img/33_selected_both.png" alt="Selected on both">
+<figcaption><b>Click.</b> The object is marked on both plots with a ring and four ticks, drawn over a halo so it shows against any
+colour. The existing panel opens, with new strips showing where the object sits in the right plot's two quantities and in the
+colour column. <code>sel=</code> goes into the URL.</figcaption></figure>
+<figure><img src="img/34_box_drawing.png" alt="Drawing a box on the map">
+<figcaption><b>Box tool</b> (toolbar, next to pan and lasso). Shift-drag in the pan tool draws a lasso instead.</figcaption></figure>
+<figure><img src="img/35_box_group.png" alt="A box group">
+<figcaption><b>A group.</b> Objects outside the group fade on both plots, to small greige dots (to alpha 0.16 for thumbnails).
+The bar under the toolbar gives the count, how many of them are on the right plot, and the medians of its two quantities.
+It also has a Thumbnails button and × (Esc also clears). The panel shows the count, the percentage of all objects, the medians,
+strips comparing the group with everything, and up to 120 thumbnails spaced evenly through the group.</figcaption></figure>
+<figure><img src="img/36_group_object.png" alt="An object opened from the group">
+<figcaption><b>A thumbnail opens its object.</b> “← Selection (N)” goes back to the group.</figcaption></figure>
+<figure><img src="img/37_lasso_group.png" alt="Lasso on the second plot">
+<figcaption><b>A lasso on the right plot</b> (here the high-mass, low-z corner). The UMAP shows where those galaxies sit by
+image similarity.</figcaption></figure>
+<figure><img src="img/images_both.png" alt="Images mode on both plots">
+<figcaption><b>Images mode on both plots.</b> The tile grid now works on any axes, so the mass–redshift plane
+can be read as thumbnails.</figcaption></figure>
+</div>
+
+<h2>Always side by side, at every width</h2>
+<p>On first load, with no action, at three laptop widths (1160 px is the user's window). The panel stays docked beside the plots.
+At 1160 px the right plot's pickers wrap to two lines, and both head bars keep one height so the plots start level.</p>
+<figure><img src="img/22_first_load_1160.png" alt="First load at 1160 px"><figcaption><b>1160 px:</b> each plot 410 px wide.</figcaption></figure>
+<div class="pair">
+<figure><img src="img/22_first_load_1280.png" alt="First load at 1280 px"><figcaption><b>1280 px:</b> each plot 450 px wide.</figcaption></figure>
+<figure><img src="img/22_first_load_1440.png" alt="First load at 1440 px"><figcaption><b>1440 px:</b> each plot 530 px wide.</figcaption></figure>
+<figure><img src="img/39_divider_dragged.png" alt="Divider dragged"><figcaption><b>The divider</b> is the way to give one plot more room.
+Drag it, or use the arrow keys; a double click shares the width evenly.</figcaption></figure>
+<figure><img src="img/39_expanded_plot.png" alt="A plot expanded"><figcaption><b>Expand, on request.</b> The small corner button
+(bottom left of each plot, in the empty corner between the axes) gives that plot the whole width. A “Show both plots” pill at its
+top brings the other back. This state is not kept in the URL, so a reload or a shared link always opens on both plots.</figcaption></figure>
+<figure><img src="img/39_expanded_map.png" alt="The UMAP expanded"><figcaption>The UMAP expanded the same way.</figcaption></figure>
+<figure><img src="img/20_narrow_umap.png" alt="820 px"><figcaption><b>820 px:</b> both plots side by side, 410 px each. Under 1100 px
+the panel is a drawer, closed until an object or group is chosen. The ⓘ button in the toolbar opens it on the help.</figcaption></figure>
+<figure><img src="img/20b_narrow_drawer.png" alt="820 px with the drawer open"><figcaption>The drawer open over the right plot with
+an object. Closing the object (×, or Esc) closes the drawer.</figcaption></figure>
+<figure><img src="img/20c_stacked.png" alt="600 px, stacked" style="max-width:360px"><figcaption><b>600 px:</b> too narrow for two
+side by side, so they stack. Both are shown and the page scrolls; there is never a one-at-a-time switch.</figcaption></figure>
+<figure><img src="img/20d_stacked_scrolled.png" alt="600 px, scrolled" style="max-width:360px"><figcaption>Scrolled down: the second plot.</figcaption></figure>
+</div>
+
+<h2>Axes, presets, URL</h2>
+<div class="pair">
+<figure><img src="img/38_preset_gini_m20.png" alt="Gini–M20 preset">
+<figcaption><b>Presets:</b> M★–z, size–n, size–M★, colour–magnitude, Gini–M20 and C–A. Each tile is a 46 × 26 px
+scatter drawn from the data. Gini–M20 flips M20 so that it runs right to left, as is usual. A preset whose columns the export
+lacks is left out. The column lists are searchable (the existing colour-by picker, opened for an axis).</figcaption></figure>
+<figure><img src="img/gini_mass.png" alt="Gini–M20 coloured by stellar mass">
+<figcaption>The same plane coloured by stellar mass, set through the URL (<code>c=</code>). Both plots and the legend follow.</figcaption></figure>
+<figure><img src="img/40_shared_link.png" alt="A shared link">
+<figcaption><b>A shared link</b>, <code>#umap?view=images&amp;x=…&amp;xlog=1&amp;c=phz_median&amp;sel=…</code>,
+brings back the mode, axes and scales, colour and the selected object, with its panel open. This one is an old link that
+still carries <code>layout=plot</code>: it is ignored and dropped, and both plots show. <code>#id=</code> deep links still work.
+A link to Gini against M20 without <code>xflip=1</code> no longer marks the Gini–M20 preset; reversing M20 marks it.</figcaption></figure>
+<figure><img src="img/41_fallback_size_n.png" alt="Fallback to size against Sérsic n">
+<figcaption><b>Fallback 1:</b> an export without photo-z (simulated by filtering the catalogue's meta file in the test) lands on
+size against Sérsic n.</figcaption></figure>
+<figure><img src="img/42_fallback_map_only.png" alt="Fallback to the map only">
+<figcaption><b>Fallback 2:</b> with no photo-z and no size either, the right plot is hidden, the map takes the width and the
+corner buttons go away. The help now describes the map alone (“The UMAP: each point is…”), with no mention of a right-hand
+plot.</figcaption></figure>
+</div>
+
+<h2>Design variants</h2>
+<p>Three choices were built both ways and screenshotted. Each was decided on the screenshots.</p>
+<h3>1. Linked hover: a thumbnail card or a crosshair</h3>
+<div class="pair">
+<figure><img src="img/variant_link_card.png" alt="Thumbnail card"><figcaption><span class="tag won">chosen</span>A ring with a
+thumbnail card beside it. The request asked for the thumbnail, and the card says “this galaxy” at a glance.</figcaption></figure>
+<figure><img src="img/variant_link_cross.png" alt="Crosshair"><figcaption><span class="tag lost">dropped</span>Dashed hairlines
+across the whole plot. They find the point but are noisy as the mouse moves, and show no image.</figcaption></figure>
+</div>
+<h3>2. Group highlight: fade the rest, or outline the members</h3>
+<div class="pair">
+<figure><img src="img/variant_group_fade.png" alt="Fade the rest"><figcaption><span class="tag won">chosen</span>The others fade to
+greige. Members keep their colour, so the colour scale still reads within the group.</figcaption></figure>
+<figure><img src="img/variant_group_outline.png" alt="Outline members"><figcaption><span class="tag lost">dropped</span>Ink rings on
+members. With a few thousand members the rings fill the plot and hide the colours.</figcaption></figure>
+</div>
+<h3>3. Axis pickers: in a head bar, or on the plot as axis titles</h3>
+<div class="pair">
+<figure><img src="img/variant_pickers_head.png" alt="Head bar"><figcaption><span class="tag won">chosen</span>“y [Stellar mass] vs
+x [Photo-z]” in a head bar with outlined buttons, toggles and presets. It is the first thing read above the plot and cannot
+be missed. The old corner buttons were hard to find.</figcaption></figure>
+<figure><img src="img/variant_pickers_onplot.png" alt="On the plot"><figcaption><span class="tag lost">dropped</span>Buttons as axis
+titles on the plot. They are closer to the axes, but they compete with the ticks and the data, and the status text ran into them.</figcaption></figure>
+</div>
+
+<h2>Inspiration</h2>
+<p>From the public Galaxy Manifold explorer, <a href="https://galaxy-manifold.github.io/">galaxy-manifold.github.io</a>.
+Nothing of its code, text or look was copied. The ideas adapted here, in the house style and on our data:</p>
+<ul>
+<li>preset buttons with small previews of the plot (ours are drawn live from the export);</li>
+<li>thumbnails laid out on a physical scatter (our Images mode, now on any axes);</li>
+<li>a lasso that dims everything else;</li>
+<li>a selection panel with count, percentage, thumbnails and distributions of the selection against all;</li>
+<li>“where it sits” strips for one object (theirs are percentile sliders; ours are small distributions with a marker);</li>
+<li>a compact hover card and a ticked marker for the selected object;</li>
+<li>the view kept in a shareable link.</li>
+</ul>
+<p>Not taken: their colour dial, chips coloured by axis, and the separate inspector page.</p>
+
+<h2>Performance</h2>
+<p><code>perf.mjs</code> on the 10,500-object export (headless Chrome, 1440 × 900). The page opens on both plots, so every draw
+timed below draws both. Before this change, one plot drew in a median of 1.8 ms.</p>
+<table>
+<tr><th>Measure</th><th>DPR 1</th><th>DPR 2</th><th>Budget</th></tr>
+<tr><td>draw(), both plots, dots (median / p95)</td><td>3.7 / 4.5 ms</td><td>3.6 / 4.3 ms</td><td>p95 &lt; 16.7</td></tr>
+<tr><td>draw() while dragging (median / p95)</td><td>1.3 / 1.8 ms</td><td>1.2 / 1.8 ms</td><td>p95 &lt; 16.7</td></tr>
+<tr><td>linked hover from the map (median / p95 / max)</td><td>0.0 / 0.1 / 6.9 ms</td><td>0.0 / 0.1 / 6.9 ms</td><td>p95 &lt; 2</td></tr>
+<tr><td>linked hover from the plot (median / p95 / max)</td><td>0.0 / 0.1 / 6.7 ms</td><td>0.0 / 0.1 / 0.2 ms</td><td>p95 &lt; 2</td></tr>
+<tr><td>box selection, 1.1k → 10.5k members</td><td>15.6–17.8 ms</td><td>16.9–20.3 ms</td><td>&lt; 50</td></tr>
+<tr><td>clear the group</td><td>5.0 ms</td><td>5.6 ms</td><td>&lt; 50</td></tr>
+<tr><td>colour-by switch (max of 252)</td><td>4.6 ms</td><td>4.6 ms</td><td>&lt; 50</td></tr>
+<tr><td>rAF pan interval (median / max)</td><td>16.7 / 16.8 ms</td><td>16.7 / 16.8 ms</td><td>median &lt; 20, max &lt; 50</td></tr>
+<tr><td>Images mode draw / pick p95</td><td>0.5 / 0.0 ms</td><td>0.5 / 0.0 ms</td><td>16.7 / 2</td></tr>
+</table>
+<p>The slowest hover (about 7 ms) is the first one: it decodes the first thumbnail for the card. Hover uses a grid of
+buckets per plot (spatial index), so a pick does not depend on the number of points. Drawing is split into a base canvas
+(points) and an overlay canvas (rings, cards, brush), so a hover redraws only the overlays.</p>
+<h3>At 100,000 points</h3>
+<ul>
+<li><b>Drawing the dots</b> becomes the cost: about 10 × 3.5 ms for two plots, which is over budget. Either draw
+the dots once to an offscreen bitmap per view and reuse it while hovering (already done through the overlay) and while panning
+(blit with an offset), or move the dots to WebGL (a vendored ~10 kB point renderer).</li>
+<li><b>Group selection</b> is linear (mask, medians, strips): about 150–200 ms at 100k. Compute the medians with a
+selection algorithm rather than a sort, and build the panel's strips in a worker or on idle.</li>
+<li><b>Thumbnails</b>: 100k thumbnails no longer fit in a few sprite sheets in memory. The sheets would need loading by tile
+and zoom level, as the sky map does.</li>
+<li><b>Data</b>: the per-column JSON files become ~1–2 MB each. Typed binary arrays (Float32) would be needed. That is a
+change to the export format; see below.</li>
+</ul>
+
+<h2>Tests</h2>
+<p>Every suite was run on this branch after rebasing it onto the current <code>euclid-laptop-tests</code> (caa05d7), served with
+<code>python -m http.server</code>. The rebase applied cleanly, with no conflict in <code>verify.mjs</code>.</p>
+<pre id="tests">$ node viz/tests/verify.mjs (10,500-object export)
+107/107 checks passed, 10 skipped (they need a real catalogue: make_demo.py --catalog)
+
+$ node viz/tests/verify.mjs (demo from make_demo.py)
+113/113 checks passed, 4 skipped (they need a real catalogue: make_demo.py --catalog)
+
+$ node viz/tests/perf.mjs (10,500-object export)
+PASS  DPR 1: 10,500 points render  [10500 points, 11 sprite sheets, 36343 lit pixels, ready in 1012 ms (localhost); &quot;10,500 objects · 10,000 with fit
+PASS  DPR 1: both linked plots render side by side  [second plot shown, 62931 lit pixels; &quot;10,039 of 10,500 objects · zoom ×1.0&quot;]
+PASS  DPR 1: dots view pans  [60 frames drawn during a 60-step drag]
+PASS  DPR 1: a linked hover (pick + the object marked on both plots, both overlays drawn) under 2 ms  [from the map median 0 / p95 0.1 / max 6.9 ms; f
+PASS  DPR 1: a box selection (group, bar, panel with thumbnails, both plots redrawn) under 50 ms  [17.8, 15.6, 16.7, 17.5, 17.7, 5.0 ms for groups of 
+PASS  DPR 1: mosaic view reached and pans  [10,500 objects · 10,000 with fits · zoom ×23.3 · thumbnails]
+PASS  DPR 1: switching the colour-by column takes under 50 ms (all 126 columns, twice)  [first use median 2.5 / max 4.6 ms; again median 1.4 / max 2.7
+PASS  DPR 1: panning keeps 60 fps (rAF interval median &lt; 20 ms, none &gt; 50 ms; no long frame while panning)  [frame interval median/p95/max: dots 16.7/
+PASS  DPR 1: draw() p95 under one 60 Hz frame (16.7 ms) in dots and mosaic views  [dots 3.7/4.5, mosaic 2/2.2, deep 1/1.4, pan dots 1.3/1.8, pan mosai
+PASS  DPR 1: Images mode pans and zooms at 60 fps (rAF interval median &lt; 20 ms, none &gt; 50 ms; no long frame), draw() p95 &lt; 16.7 ms, pick() p95 &lt; 2 ms 
+PASS  DPR 1: hover pick() under 2 ms  [median 0 ms, p95 0 ms over 10,500 points]
+PASS  DPR 2: 10,500 points render  [10500 points, 11 sprite sheets, 123824 lit pixels, ready in 1007 ms (localhost); &quot;10,500 objects · 10,000 with fi
+PASS  DPR 2: both linked plots render side by side  [second plot shown, 219475 lit pixels; &quot;10,039 of 10,500 objects · zoom ×1.0&quot;]
+PASS  DPR 2: dots view pans  [60 frames drawn during a 60-step drag]
+PASS  DPR 2: a linked hover (pick + the object marked on both plots, both overlays drawn) under 2 ms  [from the map median 0 / p95 0.1 / max 6.9 ms; f
+PASS  DPR 2: a box selection (group, bar, panel with thumbnails, both plots redrawn) under 50 ms  [18.8, 17.7, 20.3, 16.9, 19.0, 5.6 ms for groups of 
+PASS  DPR 2: mosaic view reached and pans  [10,500 objects · 10,000 with fits · zoom ×18.6 · thumbnails]
+PASS  DPR 2: switching the colour-by column takes under 50 ms (all 126 columns, twice)  [first use median 2.4 / max 4.6 ms; again median 1.2 / max 1.9
+PASS  DPR 2: panning keeps 60 fps (rAF interval median &lt; 20 ms, none &gt; 50 ms; no long frame while panning)  [frame interval median/p95/max: dots 16.7/
+PASS  DPR 2: draw() p95 under one 60 Hz frame (16.7 ms) in dots and mosaic views  [dots 3.6/4.3, mosaic 2/2.2, deep 0.7/0.8, pan dots 1.2/1.8, pan mos
+PASS  DPR 2: Images mode pans and zooms at 60 fps (rAF interval median &lt; 20 ms, none &gt; 50 ms; no long frame), draw() p95 &lt; 16.7 ms, pick() p95 &lt; 2 ms 
+PASS  DPR 2: hover pick() under 2 ms  [median 0 ms, p95 0 ms over 10,500 points]
+PASS  no console errors, page errors or failed requests  [none]
+23/23 checks passed
+
+$ node viz/tests/sky-checks.mjs
+40/40 checks passed.
+
+$ node viz/observe/tests/browser-checks.mjs
+124 passed, 0 failed, 0 skipped</pre>
+<p><b>New checks</b> (17 in <code>verify.mjs</code>, 3 per DPR in <code>perf.mjs</code>):</p>
+<ul>
+<li>landing axes;</li>
+<li>hover from each plot marked on the other;</li>
+<li>a click selecting on both, with <code>sel=</code>;</li>
+<li>a box on the map and a Shift-lasso on the plot, with the bar's count and medians checked against the data;</li>
+<li>the fading and the thumbnail grid;</li>
+<li>presets, flip, swap and log;</li>
+<li>no layout switch; the corner expand and “Show both plots”; the divider;</li>
+<li>a shared link;</li>
+<li>both fallbacks;</li>
+<li>820 px (side by side, panel as a drawer) and 600 px (stacked, both shown);</li>
+<li>first load at 1160, 1280 and 1440 px: both plots side by side and drawn, with no action;</li>
+<li>a Gini–M20 link without the flip not marking the preset;</li>
+<li>both plots rendering, the linked-hover budget and the box-selection budget.</li>
+</ul>
+<p><b>Existing checks that changed because of the layout</b> (no threshold was loosened):</p>
+<ul>
+<li>the axis checks now drive the right plot, since the map's axes are always UMAP;</li>
+<li>the Images-mode tile check runs with the map expanded (its corner button), because at half width it shows 18 tiles, below the check's minimum of 20;</li>
+<li>the drag checks start at the map's centre instead of fixed page coordinates;</li>
+<li>perf's wheel zoom aims at the map's centre;</li>
+<li>the “objects left out” check (existing, in the axes section) matches the new short note, “N left out: no value”. It now also
+checks that the landing note is one line high.</li>
+</ul>
+<p class="warn">On the 10k data, the observe browser-checks now pass 124 of 124. The pre-change baseline run earlier the same day
+gave 116 passed and 1 skipped. The difference comes from the export, which was refreshed in between; this change does not affect it.</p>
+
+<h2>Next steps</h2>
+<ul>
+<li><b>Export (not changed here):</b> a VIS − H colour from the catalogue (<code>color_vis_h</code>) would give the
+colour–magnitude preset catalogue photometry; today it uses the quick-pick colour. A stellar-mass 68% interval would let
+the panel show error bars.</li>
+<li>A group is not kept in the URL; that would need a list of ids or a compact bitmask.</li>
+<li>A third, freely chosen plot, or the colour column as the right plot's third axis, are natural extensions.</li>
+</ul>
+</body>
+</html>

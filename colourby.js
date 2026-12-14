@@ -2,11 +2,11 @@
 /* e-hive viewer: colour the UMAP by any column. The quick picks (fields of
    umap_points.json) and the catalogue's columns (data/catalog/, written by
    scripts/export_viz.py), the colour scales and legend, and the searchable
-   picker. Loaded before app.js, whose helpers ($, h, getJSON, idle, fmtSig,
-   rampColor, scaleLegend), palettes and plot state (U, redraw, setAxis, axisCol)
-   it uses only inside functions; app.js calls initPicker, addPresets, colourBy,
-   initCatalog, prefetch, loadFile, quantile, column and valueText. The same
-   picker chooses the plot's x and y axes (CB.target). */
+   picker. Loaded before plot.js and app.js, whose helpers ($, h, getJSON, idle,
+   fmtSig, rampColor, scaleLegend), palettes and plot state (D, V, redraw, setAxis,
+   axisCol, colourChanged) it uses only inside functions; app.js calls initPicker,
+   addPresets, colourBy, initCatalog, prefetch, loadFile, quantile, column and
+   valueText. The same picker chooses the second plot's x and y axes (CB.target). */
 
 // Quick picks: columns of umap_points.json itself, listed above the catalogue.
 const PRESETS = {
@@ -42,7 +42,7 @@ function fingerprint(ids) {  // 32-bit FNV-1a of the ids joined by commas, as sc
 // ---------- colour by: the quick picks plus every column of the catalogue ----------
 // CB.cols: key -> {key, label, unit, group, kind, scale, coverage, mid?, flip?, cats?, note?, file?};
 // CB.raw: key -> the JSON array of a loaded group file, until column(key) converts it into
-// CB.vals: key -> Float64Array aligned with U.pts (NaN = no value).
+// CB.vals: key -> Float64Array aligned with D.pts (NaN = no value).
 const CB = {key: 'p:mag_vis', target: 'cb', axisGroup: null, scale: 'linear', range: 'robust', drawn: null, legend: null, cols: new Map(),
   raw: new Map(), vals: new Map(), sorted: new Map(), files: new Map(), meta: null, note: '', opts: [], shown: [],
   active: -1, prefetching: false, metaLoading: false, metaFailed: false};
@@ -59,7 +59,7 @@ function column(key) {  // the values of a column, or undefined while its group 
 
 function addPresets() {
   for (const [field, p] of Object.entries(PRESETS)) {
-    const v = Float64Array.from(U.pts, (pt) => (pt[field] == null ? NaN : Number(pt[field])));
+    const v = Float64Array.from(D.pts, (pt) => (pt[field] == null ? NaN : Number(pt[field])));
     const coverage = v.reduce((m, x) => m + (x === x), 0);
     if (!coverage) continue;  // not in this export
     const cats = p.cats && p.cats.map((k) => ({...k, count: v.reduce((m, x) => m + (x === k.value), 0)}));
@@ -89,7 +89,7 @@ async function initCatalog() {  // catalog/meta.json, if it was written for thes
   CB.note = '';
   renderFoot();
   if (!Array.isArray(meta.columns) || !meta.columns.length) return;
-  if (meta.n !== U.pts.length || meta.fingerprint !== fingerprint(U.pts.map((p) => p.id))) {
+  if (meta.n !== D.pts.length || meta.fingerprint !== fingerprint(D.pts.map((p) => p.id))) {
     CB.note = 'The catalogue was exported for another set of points, so only the quick picks are offered.';
     console.warn(`catalog/meta.json: ${CB.note}`);
     return renderFoot();
@@ -97,14 +97,14 @@ async function initCatalog() {  // catalog/meta.json, if it was written for thes
   CB.meta = meta;
   for (const c of meta.columns) CB.cols.set(c.key, {...c, unit: c.unit || ''});
   buildList();
-  if (!$('#cb-pop').hidden || U.sheets.every((im) => im.complete)) idle(prefetch);
+  if (!$('#cb-pop').hidden || D.sheets.every((im) => im.complete)) idle(prefetch);
 }
 
 function loadFile(file) {  // one group of columns; the promise is shared by every caller
   let p = CB.files.get(file);
   if (!p) {
     p = getJSON(file).then((g) => {
-      if (g.n !== U.pts.length || g.fingerprint !== CB.meta.fingerprint) throw new Error(`${file}: other points`);
+      if (g.n !== D.pts.length || g.fingerprint !== CB.meta.fingerprint) throw new Error(`${file}: other points`);
       for (const [k, a] of Object.entries(g.columns)) if (!CB.vals.has(k)) CB.raw.set(k, a);
     });
     CB.files.set(file, p);
@@ -149,6 +149,7 @@ async function colourBy(key) {
   }
   colorize();
   redraw();
+  colourChanged();
 }
 
 function positive(key) {  // does the column have a value > 0 (so a log scale is possible)?
@@ -179,7 +180,7 @@ function quantile(s, p) {  // linear interpolation between order statistics, as 
 }
 
 function colorize() {
-  const c = CB.cols.get(CB.key), v = column(CB.key), n = U.pts.length, bins = new Int16Array(n);
+  const c = CB.cols.get(CB.key), v = column(CB.key), n = D.pts.length, bins = new Int16Array(n);
   const L = {key: CB.key, nan: 0, nonpos: 0};
   let colors, prio;
   if (c.cats) {
@@ -237,7 +238,7 @@ function colorize() {
   const order = new Int32Array(n);
   let k = 0;
   for (const b of [-1, ...binOrder]) for (const i of buckets[b + 1]) order[k++] = i;
-  Object.assign(U, {bins, binColors: colors, order});
+  Object.assign(D, {bins, binColors: colors, order});
   CB.drawn = CB.key;
   CB.legend = L;
   renderLegend();
@@ -282,7 +283,7 @@ function renderLegend() {
 // the picker's targets: the colour-by button, and the x and y axis buttons on the plot
 const pickerBtn = (t) => (t === 'cb' ? $('#cb-button') : $(`#ax-${t} .ax-btn`));
 const pickerHost = (t) => (t === 'cb' ? $('#picker') : $(`#ax-${t}`));
-const targetKey = (t = CB.target) => (t === 'cb' ? CB.key : U.ax[t].key);
+const targetKey = (t = CB.target) => (t === 'cb' ? CB.key : V.ax[t].key);
 const optCol = (key) => CB.cols.get(key) || (CB.axisGroup && CB.axisGroup.cols.get(key));
 
 function initPicker() {
@@ -334,7 +335,7 @@ function buildList() {  // one group per heading; the quick picks first
     const o = h('div', {role: 'option', id: `cbo-${CB.opts.length}`, class: 'pk-opt', 'data-key': c.key,
       'aria-selected': String(c.key === CB.key), title: c.note || null},
     h('span', {class: 'pk-label'}, c.label), c.unit && h('span', {class: 'pk-unit'}, c.unit),
-    h('span', {class: 'pk-cov', title: `${c.coverage.toLocaleString()} of ${U.pts.length.toLocaleString()} objects`
+    h('span', {class: 'pk-cov', title: `${c.coverage.toLocaleString()} of ${D.pts.length.toLocaleString()} objects`
       + ' have a value'}, c.coverage.toLocaleString()));
     CB.opts.push(o);
     return o;
@@ -401,7 +402,7 @@ function axisGroup() {
       h('div', {class: 'pk-head', id: 'cbg-axis'}, 'UMAP'),
       [...cols.values()].map((c) => h('div', {role: 'option', id: `cbo-${c.key.replace(':', '-')}`, class: 'pk-opt',
         'data-key': c.key, 'aria-selected': 'false'}, h('span', {class: 'pk-label'}, c.label),
-      h('span', {class: 'pk-cov', title: 'Every object has a value'}, U.pts.length.toLocaleString()))));
+      h('span', {class: 'pk-cov', title: 'Every object has a value'}, D.pts.length.toLocaleString()))));
     CB.axisGroup = {el, cols};
   }
   return CB.axisGroup;
@@ -411,14 +412,17 @@ function openPicker(target = 'cb') {
   const pop = $('#cb-pop'), input = $('#cb-search'), list = $('#cb-list');
   if (!pop.hidden && CB.target !== target) closePicker(false);
   CB.target = target;
-  pickerHost(target).append(pop);  // the one popover opens under (or, for x, above) its button
-  pop.classList.toggle('up', target === 'x');
+  pickerHost(target).append(pop);  // the one popover opens under its button, or above it low on the page
+  pop.classList.toggle('up', pickerHost(target).getBoundingClientRect().top > window.innerHeight * 0.55);
+  pop.style.left = '';
   const g = axisGroup().el;
   if (target === 'cb') g.remove(); else if (list.firstChild !== g) list.prepend(g);
   list.setAttribute('aria-label', target === 'cb' ? 'Colour by' : `${target} axis`);
   for (const o of list.querySelectorAll('[role="option"]')) o.setAttribute('aria-selected', String(o.dataset.key === targetKey()));
   pop.hidden = false;
   pickerBtn(target).setAttribute('aria-expanded', 'true');
+  const over = pop.getBoundingClientRect().right - (window.innerWidth - 8);  // kept inside the window
+  if (over > 0) pop.style.left = `${-over}px`;
   input.value = '';
   filterList();
   const o = CB.shown[CB.active];

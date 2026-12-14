@@ -57,53 +57,98 @@
           <label class="field small" id="frames-opt" title="A thin frame round each tile in its colour-scale colour" hidden><input type="checkbox" id="img-frames" checked> Colour frames on the tiles</label>
         </div>
       </div>
+      <div class="seg icons" role="group" aria-label="What a drag does" id="drag-tool">
+        <button type="button" data-tool="pan" aria-pressed="true" data-icon="pan" title="Drag to pan (hold Shift to draw a lasso)" aria-label="Pan"></button>
+        <button type="button" data-tool="box" aria-pressed="false" data-icon="box" title="Drag to select a box of objects; they are highlighted on both plots" aria-label="Box select"></button>
+        <button type="button" data-tool="lasso" aria-pressed="false" data-icon="lasso" title="Draw round a group of objects to select it; it is highlighted on both plots" aria-label="Lasso select"></button>
+      </div>
       <span class="spacer"></span>
-      <span id="umap-status" class="muted small"></span>
+      <button type="button" id="panel-btn" class="ghost panel-btn" aria-expanded="false" aria-controls="panel" data-icon="info" title="How to use the two plots" aria-label="Show the help panel"></button>
       <div class="btn-group" role="group" aria-label="Zoom">
         <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
         <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
-        <button type="button" id="zoom-reset">Reset</button>
+        <button type="button" id="zoom-reset" title="Fit both plots">Reset</button>
       </div>
     </div>
-    <div class="toolbar sub legend-row"><div id="legend" class="legend" aria-live="polite"></div></div>
+    <div class="toolbar sub legend-row"><div id="legend" class="legend" aria-live="polite"></div>
+      <div id="group-bar" class="group-bar" role="status" hidden><i class="dot" aria-hidden="true"></i><span id="group-text"></span>
+        <button type="button" id="group-thumbs" class="ghost small" data-icon="tiles" title="The selection's thumbnails and medians, in the side panel">Thumbnails</button>
+        <button type="button" id="group-clear" class="ghost small close-x" aria-label="Clear the selection" title="Clear the selection (Esc)">&times;</button>
+      </div></div>
     <div class="umap-body">
-      <div class="plot-wrap">
-        <canvas id="plot" role="img" aria-label="UMAP of the patch: each point is a galaxy or a point-like control object, placed by the similarity of its image stamps."></canvas>
-        <div id="tooltip" class="tooltip" hidden>
-          <canvas width="128" height="128" aria-hidden="true"></canvas>
-          <div class="tt-text"></div>
-        </div>
-        <div id="umap-empty" class="empty" hidden></div>
-        <div class="axis-sel picker" id="ax-y" data-axis="y">
-          <span class="ax-name" aria-hidden="true">y</span>
-          <button type="button" class="ax-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="cb-pop"
-            aria-label="y axis"><span class="ax-label">UMAP 2</span><span class="ax-unit"></span><span class="caret" aria-hidden="true">&#9662;</span></button>
-          <button type="button" class="ax-log" id="ax-y-log" aria-pressed="false" title="Log scale on the y axis" hidden>log</button>
-        </div>
-        <div class="axis-sel picker" id="ax-x" data-axis="x">
-          <span class="ax-name" aria-hidden="true">x</span>
-          <button type="button" class="ax-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="cb-pop"
-            aria-label="x axis"><span class="ax-label">UMAP 1</span><span class="ax-unit"></span><span class="caret" aria-hidden="true">&#9662;</span></button>
-          <button type="button" class="ax-log" id="ax-x-log" aria-pressed="false" title="Log scale on the x axis" hidden>log</button>
-        </div>
-        <p id="plane-note" class="plane-note" role="status" hidden></p>
-        <p class="hint">Drag to pan · scroll to zoom · zoom in for thumbnails · click for details</p>
+      <div class="plots" id="plots" data-layout="both">
+        <section class="pcol" id="col-map" aria-label="UMAP">
+          <div class="plot-head">
+            <div class="ph-row"><span class="ph-title">UMAP</span><span class="muted small ph-sub">objects placed by how alike their images look</span>
+              <span class="spacer"></span><span id="umap-status" class="muted small"></span></div>
+          </div>
+          <div class="plot-wrap" id="wrap-map">
+            <canvas id="plot" class="base" role="img" aria-label="UMAP of the patch: each point is a galaxy or a point-like control object, placed by the similarity of its image stamps."></canvas>
+            <canvas class="over" aria-hidden="true"></canvas>
+            <div id="tooltip" class="tooltip" hidden>
+              <canvas width="128" height="128" aria-hidden="true"></canvas>
+              <div class="tt-text"></div>
+            </div>
+            <div id="umap-empty" class="empty" hidden></div>
+            <p class="hint">Drag to pan · scroll to zoom · shift-drag to select · click for details</p>
+            <button type="button" class="max-btn" data-max="map" data-icon="expand" title="Give the UMAP the whole width" aria-label="Expand the UMAP to the whole width"></button>
+            <button type="button" class="both-btn" data-icon="panes" title="Show the UMAP and the plot side by side again" hidden>Show both plots</button>
+          </div>
+        </section>
+        <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="Width of the two plots" aria-valuemin="25" aria-valuemax="75" aria-valuenow="50" tabindex="0" title="Drag to resize · double-click to share evenly"></div>
+        <section class="pcol" id="col-plot" aria-label="Plot of two columns">
+          <div class="plot-head">
+            <div class="ph-row ax-row">
+              <div class="axis-sel picker" id="ax-y" data-axis="y">
+                <span class="ax-name" aria-hidden="true">y</span>
+                <button type="button" class="ax-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="cb-pop"
+                  aria-label="y axis"><span class="ax-label">&mdash;</span><span class="ax-unit"></span><span class="caret" aria-hidden="true">&#9662;</span></button>
+                <button type="button" class="ax-log" id="ax-y-log" aria-pressed="false" title="Log scale on the y axis" hidden>log</button>
+                <button type="button" class="ax-flip" id="ax-y-flip" aria-pressed="false" title="Reverse the y axis" aria-label="Reverse the y axis" data-icon="flipv"></button>
+              </div>
+              <span class="ax-vs muted small" title="y against x">vs</span>
+              <div class="axis-sel picker" id="ax-x" data-axis="x">
+                <span class="ax-name" aria-hidden="true">x</span>
+                <button type="button" class="ax-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="cb-pop"
+                  aria-label="x axis"><span class="ax-label">&mdash;</span><span class="ax-unit"></span><span class="caret" aria-hidden="true">&#9662;</span></button>
+                <button type="button" class="ax-log" id="ax-x-log" aria-pressed="false" title="Log scale on the x axis" hidden>log</button>
+                <button type="button" class="ax-flip" id="ax-x-flip" aria-pressed="false" title="Reverse the x axis" aria-label="Reverse the x axis" data-icon="fliph"></button>
+              </div>
+              <button type="button" id="ax-swap" class="ax-swap" title="Swap x and y" aria-label="Swap x and y" data-icon="swap"></button>
+            </div>
+            <div class="presets" id="presets" role="group" aria-label="Preset plots"></div>
+          </div>
+          <div class="plot-wrap" id="wrap-plot">
+            <canvas id="plot2" class="base" role="img" aria-label="Plot of two catalogue columns, linked to the UMAP: hover or select an object on either and it is marked on both."></canvas>
+            <canvas class="over" aria-hidden="true"></canvas>
+            <div id="plot2-empty" class="empty" hidden></div>
+            <div class="plot-cap"><span id="plot2-status"></span><p id="plane-note" class="plane-note" role="status" hidden></p></div>
+            <button type="button" class="max-btn" data-max="plot" data-icon="expand" title="Give this plot the whole width" aria-label="Expand the plot to the whole width"></button>
+            <button type="button" class="both-btn" data-icon="panes" title="Show the UMAP and the plot side by side again" hidden>Show both plots</button>
+          </div>
+        </section>
       </div>
       <aside id="panel" class="panel" aria-label="Object details" aria-live="polite">
         <div id="panel-help">
           <h2>Explore the manifold</h2>
-          <p>Each point is a galaxy or a point-like control object, placed by a UMAP of its four-band Euclid image
-            stamps (VIS, Y, J, H). Similar-looking objects land close together.</p>
+          <p><span class="help-two">Two linked views of the same objects. On the left, the UMAP: each</span><span class="help-one" hidden>The UMAP: each</span> point is a galaxy or a point-like
+            control object, placed by a UMAP of its four-band Euclid image stamps (VIS, Y, J, H), so similar-looking
+            objects land close together.<span class="help-two"> On the right, any two catalogue columns, starting with stellar mass
+            against photometric redshift (or, without those, size against S&eacute;rsic index).</span></p>
           <ul class="help">
-            <li>Hover a point to see its colour thumbnail (R = H, G = Y + J, B = VIS).</li>
-            <li>Colour the points by any catalogue column: open <em>Colour</em> and type to search, for example
-              &ldquo;stellar mass&rdquo;, &ldquo;sersic&rdquo; or &ldquo;zoobot&rdquo;.</li>
-            <li>Zoom in (scroll, or the + button) and the points turn into thumbnails; each frame keeps the colour scale.</li>
-            <li><em>Images</em> tiles the plane with thumbnails, one object per tile; zoom in for more of them.</li>
-            <li>The <em>x</em> and <em>y</em> buttons on the plot put any catalogue column on an axis, for example
-              size against magnitude.</li>
-            <li>Click a point for details. Objects in the morphology sample (<span id="n-morph">&mdash;</span>) show
-              our S&eacute;rsic fits (AstroPhot) and non-parametric statistics against Euclid Q1.</li>
+            <li>Hover a point to see its colour thumbnail (R = H, G = Y + J, B = VIS)<span class="help-two">; the same object lights up on the
+              other plot, with its thumbnail</span>.</li>
+            <li>Click a point for its details<span class="help-two">: it stays marked on both plots</span>.</li>
+            <li>Hold <em>Shift</em> and drag, or pick the box or lasso tool, to select a group<span class="help-two">: it stands out on both
+              plots</span>, and its thumbnails and medians open here.</li>
+            <li class="help-two">Change the right-hand plot with its <em>y</em> and <em>x</em> buttons (type to search any column) or a
+              preset under them; <em>log</em> and the arrows change the scale and direction. Drag the line between
+              the plots to give one more room, or expand one with the corner button.</li>
+            <li>Colour <span class="help-two">both plots</span><span class="help-one" hidden>the map</span> by any column: open <em>Colour</em> and type, for example &ldquo;stellar mass&rdquo;,
+              &ldquo;sersic&rdquo; or &ldquo;zoobot&rdquo;.</li>
+            <li>Zoom in (scroll, or +) and the points turn into thumbnails; <em>Images</em> tiles the plots with them.</li>
+            <li>Objects in the morphology sample (<span id="n-morph">&mdash;</span>) show our S&eacute;rsic fits
+              (AstroPhot) and non-parametric statistics against Euclid Q1.</li>
           </ul>
           <details id="about-map" class="about-map" hidden>
             <summary>About this map</summary>
@@ -180,6 +225,7 @@
 </dialog>
 <script src="links.js"></script>
 <script src="colourby.js"></script>
+<script src="plot.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
