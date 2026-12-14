@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Explorer: dark, and the plots across the whole width</title>
+<link rel="stylesheet" href="report.css">
+<style>
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .pair figure { margin: 12px 0 24px; }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; max-width: 1000px; }
+  .keys div { border-top: 2px solid var(--terra); padding-top: 8px; }
+  .keys b { display: block; font-size: 26px; font-weight: 600; }
+  .keys span { color: var(--soft); font-size: 14px; }
+  ul { max-width: 860px; }
+  .note-box { max-width: 860px; border-left: 3px solid var(--terra); padding: 4px 14px; margin: 8px 0 20px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 4px;
+    border: 1px solid var(--greige); }
+</style>
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><a href="../smoothness-kernel-fix-2026-12-14/index.html" title="Smoothness kernel fix: S, and the 5k and 10k maps rebuilt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>S kernel fix</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><a href="../explorer-linked-plots-2026-12-14/index.html" title="Explorer: two linked plots, side by side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Linked plots</a><a class="here" aria-current="page" href="../explorer-dark-2026-12-14/index.html" title="Explorer: dark theme, plots across the whole width"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Dark explorer</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><a href="../viz-10k-2026-12-12/index.html" title="The visualizer on the 10k run"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer 10k</a><i></i><a href="../roman-euclid-comparison-2026-12-14/index.html" title="Roman, Euclid and Rubin compared"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Roman · Euclid · Rubin</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
+<h1>Explorer: dark, and the plots across the whole width</h1>
+<p>The explorer page now has a dark background. Its colours come from a reference photo of hand-crocheted yarn on a
+near-black cloth: denim and teal blues, lavender and deep violet, mustard, a little crimson. The big help block beside the
+plots is gone. The help is now a small <b>Help</b> chip that opens a compact box. An object's or a group's details open in a
+drawer over the right plot. The two plots now span the whole window at every width. The reports and the sky map keep the
+light palette. Screenshots are of the 10,500-object export at 1440 × 900 unless a width is given.</p>
+
+<div class="keys">
+  <div><b>+42%</b><span>plot area at 1440 × 900 (1.02 M px² against 0.72 M); +55% at 1160 and 1280 px</span></div>
+  <div><b>194 px</b><span>where the plots start, down from 225 (253 at 1160 px)</span></div>
+  <div><b>110 / 110</b><span>browser checks passed (10 skipped: they need the demo catalogue)</span></div>
+  <div><b>0</b><span>computed-style differences on the sky map (111 elements) and the planner (3,050)</span></div>
+</div>
+
+<div class="note-box">
+<p><b>Second round (same day).</b> Three changes followed. The two cursor boxes (the tooltip by the cursor and the
+thumbnail card on the other plot) are replaced by one <a href="#hover-window">hover window</a> at the right. Each plot now
+has <a href="#two-palettes">its own palette</a>, taken from a second reference image, and the page accent moved from
+mustard to coral-peach. The browser checks used to stop at the details step; the cause was a
+<a href="#stall">renderer crash in Chrome</a>, now avoided in the page. The sections below the next two describe the
+first round; where they say mustard, read coral-peach.</p>
+</div>
+
+<h2 id="hover-window">Second round: the hover window</h2>
+<p>Hover a point on either plot and its thumbnail and values show in a fixed window at the right of the plots. The same
+object pops out on the other plot: drawn larger, in that plot's colour, ringed in off-white and drawn on top. There is no
+box by the cursor any more. When nothing is hovered the window shows the selected object, or a short prompt. Its size never
+changes, so the plots never move.</p>
+<div class="pair">
+<figure><img src="img/hover.png" alt="Before: tooltip by the cursor and a thumbnail card on the other plot">
+<figcaption><b>Before.</b> A tooltip by the cursor and, on the other plot, a mustard ring with a thumbnail card. Both could
+cover the points around them.</figcaption></figure>
+<figure><img src="img/hp_map.png" alt="After: hover window at the right, object popped out on the right plot">
+<figcaption><b>After</b>, hovering on the UMAP. The window (264 px) shows the thumbnail (R = H, G = Y + J, B = VIS), where
+the hover is (“On the UMAP”, in the UMAP's accent), the colour-by value with its swatch in both plots' scales, and VIS,
+VIS – H, Sérsic n (ours and Q1), Zoobot, the right plot's y and x values and the sample. On the right plot the object pops
+out (large dot, off-white ring); on the UMAP the hovered point keeps a small ring.</figcaption></figure>
+<figure><img src="img/hp_images.png" alt="After: Images mode">
+<figcaption><b>Images mode.</b> Hovering a tile fills the window; the note says how many objects the tile stands for. On the
+other plot the object's tile is drawn 1.6 times larger, on top, framed.</figcaption></figure>
+<figure><img src="img/hp_plot.png" alt="After: hovering on the right plot">
+<figcaption><b>Hovering on the right plot.</b> The label reads “On the plot” in its accent, and the UMAP shows the pop-out.
+</figcaption></figure>
+<figure><img src="img/hp_1000.png" alt="1000 px: the window becomes a strip">
+<figcaption><b>Under 1100 px</b> the window becomes a strip, 104 px tall, above the plots, its values in two columns.
+</figcaption></figure>
+<figure><img src="img/hp_600.png" alt="600 px: a sticky strip">
+<figcaption><b>Under 700 px</b> (plots stacked) it is a 96 px strip that stays at the top while the page scrolls, with only
+the thumbnail and the value.</figcaption></figure>
+</div>
+<ul>
+<li><b>The details stay a drawer.</b> The object and group details are long and need about 380 px. Putting them in the side
+column would make it too wide, or would resize the plots on every click. So the drawer still opens over the right plot,
+now beside the window rather than under it.</li>
+<li><b>Cheap to update.</b> Hover only records which object is under the cursor. The window is redrawn at most once per frame,
+and only when the object changes. Its rows have fixed heights, so a change of text never moves the layout. Its canvas
+size is set by a ResizeObserver, not measured on hover.</li>
+<li><b>Thumbnail size.</b> The window shows the export's 64 px sprite drawn at about 240 px, smoothed. A sharper stamp
+would need larger images in the export.</li>
+<li><b>Sparkly lenses</b> has no cursor boxes, so it is unchanged.</li>
+</ul>
+
+<h2 id="two-palettes">Second round: one palette per plot</h2>
+<p>A second reference image gave two four-colour palettes. My reading, which is open to change: the top palette (indigo to
+coral) belongs to the left plot, the UMAP, and the bottom palette (orange to navy) to the right plot. Each palette sets that
+plot's colour scale and its accents: the tint and top line of its head bar, its title or axis chips, its expand button and
+its selection box. Each plot has its own scale bar in its head. The legend row keeps the values and the notes.</p>
+<figure><img src="img/pal2_sampled.png" alt="The two sampled palettes, the ramps made from them, and the accents">
+<figcaption>Left: the four colours sampled from each palette (the median of each swatch; the image is not reproduced).
+Middle: the seven-stop scale each plot draws with, on the plot ground. Right: the plot's accent.</figcaption></figure>
+<ul>
+<li><b>Order.</b> The sampled colours are sorted by lightness, darkest for low values and lightest for high, as before.</li>
+<li><b>Dark ends lifted.</b> The darkest samples (#252464, L* 18; #1c1f38, L* 13) nearly vanish on the plot ground (L* 5).
+Each scale keeps the hues but starts at L* 27–28 (about 1.9:1 against the ground) and climbs about 10 L* per step to
+L* 91, with a pale end (#ffdfcb, #fce2be) added so the top values stand out.</li>
+<li><b>Diverging scales</b> are made the same way. Left: lavender – indigo – dim grey middle – magenta – coral. Right:
+blue-grey – slate – dim middle – rust – orange. Their arms match in lightness.</li>
+<li><b>Categories are shared</b>: orange #ec8559, indigo #9086dc, magenta #c64790, Other #c0b9c0. With different colours per
+plot a category would have two colours on screen, which is harder to read than one. The per-plot scale bars hide for
+categories; the legend row lists them once.</li>
+<li><b>Linked marks</b> (pop-out, selection ring) are one off-white, #f5efe6, on both plots.</li>
+<li><b>Page accent</b>: mustard did not sit with either palette. It is now coral-peach #f0a48e (text #f2a990, 9.5:1 on the
+page, 8.7:1 on the panels). The primary button is coral-peach with dark text.</li>
+<li>All of it is in <code>style.css</code> (<code>--map-*</code> and <code>--plot-*</code>), read into one palette object per
+plot.</li>
+</ul>
+<figure><img src="img/pal2_ramps.png" alt="The four scales on the plot ground, simulated for colour blindness">
+<figcaption>Each scale on the plot ground: as seen, under simulated deuteranopia, protanopia and tritanopia (Machado et al.
+2009), and as lightness alone. Right: the first round's single sequential scale. Lightness alone carries the order in every
+scale, so it survives every simulation.</figcaption></figure>
+<div class="pair">
+<figure><img src="img/pal2_lightness.png" alt="CIE L* along each scale">
+<figcaption>Lightness along each scale. The two sequential scales rise in step, so the same value is equally bright on
+both plots, though the hue differs.</figcaption></figure>
+<figure><img src="img/pal2_categories.png" alt="Shared categories on the plot ground, simulated">
+<figcaption>The shared category colours, Other and no value, on the ground, as seen and simulated.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="img/cb_mass.png" alt="Before: stellar mass in the shared scale">
+<figcaption><b>Before:</b> stellar mass, one scale on both plots.</figcaption></figure>
+<figure><img src="img/cb2_mass.png" alt="After: stellar mass in two scales">
+<figcaption><b>After:</b> the same colour-by. The UMAP in indigo to peach, the right plot in navy to orange, each with
+its scale in its head.</figcaption></figure>
+<figure><img src="img/cb_zoobot.png" alt="Before: Zoobot, diverging">
+<figcaption><b>Before:</b> Zoobot featured fraction, diverging.</figcaption></figure>
+<figure><img src="img/cb2_zoobot.png" alt="After: Zoobot, diverging, two scales">
+<figcaption><b>After.</b></figcaption></figure>
+<figure><img src="img/cb_flags.png" alt="Before: categories">
+<figcaption><b>Before:</b> detection quality flags, categories.</figcaption></figure>
+<figure><img src="img/cb2_flags.png" alt="After: categories, shared colours">
+<figcaption><b>After:</b> the same category colours on both plots; no per-plot bars.</figcaption></figure>
+</div>
+
+<h2 id="stall">Why the checks stalled</h2>
+<p>The browser checks stopped, now and then, at the step that clicks an object to open the details: the mouse move finished,
+and the next request to the page never answered. This was not a slow page. <b>The page's renderer process had crashed.</b>
+The checks did not listen for crashes, so a crash looked like a hang.</p>
+<ul>
+<li><b>Evidence.</b> With a crash listener added, the run reported “Page crashed!” at that step. Chrome's crash report for the
+renderer showed a read of address 0 (a null pointer) on its main thread, inside Chrome's own code, not in a script. Earlier
+stalls the same day had left crash reports of the same kind, at the same place in Chrome.</li>
+<li><b>What sets it off.</b> Switching parts of the page or of the checks off one at a time: no crash when the sprites were
+not drawn, and none when they were drawn from their <code>&lt;img&gt;</code> elements rather than from the
+<code>createImageBitmap</code> copies the page made of them. Shadows and the checks' pixel reads made no difference. The crash
+also needed two earlier steps: a reload, and a second explorer page (a shared link) opened and closed. After those, the
+next sprite drawn from a bitmap copy crashed the renderer. A standalone page that repeats these steps did not crash, so
+the exact trigger inside Chrome is not pinned down.</li>
+<li><b>Could a user hit it?</b> Plausibly: two explorer tabs, a reload, then a hover would show Chrome's “Aw, Snap” page. It
+was seen in headless Chrome. It was not confirmed in a visible window.</li>
+<li><b>The fix is in the page.</b> The sprite sheets are now decoded ahead with <code>img.decode()</code> and drawn straight
+from the images; no bitmap copies are made. The hover window draws from the same images. Drawing speed is unchanged (see
+the timing checks below). The check now uses a plain click, without the earlier workaround.</li>
+</ul>
+
+<h2>Before and after</h2>
+<div class="pair">
+<figure><img src="img/before_1440_landing.png" alt="Before: light page with the help panel on the right">
+<figcaption><b>Before.</b> Light page. The help panel (“Explore the manifold”) takes 380 px on the right, at every width
+above 1100 px.</figcaption></figure>
+<figure><img src="img/after_1440_landing.png" alt="After: dark page, two plots across the whole width">
+<figcaption><b>After.</b> Dark page. The two plots share the full 1440 px. The help is the small <b>Help</b> chip at the top
+right of the toolbar. The header is 8 px lower, and the toolbar, legend row and plot heads are tighter.</figcaption></figure>
+<figure><img src="img/before_1440_selected.png" alt="Before: a selected object">
+<figcaption><b>Before:</b> a clicked object. Its details replace the help in the docked panel.</figcaption></figure>
+<figure><img src="img/after_1440_selected.png" alt="After: a selected object with the drawer">
+<figcaption><b>After:</b> the details open in a card over the right plot, below its head bar, so the axis pickers stay in reach.
+The × (or Esc) closes it. The plots keep their width throughout.</figcaption></figure>
+<figure><img src="img/before_1440_lasso.png" alt="Before: lasso group">
+<figcaption><b>Before:</b> a lasso group, its details in the docked panel.</figcaption></figure>
+<figure><img src="img/after_1440_lasso.png" alt="After: lasso group">
+<figcaption><b>After:</b> the same lasso path, which takes in fewer objects now that the map is drawn larger. The group keeps its colours; the others fade to a quiet grey (#30333d). The drawer holds the counts,
+medians, “where it lies” strips (mustard: selection, grey: all) and thumbnails. The bar under the toolbar keeps the summary and ×.</figcaption></figure>
+<figure><img src="img/before_1440_images.png" alt="Before: Images mode">
+<figcaption><b>Before:</b> Images mode on its warm-dark ground, beside a light page.</figcaption></figure>
+<figure><img src="img/after_1440_images.png" alt="After: Images mode">
+<figcaption><b>After:</b> Images mode. The page and both modes share one near-black ground (#0e1014), so switching mode no
+longer flashes between light and dark. The thumbnails keep their own black.</figcaption></figure>
+</div>
+
+<h2>The palette</h2>
+<p>Colours were sampled from the reference photo by masking pixels by hue, saturation and brightness and taking the median of each
+mask. The photo is dark and matte, so the yarn colours are lifted for use on screen: the same hues, lighter, for text, marks and
+scales. The background is the cloth lifted a little and nudged blue (#121419, not pure black). Body text is off-white (#ece7dc,
+14.9:1 on the page). Secondary text is a muted lavender-grey (#a4a1ad, 7.3:1). Mustard is the one accent: the active tab and
+toggles, focus, the selection ring, links and the primary button.</p>
+<figure><img src="img/palette.png" alt="Swatches sampled from the photo and the dark palette, with hex values">
+<figcaption>Top: sampled from the photo (the photo itself is not reproduced). Bottom: the dark palette as set in
+<code>style.css</code> under <code>:root.theme-dark</code>. Everything on the page and on the canvas reads these properties,
+so the palette lives in one place.</figcaption></figure>
+
+<h3>Colour-by maps on a dark ground</h3>
+<p>The old sequential map ran from cream (low) to deep plum (high). On a dark ground its high end, the values drawn on top,
+sank into the background. The new maps are built from the photo's hues and run the other way: brighter means higher.</p>
+<ul>
+<li><b>Sequential</b>: <span class="sw" style="background:#4b3a85"></span>#4b3a85 deep violet,
+<span class="sw" style="background:#43569f"></span>#43569f, <span class="sw" style="background:#3c78ae"></span>#3c78ae denim,
+<span class="sw" style="background:#3a9bab"></span>#3a9bab teal, <span class="sw" style="background:#7bb995"></span>#7bb995,
+<span class="sw" style="background:#dcc56a"></span>#dcc56a mustard, <span class="sw" style="background:#f4ebc8"></span>#f4ebc8 pale cream.
+CIE L* rises steadily from 30 to 93, about 10 per step. The low end is 2.0:1 against the plot ground, still plain to see.
+Magnitudes stay reversed, so bright objects are bright here too.</li>
+<li><b>Diverging</b>: <span class="sw" style="background:#a9d3ec"></span>#a9d3ec, <span class="sw" style="background:#5f9fd0"></span>#5f9fd0,
+<span class="sw" style="background:#40659a"></span>#40659a, <span class="sw" style="background:#474a5e"></span>#474a5e slate middle,
+<span class="sw" style="background:#86663a"></span>#86663a, <span class="sw" style="background:#d29e3e"></span>#d29e3e,
+<span class="sw" style="background:#f3d27a"></span>#f3d27a. The middle (unremarkable values) is a dim slate that is still
+visible on the ground (2.2:1). The two arms match in lightness. Blue against yellow stays apart in red-green colour blindness.</li>
+<li><b>Categories</b>: <span class="sw" style="background:#e3b74f"></span>#e3b74f mustard,
+<span class="sw" style="background:#6aa7e0"></span>#6aa7e0 denim blue, <span class="sw" style="background:#d66a8d"></span>#d66a8d crimson;
+Other <span class="sw" style="background:#b4abd0"></span>#b4abd0 lavender; no value <span class="sw" style="background:#4d505c"></span>#4d505c grey.
+The smallest distance between any two, in a Machado et al. (2009) simulation of protanopia, deuteranopia and tritanopia, is
+14 ΔE (CIE76), between the denim blue and the lavender Other under protanopia.</li>
+</ul>
+<figure><img src="img/maps_on_dark.png" alt="The sequential and diverging maps on the dark ground, simulated for colour blindness">
+<figcaption>Each map on the plot ground, as seen, under three simulated colour-vision deficiencies, and as lightness alone.
+Right: the light palette's maps on the same ground. Their dark ends (deep plum, deep teal, deep red) disappear.</figcaption></figure>
+<div class="pair">
+<figure><img src="img/lightness.png" alt="CIE L* along each map">
+<figcaption>Lightness along each map. The new sequential map rises steadily and stays well above the ground (dotted line). The
+light palette's falls towards it.</figcaption></figure>
+<figure><img src="img/categories_on_dark.png" alt="Category colours on the dark ground, simulated">
+<figcaption>The three category colours, Other and no value, drawn as dots on the ground. Under deuteranopia the crimson turns
+grey-brown, but it stays apart from no value by size and lightness. The denim and the lavender Other are the closest pair.</figcaption></figure>
+</div>
+
+<h3>On the explorer</h3>
+<div class="pair">
+<figure><img src="img/cb_mass.png" alt="Coloured by stellar mass"><figcaption><b>Sequential:</b> stellar mass.</figcaption></figure>
+<figure><img src="img/cb_flags.png" alt="Coloured by detection quality flags"><figcaption><b>Categories:</b> detection quality
+flags (18 values: three colours, the rest Other).</figcaption></figure>
+<figure><img src="img/cb_zoobot.png" alt="Coloured by Zoobot featured fraction"><figcaption><b>Diverging:</b> Zoobot featured
+fraction about 0.5 (smooth: blue, featured: mustard). Objects without a value are the small grey dots.</figcaption></figure>
+<figure><img src="img/cb_resolved.png" alt="Coloured by galaxy or point-like control"><figcaption><b>Two categories:</b> galaxy
+(mustard) and point-like control (blue).</figcaption></figure>
+</div>
+
+<h2>Help: a chip, not a block</h2>
+<div class="pair">
+<figure><img src="img/help_closed.png" alt="The Help chip, closed"><figcaption><b>Closed</b> (on load). A 65 × 24 px chip,
+“Help”, at the right of the toolbar beside the zoom buttons.</figcaption></figure>
+<figure><img src="img/help_open.png" alt="The Help box, open"><figcaption><b>Open.</b> A 400 px box with the same guidance,
+shortened by about a third, and “About this map” behind its own click. It closes with ×, Esc or a click anywhere else.
+The plots do not move.</figcaption></figure>
+</div>
+
+<h2>Details: a drawer over the plots</h2>
+<div class="pair">
+<figure><img src="img/drawer_object.png" alt="Object drawer"><figcaption><b>An object, at 1920 px.</b> 380 px wide (340 under 1280 px),
+over the right plot, below its head bar. It is as tall as its content, up to the plot's height, and scrolls inside.</figcaption></figure>
+<figure><img src="img/drawer_group.png" alt="Group drawer"><figcaption><b>A group</b> (box or lasso), at 1160 px. The thumbnails open their
+objects, with “← Selection” to come back, as before.</figcaption></figure>
+<figure><img src="img/narrow_820.png" alt="820 px with the drawer"><figcaption><b>820 px:</b> the plots side by side (410 px each),
+the drawer over the right one.</figcaption></figure>
+<figure><img src="img/sheet_600.png" alt="600 px stacked with the sheet"><figcaption><b>600 px:</b> the plots stack and the
+details come up as a sheet from below (this was broken in the first draft and is now checked).</figcaption></figure>
+</div>
+
+<h2>Every width</h2>
+<p>First load, no action. The two plots always split the window evenly (the divider still moves them).</p>
+<table>
+<tr><th>Window</th><th>Before: each plot</th><th>After: each plot</th><th>Plot area, share of window</th></tr>
+<tr><td>1160 × 860</td><td>410 × 608</td><td>580 × 667</td><td>50% → 77%</td></tr>
+<tr><td>1280 × 860</td><td>450 × 608</td><td>640 × 667</td><td>50% → 77%</td></tr>
+<tr><td>1440 × 900</td><td>530 × 676</td><td>720 × 707</td><td>55% → 78%</td></tr>
+<tr><td>1920 × 1080</td><td>770 × 856</td><td>960 × 887</td><td>64% → 82%</td></tr>
+</table>
+<div class="pair">
+<figure><img src="img/width_1160.png" alt="1160 px"><figcaption><b>1160 px.</b> The right plot's pickers wrap to two lines;
+both head bars keep one height so the plots start level.</figcaption></figure>
+<figure><img src="img/width_1280.png" alt="1280 px"><figcaption><b>1280 px.</b></figcaption></figure>
+<figure><img src="img/width_1440.png" alt="1440 px"><figcaption><b>1440 px.</b></figcaption></figure>
+<figure><img src="img/width_1920.png" alt="1920 px"><figcaption><b>1920 px.</b></figcaption></figure>
+</div>
+
+<h2>Hover, both tabs</h2>
+<div class="pair">
+<figure><img src="img/hover.png" alt="Hover with linked card"><figcaption><b>Hover.</b> Tooltip on a slate card; on the other
+plot a mustard ring and the thumbnail card.</figcaption></figure>
+<figure><img src="img/images_hover.png" alt="Images mode hover"><figcaption><b>Images mode, hover.</b> The tile frames carry the
+colour scale; the hovered tile is ringed in mustard.</figcaption></figure>
+<figure><img src="img/sparkly_table.png" alt="Sparkly table"><figcaption><b>Sparkly lenses, table.</b> Same dark surfaces; the
+primary button (Export grades CSV) is mustard with dark text (9.3:1).</figcaption></figure>
+<figure><img src="img/sparkly_grid.png" alt="Sparkly grid"><figcaption><b>Grid.</b></figcaption></figure>
+<figure><img src="img/candidate.png" alt="Candidate dialog"><figcaption><b>Candidate panel.</b> The clump circles keep their cyan
+and red on the images.</figcaption></figure>
+</div>
+
+<h2>Sky map and planner: unchanged</h2>
+<p>The sky map shares <code>style.css</code> and the explorer's navigation script. The dark palette applies only under
+<code>:root.theme-dark</code>, which only the explorer's <code>&lt;html&gt;</code> carries. Each page was loaded from the old
+and the new code with outside requests blocked, and the computed colours, borders, shadows, fonts and sizes of every element
+were compared: 111 of 111 identical on the sky map, 3,050 of 3,050 on the planner. (The planner has its own stylesheet.)</p>
+<div class="pair">
+<figure><img src="img/sky_before.png" alt="Sky map before"><figcaption><b>Sky map, before.</b></figcaption></figure>
+<figure><img src="img/sky_after.png" alt="Sky map after"><figcaption><b>Sky map, after.</b> Same chrome; the sky tiles had
+loaded further when this one was taken.</figcaption></figure>
+<figure><img src="img/planner_before.png" alt="Planner before"><figcaption><b>Planner, before.</b></figcaption></figure>
+<figure><img src="img/planner_after.png" alt="Planner after"><figcaption><b>Planner, after:</b> pixel-identical.</figcaption></figure>
+</div>
+
+<h2>Tests</h2>
+<h3>Second round</h3>
+<p>Checks of the tooltip and the thumbnail card were replaced by checks of the window and the pop-out, not dropped:</p>
+<ul>
+<li><b>Hover window</b>: hovering a point fills it (thumbnail drawn, id, value with unit, the right plot's axis names); its
+box is the same size empty and filled; its canvas is drawn at the screen's pixel density; no tooltip element exists.</li>
+<li><b>Pop-out</b>: on the other plot, bright ink near the object, more than the hovered plot's own mark, none elsewhere,
+and the dot drawn in that plot's own colour for the object.</li>
+<li><b>Palettes</b>: both scale bars show in the plot heads, each carries its own ramp's stops, the two differ, and no sampled
+object has the same colour on both plots. For categories both plots use the same colours and the bars hide.</li>
+<li><b>Width</b>: the plots plus the window (200–280 px) fill the window width, on first load at four widths and in every
+layout state.</li>
+<li><b>Details step</b>: a plain click, with a crash listener, no workaround.</li>
+</ul>
+<p>Runs of the second round, one after another on battery (the laptop was not on power during this session, so the runs
+on power are still to do):</p>
+<table>
+<tr><th>Suite</th><th>Run 1</th><th>Run 2</th><th>Run 3</th><th>Notes</th></tr>
+<tr><td>verify.mjs</td><td>110 / 110</td><td>110 / 110</td><td>110 / 110</td><td>10 skipped each (they need the demo
+catalogue); no stall, no crash. Before the fix, runs on battery stopped at the details step.</td></tr>
+<tr><td>perf.mjs</td><td>22 / 23</td><td>23 / 23</td><td>23 / 23</td><td>Run 1: one frame of 217 ms in 120 while panning the
+mosaic (median 16.7 ms), spent in Chrome's rendering, not in script. The old code, run once in between, passed 23 / 23 but
+had rendering frames of 180–1,480 ms in other steps. Hover with the window: median 0 ms, at most 0.5 ms per update.</td></tr>
+<tr><td>sky-checks.mjs</td><td colspan="3">40 / 40</td><td></td></tr>
+<tr><td>planner browser-checks.mjs</td><td colspan="3">123 / 123 (1 skipped)</td><td></td></tr>
+</table>
+<h3>First round</h3>
+<p><code>verify.mjs</code> and <code>perf.mjs</code> were updated for the new layout. Checks of the docked panel were replaced, not
+dropped. Colours the checks compare are now read from the stylesheet, not written into the test.</p>
+<ul>
+<li><b>Help chip</b>: closed on load, opens a box of at most 420 px with the guidance and About this map, and closes with ×, Esc and
+a click elsewhere. The plots do not resize.</li>
+<li><b>Details drawer</b>: a click on an object opens it over the right plot, below the head bar, and the y/x picker still opens
+with the drawer open. × and Esc close it. At 600 px it is a sheet from below.</li>
+<li><b>Whole width</b>: the plots span the window on first load at 1160, 1280, 1440 and 1920 px, and in every layout state
+(both, map expanded, plot expanded).</li>
+<li><b>Theme</b>: the explorer's page, plot and canvas are near-black but not black. Its text is at least 4.5:1: the lowest
+measured is 6.65:1, the help text and the drawer's labels on the slate surface. The sky map and a report page are light.</li>
+</ul>
+<table>
+<tr><th>Suite</th><th>Result</th><th>Notes</th></tr>
+<tr><td>verify.mjs</td><td>110 / 110 passed, 10 skipped</td><td>was 107 / 107; the skipped ones need the demo catalogue's columns</td></tr>
+<tr><td>perf.mjs</td><td>23 / 23 passed</td><td>same as before the change (23 / 23 on the old code in the same session). On battery, headless Chrome capped frames at 30 Hz and the 60 fps checks failed for the old code and the new alike; on power both pass. Box selection: 17–28 ms new, 22–31 ms old (limit 50).</td></tr>
+<tr><td>sky-checks.mjs</td><td>40 / 40 passed</td><td>first run 39 / 40: one marker-drawing timing (p95 17.3 ms against 16.7) while on battery</td></tr>
+<tr><td>planner browser-checks.mjs</td><td>124 / 124 passed</td><td>first run stopped at a name lookup (M87) over the network; passed on the re-run</td></tr>
+</table>
+
+<h2>Choices open to change</h2>
+<p>Second round:</p>
+<ul>
+<li><b>Which palette goes where.</b> Top palette on the left plot (UMAP), bottom on the right. Swapping them is two lines in
+<code>style.css</code>.</li>
+<li><b>Shared categories</b> rather than one set per plot, so a category has one colour on screen.</li>
+<li><b>Coral-peach page accent</b> and an off-white ring for linked marks, on both plots.</li>
+<li><b>The window's width</b>: 264 px, 240 px under 1280 px; a strip under 1100 px, a sticky strip under 700 px.</li>
+<li><b>Details as a drawer</b> beside the window, not inside it.</li>
+<li><b>The scale bars in the plot heads</b>, with the values and notes left in the legend row.</li>
+</ul>
+<p>First round:</p>
+<ul>
+<li><b>Mustard as the one accent</b>, and the ring colour for selection and hover. Teal or lavender would be calmer, but mustard
+stands out best against the blue-dominated scales.</li>
+<li><b>One dark ground for both modes.</b> Points mode could have a slightly lighter slate ground to tell the modes apart.</li>
+<li><b>The drawer covers part of the right plot.</b> It opens below the head bar, so the pickers stay usable. An object under
+it stays selected and marked; closing the drawer shows it.</li>
+<li><b>Help as a labelled chip</b> (“Help” with an ⓘ icon) rather than a bare “?”, so it can be found.</li>
+<li><b>Header tightening</b>: the header is 8 px lower, the preset previews are 42 × 22 px (were 46 × 26), and the head bars have
+less padding. The legend keeps its own row, because putting it in the toolbar would wrap at 1160 px.</li>
+<li><b>Category colours</b>: denim and the lavender Other are the closest pair under protanopia (14 ΔE). A greyer Other would
+separate them more.</li>
+</ul>
+</body>
+</html>

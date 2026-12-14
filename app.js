@@ -17,15 +17,25 @@ const T = {plotLight: cssVar('--plot-light', '#fbf9f4'), plotDark: cssVar('--plo
   inkLight: cssVar('--plot-ink-light', '#6e665d'), inkDark: cssVar('--plot-ink-dark', '#b5ada2'),
   axisLight: cssVar('--plot-axis-light', '#d8d0c0'), axisDark: cssVar('--plot-axis-dark', '#4a443e'),
   noneLight: cssVar('--none-light', '#d8d0c0'), noneDark: cssVar('--none-dark', '#3f3a36'),
+  fadeLight: cssVar('--plot-fade-light', '#d8d0c0'), fadeDark: cssVar('--plot-fade-dark', '#3f3a36'),
   ring: cssVar('--accent-ring', '#c4573d'), ringDark: cssVar('--accent-ring-dark', '#e58b72'),
   gridLight: cssVar('--plot-grid-light', '#efeae0'), gridDark: cssVar('--plot-grid-dark', '#302c29'),
-  surface: cssVar('--surface', '#fbf9f4'), font: cssVar('--font', 'system-ui, sans-serif')};
-// low to high values: cream-yellow through ochre and terracotta to deep plum (sequential); deep teal, cream, terracotta (diverging)
+  surface: cssVar('--surface', '#fbf9f4'), font: cssVar('--font', 'system-ui, sans-serif'),
+  hist: cssVar('--plot-hist', '#d8d0c0'), shadow: cssVar('--shadow-rgb', '46, 41, 37'),
+  accent: cssVar('--accent', '#c4573d'), accentName: cssVar('--accent-name', 'terracotta').replace(/["']/g, '')};
+// Colour-by scales, low to high. Each plot has its own palette (style.css: --map-* for the UMAP map, --plot-* for
+// the plot of two columns): a sequential and a diverging ramp and an accent for its own chips and head; the
+// categories are one set for both, so a category keeps its colour across the plots. Where the stylesheet has
+// no per-plot ramps (the light palette), both plots take --scale-seq and --scale-div. The fallbacks are the
+// light palette's.
 const SEQ = cssList('--scale-seq', ['#f6eedc', '#dfa35a', '#b44a3c', '#4a1f3a']);
 const DIV = cssList('--scale-div', ['#1d4f4a', '#8fc0a4', '#f4efe6', '#e3a27e', '#7e2a22']);
+const PALETTES = Object.fromEntries(['map', 'plot'].map((n) => [n, {name: n, seq: cssList(`--${n}-seq`, SEQ),
+  div: cssList(`--${n}-div`, DIV), accent: cssVar(`--${n}-accent`, T.accent)}]));
 const QUAL = cssList('--scale-qual', ['#c4573d', '#5fa583', '#c2922b']);  // categories in fixed order; the rest fold into OTHER
 const OTHER = cssVar('--scale-other', '#b9a88c');
-// The plots' ground: light for the points, dark blue-grey for the images (thumbnails read best on it)
+// The plots' ground for the points and for the images (thumbnails read best on a dark one): both dark in the
+// explorer's dark palette; light and dark in the light one
 const darkPlot = () => D.mode === 'images';
 const ground = () => (darkPlot() ? T.plotDark : T.plotLight);
 const NONE = () => (darkPlot() ? T.noneDark : T.noneLight);  // objects with no value
@@ -48,7 +58,7 @@ const ICONS = {
   rows: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   sky: '<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.6" ry="8"/><path d="M4 12h16"/>',
   cards: '<rect x="4" y="4" width="7" height="16" rx="1.5"/><rect x="13" y="4" width="7" height="16" rx="1.5"/>',
-  // a plot expanded to the whole width, and back to both side by side; the help panel (narrow windows)
+  // a plot expanded to the whole width, and back to both side by side; the Help chip
   expand: '<path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/>',
   panes: '<rect x="3.5" y="5" width="7.5" height="14" rx="1.5"/><rect x="13" y="5" width="7.5" height="14" rx="1.5"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.9" class="f"/>',
@@ -176,18 +186,17 @@ function writeHash(tab = $('#tab-sparkly').getAttribute('aria-selected') === 'tr
 // D: what both plots show. pts: the objects; UX, UY: their UMAP coordinates; bins, binColors, order: the
 // colour-by column's colours and draw order (colourby.js); hover, hoverFrom: the object under the pointer and
 // the plot it is hovered on; sel: the selected object; group: a box or lasso selection ({mask, n, list, gen});
-// layout: both side by side, or one plot expanded to the whole width (map, plot); drawer: the panel open over
-// the plots (windows under 1100 px); tool: what a drag does (pan, box, lasso).
-const D = {pts: [], UX: null, UY: null, sheets: [], bitmaps: [], meta: null, bins: new Int16Array(0), binColors: [],
+// layout: both side by side, or one plot expanded to the whole width (map, plot); drawer: the details card open
+// over the plots' right side; panel: what it shows (object, group, or none); tool: what a drag does (pan, box, lasso).
+const D = {pts: [], UX: null, UY: null, sheets: [], decoded: [], meta: null, bins: new Int16Array(0), binColors: [],
   order: new Int32Array(0), mode: 'points', frames: true, hover: -1, hoverFrom: null, sel: -1, group: null, nMorph: 0,
-  raf: 0, tool: 'pan', layout: 'both', drawer: false, groupGen: 0, panel: 'help'};
+  raf: 0, tool: 'pan', layout: 'both', drawer: false, groupGen: 0, panel: 'none'};
 // U: the map (always the UMAP); V: the second plot (any two columns). Both from plot.js.
 let U = null, V = null;
 const PLOTS = [];
 const DEFAULT_COLOUR = 'p:mag_vis';
 const PENDING = {axes: true, c: false, sel: false};  // URL values not applied yet (writeHash keeps them)
 let LANDING = null;  // the second plot's landing axes in this export ({x: key, y: key}), or null
-const DRAWER = window.matchMedia('(max-width: 1099px)');  // the panel opens over the plots, so they keep their width
 const STACK = window.matchMedia('(max-width: 699px)');  // too narrow for two side by side: one above the other
 
 // Presets of the second plot: [y, x] column pairs, the first pair whose columns this export has is used
@@ -219,7 +228,7 @@ function draw() {
     if (p.ovDirty || !any) p.drawOverlay();
   }
 }
-function redraw() { for (const p of PLOTS) p.redraw(); }
+function redraw() { for (const p of PLOTS) p.redraw(); paneSoon(); }
 // the map's (the first plot's) hover pick and zoom, as the browser checks call them
 const pick = (mx, my) => U.pick(mx, my);
 const zoomAt = (mx, my, f) => U.zoomAt(mx, my, f);
@@ -241,7 +250,9 @@ async function initUmap() {
     new ResizeObserver(() => P.resize()).observe(P.wrap);
   }
   initSplit();
-  // the two head bars share one height, so the plots below them start level (the second's pickers may wrap)
+  initPane();
+  // the two head bars share one height, so the plots below them start level (the second's pickers may wrap);
+  // the drawer starts below them (--heads)
   const heads = [...document.querySelectorAll('#plots .plot-head')];
   let headRaf = 0;
   const headRO = new ResizeObserver(() => {
@@ -250,11 +261,13 @@ async function initUmap() {
       for (const e of heads) e.style.minHeight = '';
       const shown = heads.filter((e) => e.offsetParent), m = Math.max(0, ...shown.map((e) => e.offsetHeight));
       if (shown.length > 1 && !STACK.matches) for (const e of shown) e.style.minHeight = `${m}px`;
+      // the details drawer opens below the head bars, so the axis pickers and presets stay in reach
+      // (--heads: from the top of the plots' area, the hover strip above them under 1100 px included)
+      $('.umap-body').style.setProperty('--heads', `${$('#plots').offsetTop + m}px`);
     });
   });
   for (const e of document.querySelectorAll('#plots, #plots .pcol, #plots .plot-head')) headRO.observe(e);
   STACK.addEventListener('change', applyLayout);
-  DRAWER.addEventListener('change', syncDrawer);
   try {
     [D.pts, D.meta] = await Promise.all([getJSON('umap_points.json'), getJSON('sprites_meta.json')]);
   } catch (e) {
@@ -278,7 +291,7 @@ async function initUmap() {
   applyLayout();
   D.sheets = D.meta.sheets.map((name) => Object.assign(new Image(), {onload: sheetDone, onerror: sheetDone,
     src: DATA + name}));
-  D.bitmaps = D.sheets.map(() => null);  // decoded copies of the sheets, drawn in their place (sheetDone)
+  D.decoded = D.sheets.map(() => false);  // each sheet decoded ahead of its first use (sheetDone)
   addPresets();
   D.bins = new Int16Array(D.pts.length).fill(-1);  // until a column is coloured
   D.order = Int32Array.from(D.pts, (_, i) => i);
@@ -297,17 +310,21 @@ async function initUmap() {
   }
 }
 
-// A sprite sheet arrived: draw it; once all have, fetch the catalogue columns. Each sheet is also decoded
-// at once (createImageBitmap) and drawn once, 1 px, so that its first use does not fall on the first frame
-// of the thumbnail mosaic: drawing the five 2048 px sheets undecoded made that frame take about 160 ms.
+// A sprite sheet arrived: draw it; once all have, fetch the catalogue columns. Each sheet is decoded at once
+// (img.decode()) and drawn once, 1 px, so that its first use does not fall on the first frame of the thumbnail
+// mosaic: drawing the 2048 px sheets undecoded made that frame take about 160 ms. The sheets are drawn from the
+// <img> elements themselves, never from createImageBitmap copies: in Chrome a GPU-backed ImageBitmap of a sheet
+// could become invalid after the page had been reloaded and another explorer page opened and closed, and the
+// next sprite drawn from it crashed the page's renderer (a null-pointer fault on its main thread; the page
+// stopped answering for good). See README, "Hover window".
 function sheetDone() {
   const k = D.sheets.indexOf(this);
-  if (k >= 0 && this.naturalWidth && window.createImageBitmap) {
-    createImageBitmap(this).then((bm) => {
-      D.bitmaps[k] = bm;
-      U.ctx.drawImage(bm, 0, 0, 1, 1);  // the redraw below paints over it before the frame is shown
+  if (k >= 0 && this.naturalWidth && this.decode) {
+    this.decode().then(() => {
+      D.decoded[k] = true;
+      U.ctx.drawImage(this, 0, 0, 1, 1);  // and uploaded once; the redraw below paints over it before the frame is shown
       redraw();
-    }, () => {});  // without it the sheet is drawn from the image
+    }, () => {});
   }
   redraw();
   if (D.sheets.every((im) => im.complete)) idle(prefetch);
@@ -317,7 +334,7 @@ const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, {time
 function blit(ctx, idx, x, y, size) {  // draw sprite idx from its sheet; false if not loaded yet
   const m = D.meta, k = Math.floor(idx / m.per_sheet), img = D.sheets[k], c = idx % m.per_sheet;
   if (!img || !img.complete || !img.naturalWidth) return false;
-  ctx.drawImage(D.bitmaps[k] || img, (c % m.per_row) * m.tile, Math.floor(c / m.per_row) * m.tile, m.tile, m.tile, x, y, size, size);
+  ctx.drawImage(img, (c % m.per_row) * m.tile, Math.floor(c / m.per_row) * m.tile, m.tile, m.tile, x, y, size, size);
   return true;
 }
 
@@ -398,7 +415,7 @@ function applyPreset(id) {
 function renderPresets() {
   const box = $('#presets');
   box.replaceChildren(...PLOT_PRESETS.filter(presetPair).map((p) => {
-    const cv = h('canvas', {width: 46, height: 26, 'aria-hidden': 'true'});
+    const cv = h('canvas', {width: 42, height: 22, 'aria-hidden': 'true'});
     const b = h('button', {type: 'button', class: 'preset', 'data-preset': p.id, 'aria-pressed': 'false',
       title: `${p.label}`, onclick: () => applyPreset(p.id)}, cv, h('span', {}, p.short));
     const [y, x] = presetPair(p), files = [y, x].map((k) => axisCol(k).file).filter(Boolean);
@@ -408,7 +425,7 @@ function renderPresets() {
   syncAxisControls();
 }
 function presetPreview(cv, p, yk, xk) {
-  const dpr = window.devicePixelRatio || 1, w = 46, hh = 26, c = cv.getContext('2d');
+  const dpr = window.devicePixelRatio || 1, w = 42, hh = 22, c = cv.getContext('2d');
   [cv.width, cv.height] = [w * dpr, hh * dpr];
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const tr = (a, k, flip) => {
@@ -513,16 +530,23 @@ function applyLayout() {
   for (const P of PLOTS) if (P.shown) P.resize();
   if (D.hoverFrom && !D.hoverFrom.shown) setHover(-1, null);
 }
-// Under 1100 px the panel is a drawer over the plots' right side: it opens with an object or a group, and
-// the info button in the toolbar opens it on the help
+// The details card (#panel) is a drawer over the plots' right side at every width (a sheet from below under
+// 700 px): it opens with an object or a group and closes with its x or Esc, so the plots keep the whole width.
+// The help lives apart, in a small box under the Help chip in the toolbar (setHelp).
 function syncDrawer() {
-  const open = DRAWER.matches && D.drawer;
-  $('.umap-body').classList.toggle('drawer-open', open);
-  $('#panel-btn').setAttribute('aria-expanded', String(open));
+  $('.umap-body').classList.toggle('drawer-open', D.drawer);
 }
 function setDrawer(on) {
   D.drawer = on;
   syncDrawer();
+}
+// the Help chip's box: the guidance and "About this map"; closes with its x, Esc or a click elsewhere
+function setHelp(on, focus = false) {
+  const pop = $('#help-pop'), btn = $('#help-btn');
+  if (pop.hidden === !on) return;
+  pop.hidden = !on;
+  btn.setAttribute('aria-expanded', String(on));
+  if (!on && focus) btn.focus();
 }
 // the divider between the two plots: drag it, or use the arrow keys; a double click shares the width evenly
 function initSplit() {
@@ -556,7 +580,9 @@ function bindControls() {
   for (const b of document.querySelectorAll('#view-mode button')) b.addEventListener('click', () => setMode(b.dataset.mode));
   for (const b of document.querySelectorAll('.max-btn')) b.addEventListener('click', () => setLayout(b.dataset.max));
   for (const b of document.querySelectorAll('.both-btn')) b.addEventListener('click', () => setLayout('both'));
-  $('#panel-btn').addEventListener('click', () => setDrawer(!(DRAWER.matches && D.drawer)));
+  $('#help-btn').addEventListener('click', () => setHelp($('#help-pop').hidden));
+  $('#help-close').addEventListener('click', () => setHelp(false, true));
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#help-wrap')) setHelp(false); });
   for (const b of document.querySelectorAll('#drag-tool button')) b.addEventListener('click', () => setTool(b.dataset.tool));
   $('#img-frames').addEventListener('change', (e) => { D.frames = e.target.checked; writeHash(); redraw(); });
   for (const a of ['x', 'y']) {
@@ -581,7 +607,8 @@ function bindControls() {
   $('#group-clear').addEventListener('click', () => setGroup(null));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.target.closest('input, dialog, .picker, .more') || $('#view-umap').hidden) return;
-    if (D.group) setGroup(null); else if (D.sel >= 0) select(-1); else if (D.drawer) setDrawer(false);
+    if (!$('#help-pop').hidden) setHelp(false, true);
+    else if (D.group) setGroup(null); else if (D.sel >= 0) select(-1); else if (D.drawer) setDrawer(false);
   });
 }
 
@@ -592,7 +619,6 @@ function bindPlot(P) {
   cv.addEventListener('wheel', (e) => {
     e.preventDefault();
     P.zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015));
-    hideTip();
   }, {passive: false});
   cv.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
@@ -604,7 +630,7 @@ function bindPlot(P) {
     if (!drag || !P.view) return hoverAt(P, e.offsetX, e.offsetY);
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) <= 4) return;  // still a click
-    if (!drag.moved) { hideTip(); setHover(-1, null); }
+    if (!drag.moved) setHover(-1, null);
     drag.moved = true;
     if (drag.brush) {
       const pt = [e.offsetX, e.offsetY];
@@ -627,56 +653,90 @@ function bindPlot(P) {
     }
     drag = null;
   });
-  cv.addEventListener('pointerleave', () => { if (!drag) { setHover(-1, null); hideTip(); } });
+  cv.addEventListener('pointerleave', () => { if (!drag) setHover(-1, null); });
 }
 
 function hoverAt(P, mx, my) {
   const i = P.pick(mx, my);
   setHover(i, i >= 0 ? P : null);
-  if (i >= 0) showTip(P, i, mx, my); else hideTip();
 }
-// the hovered object is marked on both plots: a ring where it is hovered, a ring and its thumbnail on the other
+// the hovered object: a ring where it is hovered and, on the other plot, the same object drawn larger on top
+// (plot.js popOut); its thumbnail and values in the hover window (renderPane), at most once a frame
 function setHover(i, from) {
   if (D.hover === i && D.hoverFrom === from) return;
   [D.hover, D.hoverFrom] = [i, from];
   for (const P of PLOTS) P.redrawOverlay();
+  paneSoon();
 }
-function hideTip() { $('#tooltip').hidden = true; }
 
-function showTip(P, i, mx, my) {
-  const p = D.pts[i], c = CB.cols.get(CB.drawn), tip = $('#tooltip'), cv = $('canvas', tip), cx = cv.getContext('2d');
-  if (tip.parentElement !== P.wrap) P.wrap.append(tip);
+// ---------- the hover window (#hover-pane): one fixed place beside the plots ----------
+// It shows the object under the pointer on either plot; with none, the selected object; with neither, a quiet
+// note. Its parts are made once (index.html) and only their text and one canvas change, so filling or
+// emptying it never moves anything, and a hover reads no layout: the canvas's size is kept by a
+// ResizeObserver, outside the hover path.
+const HV = {raf: 0, key: '', px: 0};
+const paneSoon = () => { if (!HV.raf) HV.raf = requestAnimationFrame(() => { HV.raf = 0; renderPane(); }); };
+const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+function initPane() {
+  const cv = $('#hv-canvas'), box = $('.hv-img');
+  new ResizeObserver(([e]) => {  // the canvas's backing store: its CSS size times the pixel ratio
+    const s = e.contentBoxSize && e.contentBoxSize[0], w = s ? s.inlineSize : box.clientWidth;
+    const px = Math.max(1, Math.round(w * (window.devicePixelRatio || 1)));
+    if (px === HV.px) return;
+    HV.px = px;
+    cv.width = cv.height = px;
+    HV.key = '';
+    paneSoon();
+  }).observe(box);
+}
+function renderPane() {
+  const pane = $('#hover-pane');
+  if (!pane || !D.pts.length) return;
+  const hov = D.hover >= 0, i = hov ? D.hover : D.sel, from = !hov ? 'sel' : D.hoverFrom ? D.hoverFrom.name : 'card';
+  const c = CB.cols.get(CB.drawn), P = hov && D.hoverFrom ? D.hoverFrom : null;
+  const tiles = !!P && P.gridOn(), axes = V && V.ready && V.available ? ['y', 'x'].map((a) => `${V.ax[a].key}:${V.ax[a].log}`).join() : '';
+  const key = `${i}|${from}|${CB.drawn}|${D.bins.length}|${axes}|${tiles ? P.cells && P.cells.gen : ''}|${HV.px}|${D.decoded.filter(Boolean).length}`;
+  if (key === HV.key) return;
+  HV.key = key;
+  pane.dataset.state = i < 0 ? 'empty' : hov ? 'hover' : 'selected';
+  pane.dataset.src = i < 0 ? '' : from;
+  const cv = $('#hv-canvas'), cx = cv.getContext('2d');
   cx.fillStyle = T.plotDark;
   cx.fillRect(0, 0, cv.width, cv.height);
+  if (i < 0) return;
+  const p = D.pts[i];
   cx.imageSmoothingQuality = 'high';
   blit(cx, p.sprite_idx, 0, 0, cv.width);
+  setText($('.hv-src', pane), {map: 'On the UMAP', plot: 'On the plot', card: 'In the details', sel: 'Selected'}[from]);
+  setText($('.hv-id', pane), p.id);
+  for (const k of pane.querySelectorAll('.hv-keys .key')) {
+    const Q = k.dataset.pal === 'map' ? U : V;
+    k.style.background = Q && D.bins.length ? Q.colorOf(i) : 'transparent';
+  }
   const [value, unit] = c ? valueText(c, column(CB.drawn)[i]) : ['—', ''];
-  const lines = [`VIS ${fmt(p.mag_vis)} · VIS−H ${fmt(p.color_vis_h)}`,
-    `Sérsic n ${p.morph ? `${fmt(p.sersic_n)} ours · ` : ''}${fmt(p.mer_n)} Q1`,
-    `Zoobot featured ${fmt(p.zoobot_featured)}`];
-  if (V.ready && V.available) {  // the second plot's two quantities, whichever plot is hovered
-    for (const a of ['y', 'x']) {
-      const A = V.plane.axes[a];
-      if (A.phys) lines.push(`${P === V ? `${a}: ` : ''}${A.c.label} ${valueText(A.c, axisValues(A.key)[i]).filter(Boolean).join(' ')}`);
-    }
-    if (P === U && V.shown && !V.has(i)) lines.push('Not on the second plot: no value on one of its axes');
+  setText($('.hv-num', pane), value);
+  setText($('.hv-unit', pane), unit || '');
+  setText($('.hv-col', pane), c ? c.label : '');
+  const row = (k, s) => setText($(`[data-row="${k}"]`, pane), s);
+  row('vis', `${fmt(p.mag_vis)} AB mag`);
+  row('vish', `${fmt(p.color_vis_h)} mag`);
+  row('n', p.morph ? `${fmt(p.sersic_n)} ours · ${fmt(p.mer_n)} Q1` : `${fmt(p.mer_n)} Q1`);
+  row('zoo', `featured ${fmt(p.zoobot_featured)}`);
+  for (const a of ['y', 'x']) {
+    const A = axes && V.plane && V.plane.axes[a];
+    setText($(`[data-label="${a}"]`, pane), A ? A.c.label : a);
+    const dd = $(`[data-row="${a}"]`, pane);
+    setText(dd, !A ? '—' : !V.has(i) && !A.phys ? '—' : valueText(A.c, axisValues(A.key)[i]).filter(Boolean).join(' ') || 'no value');
+    dd.title = A ? `${a}: ${A.c.label}` : '';
   }
-  if (P.gridOn()) {  // how many objects the tile stands for
+  row('kind', p.morph ? 'Morphology sample' : p.resolved === false ? 'Point-like control' : 'Galaxy, no fits');
+  let note = p.morph ? 'Click for its fits' : p.resolved === false ? `Click for its ${p.panel ? 'images' : 'details'}` : 'Click for its details';
+  if (tiles) {  // how many objects the tile stands for
     const n = P.cells.cnt[P.cellOf(i)] || 1;
-    lines.push(n > 1 ? `This tile stands for ${n.toLocaleString()} objects; it shows the one nearest its centre`
-      : 'The only object in this tile');
-  }
-  const hint = p.morph ? 'Morphology sample · click for fits'
-    : p.resolved === false ? `Point-like control · click for ${p.panel ? 'images' : 'details'}` : 'Click for details';
-  $('.tt-text', tip).replaceChildren(
-    h('div', {class: 'tt-val'}, h('i', {class: 'key', style: `background:${D.bins[i] < 0 ? NONE() : D.binColors[D.bins[i]]}`}),
-      h('strong', {}, value), unit && h('span', {}, unit)),
-    h('div', {class: 'tt-col muted'}, c ? c.label : ''),
-    ...lines.map((t) => h('div', {class: 'muted'}, t)), h('div', {class: 'tt-hint'}, hint));
-  tip.hidden = false;
-  const tw = tip.offsetWidth, th = tip.offsetHeight;
-  tip.style.left = `${mx + 18 + tw > P.W ? Math.max(4, mx - 18 - tw) : mx + 18}px`;
-  tip.style.top = `${Math.max(6, Math.min(P.H - th - 6, my - th / 2))}px`;
+    note = n > 1 ? `This tile stands for ${n.toLocaleString()} objects; it shows the one nearest its centre` : 'The only object in this tile';
+  } else if (axes && P === U && !V.has(i)) note = 'Not on the plot: no value on one of its axes';
+  else if (!hov) note = 'Hover a point to see it here instead';
+  setText($('.hv-note', pane), note);
 }
 
 // ---------- selections: one object, or a group drawn with the box or lasso ----------
@@ -693,7 +753,8 @@ function select(i) {
   D.sel = i;
   PENDING.sel = false;
   for (const P of PLOTS) P.redrawOverlay();
-  if (i >= 0) openPanel(i); else if (D.group) showGroupPanel(); else { D.panel = 'help'; $('#panel').replaceChildren(U.help); setDrawer(false); }
+  paneSoon();
+  if (i >= 0) openPanel(i); else if (D.group) showGroupPanel(); else { D.panel = 'none'; setDrawer(false); $('#panel').replaceChildren(); }
   writeHash();
 }
 
@@ -761,7 +822,7 @@ function showGroupPanel(limit = 120) {
     return h('button', {type: 'button', class: 'g-thumb', title: `${D.pts[i].id}: open its panel`,
       onclick: () => select(i), onmouseenter: () => setHover(i, null), onmouseleave: () => setHover(-1, null)}, c);
   }));
-  panel.replaceChildren(
+  panel.replaceChildren(...[  // (replaceChildren would write a null as the text "null")
     h('div', {class: 'p-head g-head'}, h('div', {class: 'p-title'}, h('h2', {}, 'Selection'),
       h('div', {class: 'muted small'}, `Drawn with the ${G.kind || 'brush'} ${where}`)),
     h('button', {type: 'button', class: 'ghost close', 'aria-label': 'Clear the selection', title: 'Clear the selection',
@@ -770,16 +831,16 @@ function showGroupPanel(limit = 120) {
       ...f.med.filter((m) => !isUmapKey(m.key)).map((m) => [`median ${m.c.label}`, valueText(m.c, m.m)[0]])]),
     V.available && f.nOn < G.n ? h('p', {class: 'muted small'}, `${nf(G.n - f.nOn)} of them have no value on the`
       + ' second plot\'s axes and are not on it.') : null,
-    strips.some(Boolean) ? h('h3', {}, 'Where the selection lies', h('span', {class: 'muted'}, 'terracotta: selection · grey: all')) : null,
+    strips.some(Boolean) ? h('h3', {}, 'Where the selection lies', h('span', {class: 'muted'}, `${T.accentName}: selection · grey: all`)) : null,
     ...strips.filter(Boolean),
     h('h3', {}, 'Thumbnails', h('span', {class: 'muted'}, shown.length < G.n
       ? `${nf(shown.length)} of ${nf(G.n)}, evenly spaced` : `all ${nf(G.n)}`)),
     grid,
     shown.length < G.n && limit < G.n ? h('button', {type: 'button', class: 'ghost small',
-      onclick: () => showGroupPanel(limit * 3)}, `Show up to ${nf(Math.min(G.n, limit * 3))}`) : null);
+      onclick: () => showGroupPanel(limit * 3)}, `Show up to ${nf(Math.min(G.n, limit * 3))}`) : null].filter(Boolean));
 }
 
-// One quantity's distribution over every object (grey) with an object (a line) or a group (terracotta) on
+// One quantity's distribution over every object (grey) with an object (a line) or a group (the accent) on
 // it: a label, a small histogram over the 1st to 99th percentiles, and the value or median
 const SORTED = new Map();
 function sortedOf(key, log) {
@@ -801,10 +862,10 @@ function distStrip(key, log, {i = -1, mask = null}) {
   const cx = cv.getContext('2d');
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const bw = w / nb, mA = Math.max(...all), mS = Math.max(1, ...sel);
-  cx.fillStyle = T.axisLight;
+  cx.fillStyle = T.hist;
   all.forEach((n, k) => cx.fillRect(k * bw + 0.5, hh - 2 - (hh - 4) * n / mA, bw - 1, (hh - 4) * n / mA));
   if (mask) {
-    cx.fillStyle = T.ring;
+    cx.fillStyle = T.accent;
     cx.globalAlpha = 0.8;
     sel.forEach((n, k) => n && cx.fillRect(k * bw + 1, hh - 2 - (hh - 4) * n / mS, bw - 2, (hh - 4) * n / mS));
   }
@@ -814,7 +875,7 @@ function distStrip(key, log, {i = -1, mask = null}) {
     val = x === x ? valueText(c, axisValues(key)[i]).filter(Boolean).join(' ') : 'no value';
     if (x === x) {
       const px = Math.min(w - 1.5, Math.max(1.5, (x - lo) / (hi - lo || 1) * w));
-      cx.fillStyle = T.ring;
+      cx.fillStyle = T.accent;
       cx.fillRect(px - 1, 0, 2, hh);
     }
   } else {
@@ -1423,7 +1484,7 @@ async function exportCSV() {  // uid,grade,notes,grader,date: one row per graded
 
 // ---------- start ----------
 // meta.json: which export this is; its notes say what the images lack, and "about" (scripts/export_viz.py
-// meta_10k) is shown behind the help panel's "About this map", never on the main view
+// meta_10k) is shown behind "About this map" in the Help box, never on the main view
 const META = {};
 function renderAbout(m) {
   const box = $('#about-map');
@@ -1468,8 +1529,8 @@ getJSON('meta.json').then((m) => {
 }).catch(() => {});
 initUmap();
 initSparkly();
-window.ehiveDebug = {U, V, D, S, CB, CELL, T, PLOT_PRESETS, ground, colourBy, column, draw, fingerprint, observeUrl,
-  skyUrl, explorerUrl, selectById, select, setMode, landing: () => LANDING, renderGroupBar, setAxis, setAxes, setLayout, setTool, setGroup, applyPreset, layoutNow,
+window.ehiveDebug = {U, V, D, S, CB, CELL, T, PLOT_PRESETS, PALETTES, renderPane, ground, colourBy, column, draw, fingerprint, observeUrl,
+  skyUrl, explorerUrl, selectById, select, setMode, setHelp, landing: () => LANDING, renderGroupBar, setAxis, setAxes, setLayout, setTool, setGroup, applyPreset, layoutNow,
   // the map's own, as the checks written for one plot call them
   toX: (x) => U.toX(x), toY: (y) => U.toY(y), mosaic: () => U.mosaic(), gridOn: () => U.gridOn(), grid: () => U.grid(),
   cellAt: (x, y) => U.cellAt(x, y)};  // for browser checks

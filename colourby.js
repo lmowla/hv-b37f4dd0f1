@@ -182,7 +182,7 @@ function quantile(s, p) {  // linear interpolation between order statistics, as 
 function colorize() {
   const c = CB.cols.get(CB.key), v = column(CB.key), n = D.pts.length, bins = new Int16Array(n);
   const L = {key: CB.key, nan: 0, nonpos: 0};
-  let colors, prio;
+  let colors, prio, colorsBy;  // colorsBy: each plot's colours (PALETTES), bin for bin
   if (c.cats) {
     const idx = new Map(c.cats.slice(0, QUAL.length).map((k, j) => [k.value, j]));
     const other = c.cats.length > QUAL.length ? QUAL.length : -1;
@@ -194,6 +194,7 @@ function colorize() {
     L.items = colors.map((col, j) => [col, j === other ? `Other (${c.cats.length - QUAL.length} values)`
       : c.cats[j].label, L.counts[j]]);
     prio = (b) => -L.counts[b];  // the rarer category on top
+    colorsBy = Object.fromEntries(Object.keys(PALETTES).map((n) => [n, colors]));  // one set for both plots
   } else {
     const log = CB.scale === 'log' && positive(CB.key), s = sortedValues(CB.key, log), m = s.length;
     const full = CB.range === 'full' || m < 2;
@@ -208,8 +209,10 @@ function colorize() {
       const half = Math.max(mid - lo, hi - mid);
       [lo, hi] = [mid - half, mid + half];
     }
-    const ramp = mid != null ? (c.reverse ? [...DIV].reverse() : DIV) : SEQ;
-    colors = Array.from({length: NB}, (_, k) => rampColor(ramp, k / (NB - 1)));
+    const rampOf = (pal) => (mid != null ? (c.reverse ? [...pal.div].reverse() : pal.div) : pal.seq);
+    const ramps = Object.fromEntries(Object.values(PALETTES).map((pal) => [pal.name, rampOf(pal)]));
+    colorsBy = Object.fromEntries(Object.entries(ramps).map(([n, r]) => [n, Array.from({length: NB}, (_, k) => rampColor(r, k / (NB - 1)))]));
+    colors = colorsBy.map;
     for (let i = 0; i < n; i++) {
       const x = log ? (v[i] > 0 ? Math.log10(v[i]) : NaN) : v[i];
       if (x !== x) { bins[i] = -1; continue; }
@@ -221,11 +224,12 @@ function colorize() {
     const floor = !log && c.floor != null ? c.floor : null;
     let nFloor = 0;
     if (floor != null) for (let i = 0; i < n; i++) nFloor += v[i] <= floor;
-    Object.assign(L, {log, lo, hi, mid, ramp, clipLo: s[0] < lo || (nFloor > 0 && lo <= floor),
+    Object.assign(L, {log, lo, hi, mid, ramps, clipLo: s[0] < lo || (nFloor > 0 && lo <= floor),
       clipHi: s[m - 1] > hi, floor: nFloor ? floor : null, nFloor});
     if (nFloor) {
       const t = Math.min(1, Math.max(0, (floor - lo) / (hi - lo)));
-      L.floorColor = colors[Math.round((c.flip ? 1 - t : t) * (NB - 1))];
+      const b = Math.round((c.flip ? 1 - t : t) * (NB - 1));
+      L.floorColors = Object.values(colorsBy).map((cs) => cs[b]);
     }
     // strongest departures (diverging) or highest values (sequential) on top
     prio = mid != null ? (b) => Math.abs(b - (NB - 1) / 2) : (b) => b;
@@ -238,7 +242,7 @@ function colorize() {
   const order = new Int32Array(n);
   let k = 0;
   for (const b of [-1, ...binOrder]) for (const i of buckets[b + 1]) order[k++] = i;
-  Object.assign(D, {bins, binColors: colors, order});
+  Object.assign(D, {bins, binColors: colors, binColorsBy: colorsBy, order});
   CB.drawn = CB.key;
   CB.legend = L;
   renderLegend();
@@ -253,20 +257,37 @@ function legendMessage(c, msg) {
   $('#legend').replaceChildren(legendTitle(c, false), h('span', {class: 'muted'}, msg));
 }
 
+// The legend: the column's name, its categories (one set for both plots), the objects with no value and a
+// note in the row under the toolbar; a continuous scale's colour bar, in each plot's own ramp, with its tick
+// values in the plot's head (#legend-map, #legend-plot)
 function renderLegend() {
   const c = CB.cols.get(CB.drawn), L = CB.legend, el = $('#legend');
   const item = (color, label, n, cls = 'dot') => h('span', {class: 'lg-item'},
     h('i', {class: cls, style: `background:${color}`}), label, h('span', {class: 'muted'}, n.toLocaleString()));
   const parts = [legendTitle(c, L.log)];
-  if (c.cats) parts.push(...L.items.map(([color, label, n]) => item(color, label, n)));
-  else {
-    const inv = (x) => (L.log ? 10 ** x : x), mid = L.mid ?? (L.lo + L.hi) / 2;
-    const ticks = [`${L.clipLo ? '≤ ' : ''}${fmtSig(inv(L.lo), 3)}`, fmtSig(inv(mid), 3),
-      `${L.clipHi ? '≥ ' : ''}${fmtSig(inv(L.hi), 3)}`];
-    const ends = c.ends || (L.mid != null && c.group === 'Colours' ? ['bluer', 'redder'] : null);
+  const inv = (x) => (L.log ? 10 ** x : x);
+  const ticks = c.cats ? null : [`${L.clipLo ? '≤ ' : ''}${fmtSig(inv(L.lo), 3)}`, fmtSig(inv(L.mid ?? (L.lo + L.hi) / 2), 3),
+    `${L.clipHi ? '≥ ' : ''}${fmtSig(inv(L.hi), 3)}`];
+  const ends = c.cats ? null : c.ends || (L.mid != null && c.group === 'Colours' ? ['bluer', 'redder'] : null);
+  for (const n of Object.keys(PALETTES)) {  // each plot's own bar, in its head: low value, the ramp, high value
+    const box = $(`#legend-${n}`);
+    if (!box) continue;
+    box.hidden = !!c.cats;
+    if (c.cats) { box.replaceChildren(); continue; }
     // flipped (magnitudes: brighter is lighter) the bar runs light to dark, still low to high values
-    parts.push(scaleLegend(c.flip ? [...L.ramp].reverse() : L.ramp, ticks, ends));
-    if (L.nFloor) parts.push(item(L.floorColor, `${c.floor_label || 'At the floor'} (≤ ${fmtSig(L.floor, 3)})`, L.nFloor));
+    const stops = c.flip ? [...L.ramps[n]].reverse() : L.ramps[n];
+    box.replaceChildren(h('span', {class: 'pl-tick'}, ends ? ends[0] : ticks[0]),
+      h('span', {class: 'lg-bar', style: `background:linear-gradient(to right, ${stops.join(', ')})`}),
+      h('span', {class: 'pl-tick'}, ends ? ends[1] : ticks[2]));
+    box.title = `${c.label}: ${ticks.join(' · ')}${L.log ? ' (log scale)' : ''}, in this plot's colours`;
+  }
+  // the values, once, beside the column's name (the bars in the plots' heads)
+  if (!c.cats) parts.push(h('span', {class: 'lg-ticks lg-values'}, ticks.map((s) => h('span', {}, s))),
+    ends && h('span', {class: 'lg-ends muted'}, ends.map((s) => h('span', {class: 'lg-end'}, s))));
+  if (c.cats) parts.push(...L.items.map(([color, label, n]) => item(color, label, n)));
+  else if (L.nFloor) {
+    parts.push(h('span', {class: 'lg-item'}, h('span', {class: 'lg-dots', title: 'On the UMAP and on the plot'}, L.floorColors.map((col) => h('i', {class: 'dot', style: `background:${col}`}))),
+      `${c.floor_label || 'At the floor'} (≤ ${fmtSig(L.floor, 3)})`, h('span', {class: 'muted'}, L.nFloor.toLocaleString())));
   }
   const none = L.nan + L.nonpos;
   if (none) {
@@ -274,9 +295,8 @@ function renderLegend() {
       'dot none'));
   }
   if (c.note) parts.push(h('span', {class: 'lg-note muted', title: c.note}, c.note));
-  el.replaceChildren(...parts);
-  el.title = c.cats ? '' : CB.range === 'full' ? 'Colours span every value.'
-    : 'Colours span the 1st–99th percentile; values beyond take the end colours.';
+  el.replaceChildren(...parts.filter(Boolean));
+  el.title = c.cats ? 'The same category colours on both plots.' : 'Each plot shows the scale in its own colours, in its head.';
 }
 
 // ---------- the colour-by picker: a searchable, grouped listbox ----------

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="explorer theme-dark">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e-hive · Euclid test viewer</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=0649196db8">
 </head>
 <body>
 <header class="top">
@@ -63,7 +63,38 @@
         <button type="button" data-tool="lasso" aria-pressed="false" data-icon="lasso" title="Draw round a group of objects to select it; it is highlighted on both plots" aria-label="Lasso select"></button>
       </div>
       <span class="spacer"></span>
-      <button type="button" id="panel-btn" class="ghost panel-btn" aria-expanded="false" aria-controls="panel" data-icon="info" title="How to use the two plots" aria-label="Show the help panel"></button>
+      <div class="help-wrap" id="help-wrap">
+        <button type="button" id="help-btn" class="help-chip" aria-expanded="false" aria-controls="help-pop" data-icon="info"
+          title="How to use the two plots, and about this map">Help</button>
+        <div id="help-pop" class="help-pop" role="dialog" aria-labelledby="help-title" hidden>
+          <div class="hp-head"><h2 id="help-title">Explore the manifold</h2>
+            <button type="button" id="help-close" class="ghost close" aria-label="Close the help" title="Close (Esc)">&times;</button></div>
+          <div id="panel-help">
+            <p><span class="help-two">Two linked views of the same objects. Left, the UMAP: each</span><span class="help-one" hidden>The UMAP: each</span>
+              point is a galaxy or a point-like control, placed by a UMAP of its four-band Euclid stamps (VIS, Y, J, H), so
+              similar-looking objects land close together.<span class="help-two"> Right, any two catalogue columns (stellar mass
+              against photo-z to start). Each plot has its own colours, its scale in its head.</span></p>
+            <ul class="help">
+              <li>Hover a point: its colour thumbnail (R = H, G = Y + J, B = VIS) and values show in the hover window at the
+                right<span class="help-two">, and the same object pops out on the other plot</span>.</li>
+              <li>Click a point for its details, in a card over the plots<span class="help-two">; it stays marked on both</span>.</li>
+              <li><em>Shift</em>-drag, or the box or lasso tool, selects a group<span class="help-two">, marked on both plots</span>;
+                its thumbnails and medians open in the card.</li>
+              <li class="help-two">The <em>y</em> and <em>x</em> buttons (type to search) or a preset change the right-hand plot;
+                <em>log</em> and the arrows set scale and direction. Drag the line between the plots, or expand one with its corner button.</li>
+              <li>Colour <span class="help-two">both plots</span><span class="help-one" hidden>the map</span> by any column: open
+                <em>Colour</em> and type, for example &ldquo;stellar mass&rdquo;, &ldquo;sersic&rdquo; or &ldquo;zoobot&rdquo;.</li>
+              <li>Zoom in and the points turn into thumbnails; <em>Images</em> tiles the plots with them.</li>
+              <li>Objects in the morphology sample (<span id="n-morph">&mdash;</span>) show our S&eacute;rsic fits (AstroPhot) and
+                non-parametric statistics against Euclid Q1.</li>
+            </ul>
+            <details id="about-map" class="about-map" hidden>
+              <summary>About this map</summary>
+              <div id="about-body" class="muted"></div>
+            </details>
+          </div>
+        </div>
+      </div>
       <div class="btn-group" role="group" aria-label="Zoom">
         <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
         <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
@@ -72,7 +103,7 @@
     </div>
     <div class="toolbar sub legend-row"><div id="legend" class="legend" aria-live="polite"></div>
       <div id="group-bar" class="group-bar" role="status" hidden><i class="dot" aria-hidden="true"></i><span id="group-text"></span>
-        <button type="button" id="group-thumbs" class="ghost small" data-icon="tiles" title="The selection's thumbnails and medians, in the side panel">Thumbnails</button>
+        <button type="button" id="group-thumbs" class="ghost small" data-icon="tiles" title="The selection's thumbnails and medians, in the details card">Thumbnails</button>
         <button type="button" id="group-clear" class="ghost small close-x" aria-label="Clear the selection" title="Clear the selection (Esc)">&times;</button>
       </div></div>
     <div class="umap-body">
@@ -80,15 +111,12 @@
         <section class="pcol" id="col-map" aria-label="UMAP">
           <div class="plot-head">
             <div class="ph-row"><span class="ph-title">UMAP</span><span class="muted small ph-sub">objects placed by how alike their images look</span>
-              <span class="spacer"></span><span id="umap-status" class="muted small"></span></div>
+              <span class="spacer"></span><span id="umap-status" class="muted small"></span>
+              <span id="legend-map" class="plot-legend" hidden></span></div>
           </div>
           <div class="plot-wrap" id="wrap-map">
             <canvas id="plot" class="base" role="img" aria-label="UMAP of the patch: each point is a galaxy or a point-like control object, placed by the similarity of its image stamps."></canvas>
             <canvas class="over" aria-hidden="true"></canvas>
-            <div id="tooltip" class="tooltip" hidden>
-              <canvas width="128" height="128" aria-hidden="true"></canvas>
-              <div class="tt-text"></div>
-            </div>
             <div id="umap-empty" class="empty" hidden></div>
             <p class="hint">Drag to pan · scroll to zoom · shift-drag to select · click for details</p>
             <button type="button" class="max-btn" data-max="map" data-icon="expand" title="Give the UMAP the whole width" aria-label="Expand the UMAP to the whole width"></button>
@@ -116,7 +144,8 @@
               </div>
               <button type="button" id="ax-swap" class="ax-swap" title="Swap x and y" aria-label="Swap x and y" data-icon="swap"></button>
             </div>
-            <div class="presets" id="presets" role="group" aria-label="Preset plots"></div>
+            <div class="ph-row"><div class="presets" id="presets" role="group" aria-label="Preset plots"></div>
+              <span class="spacer"></span><span id="legend-plot" class="plot-legend" hidden></span></div>
           </div>
           <div class="plot-wrap" id="wrap-plot">
             <canvas id="plot2" class="base" role="img" aria-label="Plot of two catalogue columns, linked to the UMAP: hover or select an object on either and it is marked on both."></canvas>
@@ -128,34 +157,31 @@
           </div>
         </section>
       </div>
-      <aside id="panel" class="panel" aria-label="Object details" aria-live="polite">
-        <div id="panel-help">
-          <h2>Explore the manifold</h2>
-          <p><span class="help-two">Two linked views of the same objects. On the left, the UMAP: each</span><span class="help-one" hidden>The UMAP: each</span> point is a galaxy or a point-like
-            control object, placed by a UMAP of its four-band Euclid image stamps (VIS, Y, J, H), so similar-looking
-            objects land close together.<span class="help-two"> On the right, any two catalogue columns, starting with stellar mass
-            against photometric redshift (or, without those, size against S&eacute;rsic index).</span></p>
-          <ul class="help">
-            <li>Hover a point to see its colour thumbnail (R = H, G = Y + J, B = VIS)<span class="help-two">; the same object lights up on the
-              other plot, with its thumbnail</span>.</li>
-            <li>Click a point for its details<span class="help-two">: it stays marked on both plots</span>.</li>
-            <li>Hold <em>Shift</em> and drag, or pick the box or lasso tool, to select a group<span class="help-two">: it stands out on both
-              plots</span>, and its thumbnails and medians open here.</li>
-            <li class="help-two">Change the right-hand plot with its <em>y</em> and <em>x</em> buttons (type to search any column) or a
-              preset under them; <em>log</em> and the arrows change the scale and direction. Drag the line between
-              the plots to give one more room, or expand one with the corner button.</li>
-            <li>Colour <span class="help-two">both plots</span><span class="help-one" hidden>the map</span> by any column: open <em>Colour</em> and type, for example &ldquo;stellar mass&rdquo;,
-              &ldquo;sersic&rdquo; or &ldquo;zoobot&rdquo;.</li>
-            <li>Zoom in (scroll, or +) and the points turn into thumbnails; <em>Images</em> tiles the plots with them.</li>
-            <li>Objects in the morphology sample (<span id="n-morph">&mdash;</span>) show our S&eacute;rsic fits
-              (AstroPhot) and non-parametric statistics against Euclid Q1.</li>
-          </ul>
-          <details id="about-map" class="about-map" hidden>
-            <summary>About this map</summary>
-            <div id="about-body" class="muted"></div>
-          </details>
+      <!-- the hover window: one fixed place for the object under the pointer on either plot (else the selected
+           one); its rows keep their places, so it never changes size as it fills or empties -->
+      <aside id="side" class="side" aria-label="The object under the pointer">
+        <div id="hover-pane" class="hover-pane" data-state="empty">
+          <div class="hv-img"><canvas id="hv-canvas" aria-hidden="true"></canvas>
+            <p class="hv-empty">Hover a point on either plot to see it here</p></div>
+          <div class="hv-body">
+            <div class="hv-head"><span class="hv-src"></span><span class="hv-id mono"></span></div>
+            <div class="hv-val"><span class="hv-keys" title="Its colour on the UMAP and on the plot"><i class="key" data-pal="map"></i><i class="key" data-pal="plot"></i></span>
+              <strong class="hv-num">&mdash;</strong><span class="hv-unit muted"></span></div>
+            <div class="hv-col muted"></div>
+            <dl class="hv-rows">
+              <div><dt>VIS</dt><dd data-row="vis"></dd></div>
+              <div><dt>VIS &minus; H</dt><dd data-row="vish"></dd></div>
+              <div><dt>S&eacute;rsic n</dt><dd data-row="n"></dd></div>
+              <div><dt>Zoobot</dt><dd data-row="zoo"></dd></div>
+              <div><dt data-label="y">y</dt><dd data-row="y"></dd></div>
+              <div><dt data-label="x">x</dt><dd data-row="x"></dd></div>
+              <div><dt>Sample</dt><dd data-row="kind"></dd></div>
+            </dl>
+            <p class="hv-note muted"></p>
+          </div>
         </div>
       </aside>
+      <aside id="panel" class="panel" aria-label="Details" aria-live="polite"></aside>
     </div>
   </section>
 
@@ -223,9 +249,9 @@
   </div>
   <div id="cand-body"></div>
 </dialog>
-<script src="links.js"></script>
-<script src="colourby.js"></script>
-<script src="plot.js"></script>
-<script src="app.js"></script>
+<script src="links.js?v=5a449799e6"></script>
+<script src="colourby.js?v=e1a55ef5d7"></script>
+<script src="plot.js?v=f775f74798"></script>
+<script src="app.js?v=f9ed43b150"></script>
 </body>
 </html>

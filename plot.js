@@ -5,8 +5,10 @@
    fmtSig, quantile, column, ...) it uses only inside functions.
 
    Each plot has two canvases: the base (ground, grid lines, points or thumbnails, axes) and, above it, an
-   overlay (hover and selection marks, the linked highlight, a brush being drawn). The overlay is cheap to
-   redraw, so hovering never repaints the 10,000 points of either plot. */
+   overlay (hover and selection marks, the linked pop-out, a brush being drawn). The overlay is cheap to
+   redraw, so hovering never repaints the 10,000 points of either plot. Each plot draws in its own palette
+   (PALETTES[name]: its colour ramps and accent); the marks of a hovered or selected object are one shared
+   off-white ring on both, so it reads as the same object. */
 
 // ---------- columns as axes ----------
 const UMAP_AXIS = {'u:x': 'UMAP 1', 'u:y': 'UMAP 2'};
@@ -30,7 +32,7 @@ const GUT = {L: 50, B: 30, T: 14};
 const FADE = 0.16;  // alpha of the objects outside a group, while a group is selected
 
 // the state every plot shows: read through each plot, so a plot reads like the single plot it once was
-const SHARED = ['pts', 'UX', 'UY', 'sheets', 'bitmaps', 'meta', 'bins', 'binColors', 'order', 'mode', 'frames',
+const SHARED = ['pts', 'UX', 'UY', 'sheets', 'decoded', 'meta', 'bins', 'binColors', 'binColorsBy', 'order', 'mode', 'frames',
   'hover', 'sel', 'nMorph', 'group'];
 
 function makePlot({name, wrap, umap = false}) {
@@ -53,7 +55,11 @@ function makePlot({name, wrap, umap = false}) {
   const mosaic = () => !!P.view && sheetsIn() && (D.mode === 'images' ? thumbPx() >= CELL : thumbPx() >= MOSAIC_PX);
   const dotR = () => Math.min(5, Math.max(2.5, 2.5 * (P.view.s / P.fitS) ** 0.3));
   const ground = () => (D.mode === 'images' ? T.plotDark : T.plotLight);
-  Object.assign(P, {toX, toY, has, thumbPx, gridOn, mosaic, ground});
+  // this plot's colour for each colour bin (its own ramp; the categories are shared), and its accent
+  const colors = () => (D.binColorsBy && D.binColorsBy[name]) || D.binColors;
+  const pal = () => PALETTES[name] || {accent: T.ring};
+  const colorOf = (i) => (D.bins[i] < 0 ? (D.mode === 'images' ? T.noneDark : T.noneLight) : colors()[D.bins[i]]);
+  Object.assign(P, {toX, toY, has, thumbPx, gridOn, mosaic, ground, colors, colorOf, pal});
 
   // ---------- the plane: two axes, the UMAP's or any numeric column's ----------
   P.setPlane = function setPlane() {  // the objects' places on the plane of P.ax; refits the view
@@ -243,8 +249,7 @@ function makePlot({name, wrap, umap = false}) {
     ctx.fillRect(0, 0, W, H);
     if (!P.view || !P.plane) return;
     const tiles = gridOn(), mos = !tiles && mosaic(), t = Math.min(thumbPx(), MAX_THUMB_PX), r = dotR();
-    const none = D.mode === 'images' ? T.noneDark : T.noneLight;
-    const color = (i) => (D.bins[i] < 0 ? none : D.binColors[D.bins[i]]);
+    const color = colorOf;
     const G = D.group && D.group.mask, out = (i) => G && !G[i];
     P.ticks = axisTicksOn();
     drawGridLines();
@@ -287,7 +292,7 @@ function makePlot({name, wrap, umap = false}) {
       ctx.strokeStyle = ground();  // a halo of the ground between overlapping dots
       if (G) {  // a group: every other object a small faded dot of one colour, beneath it
         ctx.beginPath();
-        ctx.fillStyle = none;
+        ctx.fillStyle = D.mode === 'images' ? T.fadeDark : T.fadeLight;
         const rr = r * 0.7;
         for (const i of D.order) {
           if (G[i]) continue;
@@ -329,7 +334,7 @@ function makePlot({name, wrap, umap = false}) {
     if (!P.view || !P.plane) return;
     const dark = D.mode === 'images', ring = dark ? T.ringDark : T.ring;
     const tiles = gridOn(), mos = !tiles && mosaic(), t = Math.min(thumbPx(), MAX_THUMB_PX), r = dotR();
-    const halo = dark ? T.plotDark : T.surface;
+    const halo = ground();  // the plot's own ground
     const stroke = (w, path) => {  // a ring in the accent over a halo of the ground, so it reads on any colour
       for (const [col, lw] of [[halo, w + 3], [ring, w]]) {
         c.strokeStyle = col;
@@ -362,9 +367,12 @@ function makePlot({name, wrap, umap = false}) {
       return true;
     };
     if (D.sel >= 0 && !mark(D.sel, 2.5, true) && has(D.sel)) edgeArrow(c, D.sel, ring);
-    const linked = D.hover >= 0 && D.hoverFrom && D.hoverFrom !== P;
-    if (D.hover >= 0 && D.hover !== D.sel) mark(D.hover, linked ? 2 : 1.5, false);
-    if (linked && has(D.hover)) linkCard(c, D.hover);
+    // the hovered object: a ring where the pointer is; on the other plot it pops out (popOut), drawn larger
+    // on top with the same ring, or an arrow on the edge when it lies outside the view
+    const linked = D.hover >= 0 && D.hoverFrom !== P;  // (from a thumbnail in the details: both plots)
+    if (linked && has(D.hover)) {
+      if (!popOut(c, D.hover, stroke, {tiles, mos, t, r})) edgeArrow(c, D.hover, ring);
+    } else if (D.hover >= 0 && D.hover !== D.sel) mark(D.hover, 1.5, false);
     if (P.brush) drawBrush(c, P.brush);
   };
 
@@ -386,36 +394,49 @@ function makePlot({name, wrap, umap = false}) {
     c.restore();
   }
 
-  // the linked highlight: the object's thumbnail in a small card beside it, joined by a short leader
-  function linkCard(c, i) {
-    const x = toX(P.X[i]), y = toY(P.Y[i]), S = 72, pad = 4;
-    if (x < 0 || y < 0 || x > P.W || y > P.H) return;
-    let bx = x + 16, by = y - S - 16;
-    if (bx + S + 2 * pad > P.W - 4) bx = x - 16 - S - 2 * pad;
-    if (by < 4) by = y + 16;
+  // the linked pop-out: the object hovered on the other plot, drawn again on top and larger (a dot in this
+  // plot's colour for it, or its thumbnail in a mosaic or a tile), ringed in the shared off-white over a halo
+  // of the ground; false if it is outside the view. No card or leader: the side window shows its details.
+  function popOut(c, i, stroke, {tiles, mos, t, r}) {
+    const x = toX(P.X[i]), y = toY(P.Y[i]);
+    if (!(x >= 0 && y >= 0 && x <= P.W && y <= P.H)) return false;
     c.save();
-    c.strokeStyle = D.mode === 'images' ? T.ringDark : T.ring;
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(x, y);
-    c.lineTo(bx + (bx > x ? 0 : S + 2 * pad), by + (by < y ? S + 2 * pad : 0));
-    c.stroke();
-    c.shadowColor = 'rgba(46, 41, 37, 0.18)';
-    c.shadowBlur = 10;
-    c.fillStyle = T.surface;
-    c.fillRect(bx, by, S + 2 * pad, S + 2 * pad);
-    c.shadowBlur = 0;
-    c.fillStyle = T.plotDark;
-    c.fillRect(bx + pad, by + pad, S, S);
-    c.imageSmoothingQuality = 'high';
-    blit(c, D.pts[i].sprite_idx, bx + pad, by + pad, S);
+    if (tiles || mos) {  // its thumbnail, half as large again as a tile (or a mosaic thumbnail), centred on it
+      let cx = x, cy = y, s = Math.max(48, Math.round(1.6 * (mos ? t : CELL - 2)));
+      if (tiles) {
+        const g = P.grid(), k = P.cellOf(i), [bx, by] = gridOrigin();
+        if (k >= 0) [cx, cy] = [bx + (g.gx[k] + 0.5) * CELL, by - (g.gy[k] + 0.5) * CELL];
+      }
+      s = Math.min(s, 2 * MAX_THUMB_PX);
+      const x0 = Math.round(cx - s / 2), y0 = Math.round(cy - s / 2);
+      c.fillStyle = ground();
+      c.fillRect(x0 - 3, y0 - 3, s + 6, s + 6);
+      c.fillStyle = T.plotDark;
+      c.fillRect(x0, y0, s, s);
+      c.imageSmoothingQuality = 'high';
+      blit(c, D.pts[i].sprite_idx, x0, y0, s);
+      stroke(2.5, () => c.rect(x0 - 1.5, y0 - 1.5, s + 3, s + 3));
+    } else {  // a dot two and a half times the size, in its colour, ringed
+      const R = Math.max(7, 2.5 * r);
+      c.fillStyle = ground();
+      c.beginPath();
+      c.arc(x, y, R + 2, 0, 2 * Math.PI);
+      c.fill();
+      c.fillStyle = colorOf(i);
+      c.beginPath();
+      c.arc(x, y, R, 0, 2 * Math.PI);
+      c.fill();
+      stroke(2.5, () => c.arc(x, y, R + 4, 0, 2 * Math.PI));
+    }
     c.restore();
+    return true;
   }
 
   function drawBrush(c, b) {
     c.save();
-    c.fillStyle = 'rgba(196, 87, 61, 0.08)';
-    c.strokeStyle = T.ring;
+    c.fillStyle = pal().accent;  // this plot's accent, faintly, inside the brush
+    c.strokeStyle = c.fillStyle;
+    c.globalAlpha = 0.1;
     c.lineWidth = 1.25;
     c.setLineDash([5, 4]);
     c.beginPath();
@@ -427,6 +448,7 @@ function makePlot({name, wrap, umap = false}) {
       c.closePath();
     }
     c.fill();
+    c.globalAlpha = 1;
     c.stroke();
     c.restore();
   }

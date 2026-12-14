@@ -1,11 +1,18 @@
-/* e-hive viewer. A light, quiet page around a plot whose ground is light for the
-   points and a warm dark for the images. The palette is the planner's (observe.html):
-   cream page, off-white surfaces, greige lines, ink text, terracotta accent, sage and
-   ochre for good and warn. Sequential and diverging scales match the report figures.
+/* e-hive viewer: the explorer (index.html) and the sky map (sky.html) share this sheet.
 
-   Shared design values: swap the palette here, in one place. app.js reads the
-   --plot-*, --none-*, --accent-ring* and --scale-* values for the canvas and the
-   colour-by scales. Contrast ratios in the comments are WCAG, text >= 4.5:1. */
+   Two palettes, each a set of the custom properties below; nothing else in the sheet names a colour:
+   - light (:root): a quiet cream page, off-white surfaces, greige lines, ink text, terracotta accent, sage
+     and ochre for good and warn, the planner's palette (observe.html). The plot's ground is light for the
+     points and a warm dark for the images. The sky map uses it.
+   - dark (:root.theme-dark, set on the explorer's <html>): near-black blue-black page, matte slate
+     surfaces, low-contrast hairlines, off-white text, a coral-peach accent; each of the two plots has its own
+     colour scales and accent (--map-*, --plot-*). Both plot grounds are dark.
+   To switch a page, add or drop the theme-dark class on its <html>; the reports keep their own light style.
+
+   app.js reads the --plot-*, --none-*, --accent-ring*, --scale-*, --map-* and --shadow-rgb values for the canvas
+   and the colour-by scales, so a palette changes in one place. The -light / -dark suffixes of the
+   --plot-* values name the Points and the Images ground (light and dark in the light palette; both dark
+   in the dark one). Contrast ratios in the comments are WCAG, text >= 4.5:1. */
 :root {
   color-scheme: light;
   /* type and spacing */
@@ -47,6 +54,8 @@
   --plot-grid-dark: #302c29;
   --none-light: #d8d0c0;      /* objects with no value */
   --none-dark: #3f3a36;
+  --plot-fade-light: #d8d0c0; /* the objects outside a selected group */
+  --plot-fade-dark: #3f3a36;
   /* colour-by scales, low to high. Sequential: light cream-yellow, ochre, terracotta, deep plum (lightness
      falls steadily, low = light, high = dark). Against --plot-light the contrast of the stops runs 1.1 to 12.9:1
      and against --plot-dark 1.2 to 13.9:1: each end is quiet on the ground it resembles. Diverging: deep teal,
@@ -55,6 +64,96 @@
   --scale-div: #1d4f4a, #3f8576, #8fc0a4, #f4efe6, #e3a27e, #c4573d, #7e2a22;
   --scale-qual: #c4573d, #5fa583, #c2922b;   /* the first three of the report palette; the rest fold into other */
   --scale-other: #b9a88c;
+  /* the rest of the palette: shadows, veils under labels on the plot, the primary button, small fills */
+  --shadow-rgb: 46, 41, 37;   /* shadows and the dialog backdrop, as rgba(var(--shadow-rgb), alpha) */
+  --veil-light: rgba(251, 249, 244, 0.85);  /* behind labels and buttons on the Points ground */
+  --veil-dark: rgba(36, 33, 31, 0.8);       /* on the Images ground */
+  --veil-line-dark: rgba(255, 255, 255, 0.18);
+  --primary-bg: var(--ink);   /* the primary button and a pressed grade */
+  --primary-hover: #4a423b;
+  --on-primary: #fff;
+  --tag-bg: #dfe9e3;
+  --plot-hist: #d8d0c0;       /* the distribution strips' bars of all objects */
+  --accent-name: "terracotta";  /* how the panel's strips name the accent */
+}
+
+/* The dark palette (the explorer). Each of the two plots has its own palette, taken from two four-colour
+   swatches: the UMAP map (left) deep indigo, violet-indigo, magenta-plum and coral; the plot of two columns
+   (right) dark navy, muted plum-grey, brick and warm orange. The page around them is a neutral blue-black with
+   off-white text and one soft coral-peach accent that sits between the two. A hovered or selected object is
+   marked on both plots in one shared off-white ring, so it reads as the same object on either palette.
+   Text contrast (WCAG): --ink 14.9:1 on --bg, 13.7:1 on --surface; --ink-2 7.3:1 on --bg, 6.7:1 on
+   --surface, 5.8:1 on --wash; --accent-text 9.5:1 on --bg; the plot accents 7.8 and 8.3:1 on --bg. */
+:root.theme-dark {
+  color-scheme: dark;
+  --bg: #121419;              /* page: blue-black */
+  --surface: #1a1d24;         /* drawer, popovers, dialogs, table rows, the hover window: matte slate */
+  --wash: #242833;            /* hover and quiet fills */
+  --line: #2a2e38;            /* hairlines, low contrast */
+  --line-strong: #3a3f4c;     /* input outlines */
+  --ink: #ece7dc;             /* text: off-white, warm */
+  --ink-2: #a4a1ad;           /* secondary text: muted lavender-grey */
+  --accent: #f0a48e;          /* coral-peach: the active tab and toggle, focus, links (between the two palettes) */
+  --accent-text: #f2a990;
+  --accent-ring: #f5efe6;     /* the shared mark of a hovered or selected object on both plots: off-white,
+                                 over a halo of the ground; 16.7:1 on the ground */
+  --accent-ring-dark: #f5efe6;
+  --good: #5fb0a0;            /* teal-green */
+  --good-text: #7cc4b6;
+  --warn: #d9a05b;
+  --warn-text: #e3b37a;
+  --bad: #e0708a;
+  --teal: #5fa9b5;
+  --teal-soft: #3d6f78;
+  /* both grounds dark: the points and the images (thumbnails keep their own black) */
+  --plot-light: #0e1014;
+  --plot-dark: #0e1014;
+  --plot-ink-light: #9d9aa6;  /* ticks and notes: 6.9:1 on the ground */
+  --plot-ink-dark: #9d9aa6;
+  --plot-axis-light: #363a47;
+  --plot-axis-dark: #363a47;
+  --plot-grid-light: #1a1d24;
+  --plot-grid-dark: #1a1d24;
+  --none-light: #4d505c;      /* objects with no value: a muted grey, 2.4:1 on the ground */
+  --none-dark: #4d505c;
+  --plot-fade-light: #30333d; /* the objects outside a selected group: quieter than no value, 1.5:1 */
+  --plot-fade-dark: #30333d;
+  /* Each plot's colour scales, low to high, built from its four swatch colours set at even steps of CIE
+     lightness (L* 28, 37, 46, 55, 64, 77, 91) and run on past the lightest swatch to a pale end, so that
+     high values are the brightest and drawn on top. The darkest swatch (the map's indigo, the plot's navy,
+     both near the ground at 1.4 and 1.2:1) is lifted to L* 28 (1.9 and 1.8:1), so the lowest values stay
+     visible. Monotonic in lightness, so each reads in order in grey and with any colour vision.
+     Map (sequential): lifted indigo, violet-indigo, magenta-plum, rose, coral, salmon, pale peach.
+     Plot (sequential): lifted navy, plum-grey, brick, terracotta, warm orange, apricot, pale cream.
+     Diverging, per plot: a pale end of a cool arm (the map: lavender from its indigo; the plot: blue-grey
+     from its navy), a dim middle (1.8:1 on the ground) and the warm arm of the plot's own swatch to a pale
+     end; the two arms match in lightness (L* 80, 58, 38, 27). */
+  --map-seq: #3f397d, #5b4b96, #a9498e, #d55b79, #ed7973, #f9ab92, #ffdfcb;
+  --map-div: #c9c0f6, #8a7fe1, #574da8, #433d4d, #933479, #de6380, #f8b7a4;
+  --map-accent: #a99ff0;      /* lavender from the indigo: the map's own chips, head and buttons; 7.8:1 on --bg */
+  --map-tint: #1a1a2b;        /* the map's head bar */
+  --plot-seq: #373c69, #6b4a63, #a1544c, #c6654f, #e68055, #faad74, #fce2be;
+  --plot-div: #bec5e9, #7d89be, #505689, #463e40, #8e433c, #d56f47, #f6bb83;
+  --plot-accent: #ef9a66;     /* warm orange: the plot's chips, head and buttons; 8.3:1 on --bg */
+  --plot-tint: #201a1c;       /* the plot's head bar */
+  /* Categories: one set for both plots, so a category keeps its colour across them: orange (the plot's),
+     lavender and magenta (the map's); Other a pale grey; none grey. Smallest distance between any two in a
+     Machado (2009) simulation of protan-, deuter- and tritanopia: 18 dE76. */
+  --scale-qual: #ec8559, #9086dc, #c64790;
+  --scale-other: #c0b9c0;
+  /* the light palette's names, read by anything not drawn per plot */
+  --scale-seq: var(--map-seq);
+  --scale-div: var(--map-div);
+  --shadow-rgb: 0, 0, 0;
+  --veil-light: rgba(14, 16, 20, 0.82);
+  --veil-dark: rgba(14, 16, 20, 0.82);
+  --veil-line-dark: rgba(236, 231, 220, 0.16);
+  --primary-bg: #f0a48e;
+  --primary-hover: #f5b9a6;
+  --on-primary: #15171c;      /* 8.6:1 on the coral-peach */
+  --tag-bg: #1f3337;
+  --plot-hist: #464b5a;
+  --accent-name: "coral";
 }
 
 * { box-sizing: border-box; }
@@ -77,8 +176,8 @@ button {
   background: transparent; border: 1px solid transparent; border-radius: var(--radius);
 }
 button:hover { background: var(--wash); }
-button.primary { background: var(--ink); color: #fff; font-weight: 600; }
-button.primary:hover { background: #4a423b; }
+button.primary { background: var(--primary-bg); color: var(--on-primary); font-weight: 600; }
+button.primary:hover { background: var(--primary-hover); }
 button.ghost { color: var(--ink-2); }
 button.ghost:hover { color: var(--ink); }
 input, select {
@@ -114,6 +213,10 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   background: var(--bg);
 }
 .toolbar.sub { padding-top: 4px; padding-bottom: 6px; }
+/* the explorer gives its plots the height: a lower header and tighter rows above them */
+.explorer header.top { height: 44px; }
+.explorer #view-umap > .toolbar { padding: 5px 16px; gap: 6px 18px; }
+.explorer #view-umap > .toolbar.sub { padding-top: 0; padding-bottom: 4px; }
 .field { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); white-space: nowrap; }
 .btn-group, .seg, .grade { display: inline-flex; }
 /* quiet inline toggles: text, the chosen one in ink and underlined in the accent */
@@ -137,7 +240,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   position: absolute; z-index: 20; top: calc(100% + 6px); left: 0;
   display: flex; flex-direction: column; width: 460px; max-width: calc(100vw - 32px); padding: 8px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(46, 41, 37, 0.14);
+  box-shadow: 0 12px 32px rgba(var(--shadow-rgb), 0.14);
 }
 .picker-pop input[type="search"] { width: 100%; }
 .picker-list { max-height: min(60vh, 460px); overflow-y: auto; margin: 8px -8px 0; }
@@ -163,7 +266,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .more-pop input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); }
 
 /* legend row: title, then [end word] bar-over-ticks [end word] or category keys, then no-value */
-.legend-row { min-height: 40px; flex-wrap: nowrap; border-bottom: 1px solid var(--line); }
+.legend-row { min-height: 32px; flex-wrap: nowrap; border-bottom: 1px solid var(--line); }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; flex: 1; min-width: 0; font-size: 12px; }
 .lg-title { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .lg-title strong { font-weight: 600; }
@@ -180,9 +283,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .lg-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
 .dot.none { width: 7px; height: 7px; outline: 1px solid var(--line-strong); }
+.lg-dots { display: inline-flex; gap: 3px; }
 
-/* UMAP tab: two linked plots side by side (one expanded on request), each under a head bar; the panel on the right */
-.umap-body { flex: 1; min-height: 0; display: flex; }
+/* UMAP tab: two linked plots side by side (one expanded on request), each under a head bar, and at their right
+   the hover window (#side, a slim fixed column; a strip above the plots under 1100 px); an object's or a
+   selection's details open in a drawer over the right plot, beside the hover window */
+.umap-body { --side-w: 264px; position: relative; flex: 1; min-height: 0; display: flex; }
 .plots { --split: 1; flex: 1; min-width: 0; display: flex; }
 .pcol { flex: var(--split) 1 0; min-width: 0; display: flex; flex-direction: column; }
 #col-plot { flex: calc(2 - var(--split)) 1 0; }
@@ -193,20 +299,19 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* a plot's corner button: expand it to the whole width; then "Show both plots", plain to see at its top */
 .max-btn {
   position: absolute; z-index: 4; left: 8px; bottom: 4px; width: 24px; height: 24px; padding: 0; display: grid; place-items: center;
-  color: var(--ink-2); background: rgba(251, 249, 244, 0.85); border: 1px solid var(--line); border-radius: 6px;
+  color: var(--ink-2); background: var(--veil-light); border: 1px solid var(--line); border-radius: 6px;
 }
 .max-btn .icon { width: 14px; height: 14px; }
 .max-btn:hover { color: var(--ink); border-color: var(--ink-2); background: var(--surface); }
 .both-btn {
   position: absolute; z-index: 4; top: 10px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center;
   gap: 6px; padding: 4px 14px 4px 10px; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap;
-  background: var(--surface); border: 1px solid var(--accent); border-radius: 999px; box-shadow: 0 4px 14px rgba(46, 41, 37, 0.12);
+  background: var(--surface); border: 1px solid var(--accent); border-radius: 999px; box-shadow: 0 4px 14px rgba(var(--shadow-rgb), 0.12);
 }
 .both-btn .icon { width: 16px; height: 16px; color: var(--accent-text); }
 .both-btn:hover { background: var(--wash); }
 .max-btn[hidden], .both-btn[hidden] { display: none; }
-.plot-wrap.dark .max-btn { color: var(--plot-ink-dark); background: rgba(36, 33, 31, 0.8); border-color: rgba(255, 255, 255, 0.18); }
-.panel-btn { display: none; }
+.plot-wrap.dark .max-btn { color: var(--plot-ink-dark); background: var(--veil-dark); border-color: var(--veil-line-dark); }
 /* the divider: a hairline with a grip, wider to the pointer than it looks */
 .split {
   position: relative; flex: none; width: 9px; margin: 0 -4px; z-index: 6; cursor: col-resize; touch-action: none;
@@ -219,7 +324,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .split:hover::after, .split.on::after, .split:focus-visible::after { background: var(--wash); border-color: var(--ink-2); }
 .split:focus-visible { outline: none; }
 .plot-head {
-  flex: none; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 84px; padding: 6px 12px;
+  flex: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 4px 12px 5px;
   background: var(--bg); border-bottom: 1px solid var(--line);
 }
 .ph-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
@@ -233,7 +338,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .plot-wrap canvas.over { pointer-events: none; }
 .hint {
   position: absolute; right: 8px; bottom: 6px; margin: 0; padding: 1px 6px; border-radius: 4px;
-  font-size: 11px; color: var(--plot-ink-light); background: rgba(251, 249, 244, 0.8); pointer-events: none; user-select: none;
+  font-size: 11px; color: var(--plot-ink-light); background: var(--veil-light); pointer-events: none; user-select: none;
 }
 /* the second plot's axis pickers: each axis a labelled button that opens the searchable column list, with
    its log and reverse toggles beside it */
@@ -263,7 +368,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   flex: none; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 3px;
   font-size: 11px; line-height: 1.2; color: var(--ink-2); white-space: nowrap; border-radius: 6px;
 }
-.preset canvas { width: 46px; height: 26px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); }
+.preset canvas { width: 42px; height: 22px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); }
 .preset:hover { color: var(--ink); }
 .preset[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
 .preset[aria-pressed="true"] canvas { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -274,10 +379,10 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 }
 .plot-cap > * {
   margin: 0; padding: 0 6px; border-radius: 4px; font-size: 12px; color: var(--plot-ink-light); text-align: right;
-  background: rgba(251, 249, 244, 0.85);
+  background: var(--veil-light);
 }
 /* on the dark image ground */
-.plot-wrap.dark .hint, .plot-wrap.dark .plot-cap > * { color: var(--plot-ink-dark); background: rgba(36, 33, 31, 0.8); }
+.plot-wrap.dark .hint, .plot-wrap.dark .plot-cap > * { color: var(--plot-ink-dark); background: var(--veil-dark); }
 .plot-wrap.dark .empty { color: var(--plot-ink-dark); }
 /* icon-only toggles (the drag tool) */
 .seg.icons button { padding: 3px 5px; }
@@ -293,24 +398,83 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .group-bar button .icon { width: 15px; height: 15px; }
 .group-bar .close-x { padding: 0 8px; font-size: 16px; line-height: 1.2; }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; color: var(--ink-2); text-align: center; }
-.tooltip {
-  position: absolute; z-index: 5; display: flex; gap: 12px; max-width: 390px; padding: 10px; pointer-events: none;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(46, 41, 37, 0.12);
-}
-.tooltip canvas { flex: none; width: 128px; height: 128px; border-radius: 6px; }
-.tt-text { display: flex; flex-direction: column; gap: 2px; min-width: 170px; font-size: 12px; }
-.tt-val { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 2px; }
-.tt-val strong { font-size: 18px; font-weight: 600; }
-.tt-col { margin-bottom: 4px; }
-.key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; align-self: center; }
-.tt-hint { margin-top: auto; padding-top: 4px; color: var(--accent-text); }
-
-.panel {
-  flex: none; width: 380px; overflow-y: auto; padding: 20px;
+/* The hover window: the object under the pointer on either plot (else the selected one, else a quiet note),
+   its colour thumbnail large and its key values in rows that keep their places, so it never changes size;
+   app.js fills it at most once a frame and only writes text and one canvas (no layout read) */
+.side {
+  flex: none; width: var(--side-w); min-height: 0; overflow: hidden; display: flex; flex-direction: column;
   background: var(--surface); border-left: 1px solid var(--line);
 }
+.hover-pane { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; font-size: 12px; contain: layout paint; }
+.hv-img { position: relative; flex: none; width: 100%; aspect-ratio: 1; border-radius: 8px; background: var(--plot-dark); overflow: hidden; }
+.hv-img canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hv-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center;
+  color: var(--ink-2); font-size: 12px; }
+.hover-pane:not([data-state="empty"]) .hv-empty { visibility: hidden; }
+.hover-pane[data-state="empty"] .hv-body { visibility: hidden; }
+.hv-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hv-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; height: 16px; }
+.hv-src { flex: none; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+.hover-pane[data-src="map"] .hv-src { color: var(--map-accent, var(--accent-text)); }
+.hover-pane[data-src="plot"] .hv-src { color: var(--plot-accent, var(--accent-text)); }
+.hv-id { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-2); font-size: 11px; }
+.hv-val { display: flex; align-items: baseline; gap: 6px; height: 26px; white-space: nowrap; overflow: hidden; }
+.hv-val strong { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hv-keys { display: inline-flex; gap: 3px; align-self: center; }
+.hv-col { height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hv-rows { display: grid; gap: 3px; margin: 6px 0 0; }
+.hv-rows > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; height: 17px; align-items: baseline; }
+.hv-rows dt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-2); }
+.hv-rows dd { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.hv-note { height: 32px; margin: 4px 0 0; overflow: hidden; font-size: 12px; line-height: 16px; }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; align-self: center; }
+/* each plot's own colour bar, in its head bar */
+.plot-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.plot-legend[hidden] { display: none; }
+.plot-legend .lg-bar { width: 96px; }
+.pl-tick { font-variant-numeric: tabular-nums; }
+/* the column's values, once, in the legend row (each plot's bar is in its head) */
+.lg-values { display: inline-flex; gap: 14px; }
+.lg-ends { display: inline-flex; gap: 6px; }
+.lg-ends .lg-end { line-height: normal; }
+.lg-ends .lg-end + .lg-end::before { content: "· "; }
+/* each plot's own accent: its head bar's tint and its chips */
+#col-map .plot-head { background: var(--map-tint, var(--bg)); box-shadow: inset 0 2px 0 var(--map-accent, transparent); }
+#col-plot .plot-head { background: var(--plot-tint, var(--bg)); box-shadow: inset 0 2px 0 var(--plot-accent, transparent); }
+#col-map .ph-title { color: var(--map-accent, var(--ink)); }
+#col-plot .ax-name { background: var(--plot-accent, var(--accent)); color: var(--on-primary); }
+#col-plot .preset[aria-pressed="true"] { border-color: var(--plot-accent, var(--accent)); }
+#col-map .max-btn:hover { border-color: var(--map-accent, var(--ink-2)); }
+#col-plot .max-btn:hover { border-color: var(--plot-accent, var(--ink-2)); }
+
+/* the details drawer: a card over the plots' right side, below their head bars (--heads, set by app.js), opened by
+   a click on an object or by a selection, and closed with its x (or Esc); it never takes width from the plots */
+.panel {
+  position: absolute; z-index: 8; top: calc(var(--heads, 0px) + 8px); right: calc(var(--side-w) + 8px); max-height: calc(100% - var(--heads, 0px) - 16px);
+  width: min(380px, calc(100% - 16px));
+  overflow-y: auto; padding: 18px 20px 20px; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: -8px 8px 32px rgba(var(--shadow-rgb), 0.28);
+  transform: translateX(calc(100% + 16px)); visibility: hidden; transition: transform 0.16s ease, visibility 0s 0.16s;
+}
+.umap-body.drawer-open .panel { transform: none; visibility: visible; transition: transform 0.16s ease; }
 .panel p { margin: 0 0 10px; }
+/* the help: a small chip in the toolbar that opens a compact box with the guidance and "About this map" */
+.help-wrap { position: relative; }
+.help-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 6px; font-size: 12px; color: var(--ink-2);
+  border: 1px solid var(--line-strong); border-radius: 999px; }
+.help-chip .icon { width: 16px; height: 16px; }
+.help-chip:hover, .help-chip[aria-expanded="true"] { color: var(--ink); border-color: var(--ink-2); background: var(--wash); }
+.help-pop {
+  position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: 400px; max-width: calc(100vw - 24px);
+  max-height: min(72vh, 600px); overflow-y: auto; padding: 14px 18px 16px; font-size: 12.5px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(var(--shadow-rgb), 0.3);
+}
+.help-pop .hp-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.help-pop .hp-head h2 { flex: 1; margin: 0; font-size: 14px; }
+.help-pop .close { margin: -4px -8px 0 0; }
+.help-pop p { margin: 0 0 8px; color: var(--ink-2); }
 .help { margin: 0 0 12px; padding-left: 18px; color: var(--ink-2); }
 .help li { margin-bottom: 6px; }
 .help em { color: var(--ink); font-style: normal; font-weight: 600; }
@@ -443,7 +607,7 @@ figcaption { margin-top: 3px; font-size: 11px; color: var(--ink-2); text-align: 
 .tag {
   display: inline-block; margin: 0 4px; padding: 0 5px; vertical-align: 1px;
   font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: var(--teal);
-  background: #dfe9e3; border-radius: 4px;
+  background: var(--tag-bg); border-radius: 4px;
 }
 .tag.approx { margin-left: 0; font-weight: 500; color: var(--ink-2); background: var(--wash); }
 .grade { gap: 4px; }
@@ -453,8 +617,8 @@ figcaption { margin-top: 3px; font-size: 11px; color: var(--ink-2); text-align: 
 }
 .grade button:hover { color: var(--ink); border-color: var(--ink-2); background: var(--surface); }
 .grade button[data-g="junk"] { font-weight: 500; }
-.grade [aria-pressed="true"] { color: #fff; background: var(--ink); border-color: var(--ink); }
-.grade [aria-pressed="true"]:hover { color: #fff; background: #4a423b; }
+.grade [aria-pressed="true"] { color: var(--on-primary); background: var(--primary-bg); border-color: var(--primary-bg); }
+.grade [aria-pressed="true"]:hover { color: var(--on-primary); background: var(--primary-hover); }
 .grade [data-g="junk"][aria-pressed="true"] { color: var(--ink); background: var(--line-strong); border-color: var(--line-strong); }
 .notes { width: 200px; }
 .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 20px; padding: 20px; }
@@ -511,37 +675,43 @@ circle.contam { stroke: #ff4d4d; stroke-dasharray: 3 2; }    /* red and dashed: 
 dialog {
   width: min(380px, 90vw); padding: 20px; color: var(--ink);
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 16px 40px rgba(46, 41, 37, 0.16);
+  box-shadow: 0 16px 40px rgba(var(--shadow-rgb), 0.16);
 }
-dialog::backdrop { background: rgba(46, 41, 37, 0.35); }
+dialog::backdrop { background: rgba(var(--shadow-rgb), 0.35); }
 dialog h2 { font-size: 16px; }
 dialog input { width: 100%; margin: 4px 0 16px; }
 dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 0; }
 
 @media (max-width: 1279px) {
-  .panel { width: 340px; }
+  .umap-body { --side-w: 240px; }
+  .panel { width: min(340px, calc(100% - var(--side-w) - 16px)); }
 }
-/* under 1100 px the panel is a drawer over the plots' right side, so the two plots keep the width */
+/* under 1100 px: the hover window a strip above the plots, its thumbnail at the left and its rows in columns */
 @media (max-width: 1099px) {
-  .umap-body { position: relative; }
-  #panel {
-    position: absolute; z-index: 8; top: 0; right: 0; bottom: 0; width: min(360px, 88%);
-    box-shadow: -10px 0 28px rgba(46, 41, 37, 0.16); transform: translateX(105%); visibility: hidden;
-    transition: transform 0.16s ease, visibility 0s 0.16s;
-  }
-  .umap-body.drawer-open #panel { transform: none; visibility: visible; transition: transform 0.16s ease; }
-  .panel-btn { display: inline-flex; padding: 3px 6px; }
-  .panel-btn .icon { width: 18px; height: 18px; }
-  .panel-btn[aria-expanded="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 4px 4px 0 0; }
+  .umap-body { --side-w: 0px; flex-direction: column; }
+  .side { order: -1; width: auto; height: 104px; border-left: 0; border-bottom: 1px solid var(--line); }
+  .hover-pane { flex-direction: row; gap: 12px; padding: 8px 12px; height: 100%; }
+  .hv-img { width: auto; height: 100%; }
+  .hv-empty { padding: 4px; font-size: 11px; }
+  .hv-body { flex: 1; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr); grid-template-rows: 16px 26px 16px 18px;
+    column-gap: 16px; row-gap: 2px; }
+  .hv-head, .hv-val, .hv-col, .hv-note { grid-column: 1; }
+  .hv-note { height: 18px; margin: 0; white-space: nowrap; text-overflow: ellipsis; }
+  .hv-rows { grid-column: 2; grid-row: 1 / 5; margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 17px; column-gap: 16px; align-content: start; }
+  .hv-rows > div { grid-template-columns: 64px minmax(0, 1fr); }
+  .panel { right: 8px; width: min(340px, calc(100% - 16px)); }
 }
-/* under 700 px: the two plots one above the other, both shown, the page scrolling; the panel a sheet from below */
+/* under 700 px: the two plots one above the other, both shown, the page scrolling; the drawer a sheet from below */
 @media (max-width: 699px) {
   .umap-body { overflow-y: auto; }
+  .side { position: sticky; top: 0; z-index: 7; flex: none; height: 96px; }
+  .hv-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 16px 26px 16px 18px; }
+  .hv-rows { display: none; }
   .plots { flex: none; flex-direction: column; }
   .pcol, #col-plot { flex: none; height: 72vh; min-height: 420px; }
   .split, .max-btn, .both-btn { display: none; }
-  #panel { position: fixed; top: auto; left: 0; right: 0; width: auto; max-height: 72vh; border-left: 0;
-    border-top: 1px solid var(--line); transform: translateY(105%); }
+  .panel { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 72vh;
+    border-width: 1px 0 0; border-radius: 12px 12px 0 0; transform: translateY(105%); }
 }
 @media (max-width: 900px) {
   header.top { gap: 12px; }
