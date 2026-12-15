@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Explorer map: V-e, the map without total brightness</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css">
+<style>
+.lede { color: var(--soft); max-width: 860px; font-size: 17px; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; margin: 24px 0 8px; }
+.card { flex: 1 1 230px; background: var(--white); border: 1px solid var(--greige); border-radius: 10px;
+  padding: 14px 18px; font-size: 14.5px; }
+.card b.big { display: block; font-size: 24px; line-height: 1.2; margin-bottom: 2px; }
+.card.e { border-top: 3px solid var(--terra); } .card.r { border-top: 3px solid #5B7C99; }
+.card.b { border-top: 3px solid var(--ochre); } .card.u { border-top: 3px solid #5FA583; }
+table.l td, table.l th { text-align: left; }
+table.l td.n, table.l th.n { text-align: right; }
+table.l th { text-transform: none; letter-spacing: .02em; font-size: 12.5px; }
+blockquote { background: var(--white); border-left: 3px solid var(--greige); margin: 12px 0; padding: 8px 18px;
+  max-width: 860px; font-size: 14.5px; color: var(--ink); }
+ul li { margin: 4px 0; }
+</style>
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><a href="../smoothness-kernel-fix-2026-12-14/index.html" title="Smoothness kernel fix: S, and the 5k and 10k maps rebuilt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>S kernel fix</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><a href="../explorer-linked-plots-2026-12-14/index.html" title="Explorer: two linked plots, side by side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Linked plots</a><a href="../explorer-dark-2026-12-14/index.html" title="Explorer: dark theme, plots across the whole width"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Dark explorer</a><a class="here" aria-current="page" href="../explorer-map-ve-2026-12-14/index.html" title="Explorer map: V-e, the map without total brightness"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Map V-e</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><a href="../viz-10k-2026-12-12/index.html" title="The visualizer on the 10k run"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer 10k</a><i></i><a href="../roman-euclid-comparison-2026-12-14/index.html" title="Roman, Euclid and Rubin compared"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Roman · Euclid · Rubin</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
+
+<h1>Explorer map: V-e, the map without total brightness</h1>
+<p class="lede">The explorer's map of the 10k sample (10,000 galaxies and 500 point-like controls) is now the
+"V-e 9-band SED" map, chosen after the magnitude-limit test compared six map variants. It replaces the v3 map.
+V-e leaves total brightness out of its inputs and takes the shape of each object's spectrum from nine bands
+(eight usable here). This page shows the two maps side by side, the checks both were scored on, and the
+explorer with the new map.</p>
+
+<div class="cards">
+<div class="card e"><b class="big">R²(VIS mag) 0.79 → 0.50</b>how well a galaxy's 10 map neighbours predict its
+brightness. Lower is what was wanted: brightness no longer organises the map, though a gradient remains.</div>
+<div class="card u"><b class="big">0.918 / 0.950</b>trustworthiness and point-source separation, both passing
+(needed 0.9 and 0.5; v3: 0.935 and 0.947).</div>
+<div class="card b"><b class="big">0.369 FAIL</b>seed stability: overlap of each object's 10 neighbours with
+reruns at other seeds (needed 0.5; v3 also failed, at 0.441). Two of three reruns also change the overall
+layout.</div>
+<div class="card r"><b class="big">exact</b>the rebuilt map matches the stored seed-42 map of the variant test
+to the last digit (largest difference 0).</div>
+</div>
+
+<h2>What the new map is built from</h2>
+<p>Each object is described by 143 measurements grouped in ten families, and each family gets the same total
+weight: size, surface brightness, compactness, clumpiness, asymmetry, Fourier structure, shape (axis ratio),
+colour gradient, SED shape and diffraction spikes. None depends on which way a galaxy points. Total flux is
+not among them. The image measurements come from the VIS, Y, J and H stamps. The SED shape uses catalogue
+photometry in ground-based g, r, i, z and Euclid VIS, Y, J, H, each band's magnitude minus the mean of the four
+Euclid bands, so overall brightness cancels. The variant's ninth band, u, has no measurements in this field
+and is left out. The v3 map used the same image measurements plus total brightness, weighted 80% physical and
+20% rotation-invariant.</p>
+<p>The explorer still lets you see the old layout: the v3 map's x and y are now colour-by columns ("UMAP v3
+(earlier map of this sample)" in the UMAP embedding group).</p>
+
+<h2>The two maps side by side</h2>
+<p>Each row colours both maps by the same quantity, with the same colour scale (clipped to the galaxies' 2nd to
+98th percentile). Point-like controls are grey wherever the quantity is a galaxy property. Map axes have no
+meaning, and the two maps are not aligned with each other.</p>
+<figure><a href="figures/01a_maps.png"><img src="figures/01a_maps.png" alt="v3 and V-e maps coloured by VIS magnitude, Sérsic n and axis ratio" loading="lazy"></a>
+<figcaption>VIS magnitude, Sérsic n and axis ratio. On v3, brightness runs across the whole map, from faint on
+the left to bright on the right edge. On V-e the brightest galaxies collect in the arms at the top and the edges, and most of the
+body is mixed. Axis ratio now separates cleanly (round on the right, flat on the left), where v3 mixed it.
+Sérsic n still runs from low at the bottom to high at the top.</figcaption></figure>
+<figure><a href="figures/01b_maps.png"><img src="figures/01b_maps.png" alt="v3 and V-e maps coloured by VIS − H, photo-z and point-like controls" loading="lazy"></a>
+<figcaption>VIS − H colour, photo-z and the point-like controls. On v3, colour formed a broad band across
+the map. On V-e it splits into smaller patches, and the neighbourhoods predict photo-z a little better (R²
+0.22 against 0.16). On both maps the controls form their own island, with a handful of controls among the
+galaxies.</figcaption></figure>
+
+<h2>Checks</h2>
+<p>Both maps are scored with the same code, the same neighbour count (k = 10) and the same pass marks, all
+fixed before the v3 map was built. Trustworthiness asks whether an object's neighbours on the 2-D map are also
+its neighbours in the full set of weighted measurements. Seed stability reruns the map with seeds 1, 2 and 3
+and asks how many of each object's 10 neighbours stay the same. Separation asks what fraction of a point-like
+control's 10 neighbours are controls too (chance is 0.048).</p>
+<table class="l">
+<tr><th>check</th><th class="n">needed</th><th class="n">v3</th><th class="n">V-e</th></tr>
+<tr><td>trustworthiness</td><td class="n">≥ 0.9</td><td class="n">0.935 pass</td><td class="n">0.918 pass</td></tr>
+<tr><td>continuity (reported only)</td><td class="n">–</td><td class="n">0.977</td><td class="n">0.969</td></tr>
+<tr><td>seed 1: neighbour overlap / Procrustes</td><td class="n">–</td><td class="n">0.460 / 0.009</td><td class="n">0.360 / 0.354</td></tr>
+<tr><td>seed 2: neighbour overlap / Procrustes</td><td class="n">–</td><td class="n">0.395 / 0.023</td><td class="n">0.400 / 0.029</td></tr>
+<tr><td>seed 3: neighbour overlap / Procrustes</td><td class="n">–</td><td class="n">0.468 / 0.005</td><td class="n">0.348 / 0.346</td></tr>
+<tr><td>seed stability (mean overlap)</td><td class="n">≥ 0.5</td><td class="n">0.441 fail</td><td class="n">0.369 fail</td></tr>
+<tr><td>point-source separation on the map</td><td class="n">≥ 0.5</td><td class="n">0.947 pass</td><td class="n">0.950 pass</td></tr>
+<tr><td>neighbourhoods predict VIS mag / log R_e (R²)</td><td class="n">≥ 0.3</td><td class="n">0.794 / 0.632 pass</td><td class="n">0.498 / 0.558 pass</td></tr>
+</table>
+<figure><a href="figures/02_checks.png"><img src="figures/02_checks.png" alt="Bar charts of trustworthiness, separation, and seed stability per seed for v3 and V-e" loading="lazy"></a>
+<figcaption>Left: both maps pass trustworthiness and separation. Middle: neither keeps half of each object's
+neighbours across seeds, and V-e keeps fewer. Right: Procrustes disparity compares the whole layout after
+shifting, scaling, rotating and mirroring. v3 keeps its shape with every seed. V-e keeps it with seed 2 but not
+with seeds 1 and 3.</figcaption></figure>
+
+<figure><a href="figures/04_seeds.png"><img src="figures/04_seeds.png" alt="The V-e map rerun with seeds 42, 1, 2, 3, coloured by VIS magnitude" loading="lazy"></a>
+<figcaption>The V-e map and its three seed reruns. The control island and the bright arms at the top come back
+every time. The large disparity for seeds 1 and 3 comes from the galaxies themselves: scored on the galaxies
+alone it is even larger (0.57 for both, against 0.05 for seed 2). Within the main body, which galaxies sit
+next to which depends on the seed. Read the map's broad trends, and treat small neighbourhoods as
+indicative.</figcaption></figure>
+
+<figure><a href="figures/03_r2.png"><img src="figures/03_r2.png" alt="kNN R² of galaxy properties on the v3 and V-e maps" loading="lazy"></a>
+<figcaption>How well a galaxy's 10 map neighbours predict its properties (R² of the neighbours' mean). V-e gives up
+most on brightness, which was the aim, and on VIS − H and stellar mass. It gains on axis ratio and photo-z.
+Size, Sérsic n and Zoobot's featured fraction drop a little (by 0.06 to 0.07).</figcaption></figure>
+
+<h2>The explorer with the new map</h2>
+<figure><a href="figures/05_explorer.png"><img src="figures/05_explorer.png" alt="The explorer page showing the V-e map coloured by VIS magnitude" loading="lazy"></a>
+<figcaption>The explorer on its first view, the V-e map coloured by VIS magnitude, from the automated browser
+checks (117 passed, 10 skipped for want of a full catalogue; the sky-map checks 40 of 40).</figcaption></figure>
+<p>The page's "About this map" now describes the map that was exported rather than always naming v3. It reads
+the description from the map file. Its first two paragraphs and the new history line:</p>
+<blockquote>This map shows the 10k run of 2026-12-11: 10,000 galaxies and 500 point-like controls in a 2.2° box
+centred on RA 63°, Dec −48° of Euclid Q1, placed by a UMAP of measurements in 10 equal-weight families (SED
+shape, colour gradient, shape, size, surface brightness, compactness, asymmetry, clumpiness, Fourier structure
+and diffraction spikes), all independent of how a galaxy is oriented, with total flux left out: the image
+measurements come from the VIS, Y, J and H stamps, and the SED shape from catalogue photometry in 8 bands,
+ground-based g, r, i, z and Euclid VIS, Y, J, H (u, the ninth band of the variant, has no measurements here).
+<br><br>This map failed its seed-stability check: rerun with seeds 1, 2, 3, each object's 10 nearest
+neighbours overlap those on this map by 0.369 on average, against the 0.5 needed. So the fine layout, which
+objects sit next to which, differs between seeds: read neighbourhoods as indicative, not exact. The overall
+shape changes too with seeds 1 and 3 (Procrustes disparity 0.029 to 0.354; 0 is the same shape).
+<br><br>The map was rebuilt again on 2026-12-14 without total brightness as an input (the V-e map, chosen
+after a test of six variants). Brightness still shows as a gradient across it, because size and surface
+brightness together determine it.</blockquote>
+<p>Before, the stability paragraph always said "the overall shape holds". It now says so only when every rerun
+keeps the shape (Procrustes disparity at most 0.1; v3's largest was 0.023).</p>
+
+<h2>What changed in the explorer's data</h2>
+<ul>
+<li>The map positions of all 10,500 objects. Nothing else about the points changed.</li>
+<li>Two new colour-by columns, the v3 map's x and y.</li>
+<li>The page's map description and check numbers.</li>
+<li>Unchanged: every object panel, thumbnail and image sheet, and every other catalogue column.</li>
+</ul>
+<p>The map was built and exported on the laptop and has not been deployed.</p>
+
+</body>
+</html>
