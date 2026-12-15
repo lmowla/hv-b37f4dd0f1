@@ -4,7 +4,8 @@
    build step; everything is fetched from data/, written by scripts/export_viz.py.
    The colour-by picker, scales and legend are in colourby.js, loaded first. */
 
-const DATA = 'data/';
+// ?set=overlap shows the overlap-patch type map (data-overlap/); anything else is the 10k sample (data/).
+const DATA = new URLSearchParams(location.search).get('set') === 'overlap' ? 'data-overlap/' : 'data/';
 const KEYS = {grades: 'ehive_grades_v1', grader: 'ehive_grader_v1'};
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const GRADES = ['A', 'B', 'C', 'junk'];
