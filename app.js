@@ -148,7 +148,7 @@ function showTab(name) {
   if (name === 'umap') for (const P of PLOTS) P.resize();
 }
 
-// URL state: #umap?view=images&x=<key>&xlog=1&xflip=1&y=<key>&ylog=0&c=<key>&sel=<id>&frames=0,
+// URL state: #umap?view=images&x=<key>&xlog=1&xflip=1&y=<key>&ylog=0&c=<key>&sel=<id>&frames=0&density=off,
 // defaults left out, so that a view can be shared. x and y are the second plot's axes (the map is always the
 // UMAP); c the colour-by column; sel the selected object. The two plots always open side by side: a plot
 // expanded to the whole width is not kept, and the layout= of older links is ignored. #sparkly carries nothing. Values the page has not applied yet (a catalogue
@@ -177,6 +177,7 @@ function writeHash(tab = $('#tab-sparkly').getAttribute('aria-selected') === 'tr
     const sel = D.sel >= 0 ? D.pts[D.sel].id : PENDING.sel ? st.get('sel') : null;
     if (sel != null) q.set('sel', sel);
     if (!D.frames) q.set('frames', '0');
+    if (D.density !== 'auto') q.set('density', D.density);
   }
   const s = q.toString();
   history.replaceState(null, '', `#${tab}${s ? `?${s}` : ''}`);
@@ -185,12 +186,12 @@ function writeHash(tab = $('#tab-sparkly').getAttribute('aria-selected') === 'tr
 // ---------- UMAP tab: two linked plots ----------
 // D: what both plots show. pts: the objects; UX, UY: their UMAP coordinates; bins, binColors, order: the
 // colour-by column's colours and draw order (colourby.js); hover, hoverFrom: the object under the pointer and
-// the plot it is hovered on; sel: the selected object; group: a box or lasso selection ({mask, n, list, gen});
-// layout: both side by side, or one plot expanded to the whole width (map, plot); drawer: the details card open
-// over the plots' right side; panel: what it shows (object, group, or none); tool: what a drag does (pan, box, lasso).
+// the plot it is hovered on; last: the last object hovered (kept in the side bar); sel: the pinned object; group:
+// a box or lasso selection ({mask, n, list, gen}); layout: both side by side, or one plot expanded to the whole
+// width (map, plot); tool: what a drag does (pan, box, lasso).
 const D = {pts: [], UX: null, UY: null, sheets: [], decoded: [], meta: null, bins: new Int16Array(0), binColors: [],
-  order: new Int32Array(0), mode: 'points', frames: true, hover: -1, hoverFrom: null, sel: -1, group: null, nMorph: 0,
-  raf: 0, tool: 'pan', layout: 'both', drawer: false, groupGen: 0, panel: 'none'};
+  order: new Int32Array(0), mode: 'points', frames: true, density: 'auto', hover: -1, hoverFrom: null, sel: -1, group: null, nMorph: 0,
+  raf: 0, tool: 'pan', layout: 'both', groupGen: 0, last: -1};
 // U: the map (always the UMAP); V: the second plot (any two columns). Both from plot.js.
 let U = null, V = null;
 const PLOTS = [];
@@ -251,8 +252,7 @@ async function initUmap() {
   }
   initSplit();
   initPane();
-  // the two head bars share one height, so the plots below them start level (the second's pickers may wrap);
-  // the drawer starts below them (--heads)
+  // the two head bars share one height, so the plots below them start level (the second's pickers may wrap)
   const heads = [...document.querySelectorAll('#plots .plot-head')];
   let headRaf = 0;
   const headRO = new ResizeObserver(() => {
@@ -261,9 +261,6 @@ async function initUmap() {
       for (const e of heads) e.style.minHeight = '';
       const shown = heads.filter((e) => e.offsetParent), m = Math.max(0, ...shown.map((e) => e.offsetHeight));
       if (shown.length > 1 && !STACK.matches) for (const e of shown) e.style.minHeight = `${m}px`;
-      // the details drawer opens below the head bars, so the axis pickers and presets stay in reach
-      // (--heads: from the top of the plots' area, the hover strip above them under 1100 px included)
-      $('.umap-body').style.setProperty('--heads', `${$('#plots').offsetTop + m}px`);
     });
   });
   for (const e of document.querySelectorAll('#plots, #plots .pcol, #plots .plot-head')) headRO.observe(e);
@@ -283,6 +280,7 @@ async function initUmap() {
   const st = START.q;  // the view from the URL, if any
   D.mode = st.get('view') === 'images' ? 'images' : 'points';
   D.frames = st.get('frames') !== '0';
+  D.density = DENSITIES.includes(st.get('density')) ? st.get('density') : 'auto';
   syncViewControls();
   U.setPlane();
   V.available = null;  // until the catalogue says which columns there are
@@ -304,6 +302,8 @@ async function initUmap() {
   await initCatalog();
   await initSecondPlot(st);
   if (PENDING.sel) PENDING.sel = !selectById(st.get('sel'), false);  // a link to the second plot alone
+  // the side bar's four histograms: their columns after the first paint (two come with the landing plot)
+  HV.loading = new Promise((ok) => idle(() => loadHists().then(ok)));
   if (PENDING.c) {
     PENDING.c = false;
     if (CB.cols.has(c0)) await colourBy(c0); else writeHash();
@@ -316,7 +316,7 @@ async function initUmap() {
 // <img> elements themselves, never from createImageBitmap copies: in Chrome a GPU-backed ImageBitmap of a sheet
 // could become invalid after the page had been reloaded and another explorer page opened and closed, and the
 // next sprite drawn from it crashed the page's renderer (a null-pointer fault on its main thread; the page
-// stopped answering for good). See README, "Hover window".
+// stopped answering for good). See README, "Sprites from the images, not ImageBitmaps".
 function sheetDone() {
   const k = D.sheets.indexOf(this);
   if (k >= 0 && this.naturalWidth && this.decode) {
@@ -493,10 +493,11 @@ function syncViewControls() {
   $('#frames-opt').hidden = D.mode !== 'images';
   for (const w of document.querySelectorAll('.plot-wrap')) w.classList.toggle('dark', D.mode === 'images');
   $('#img-frames').checked = D.frames;
+  for (const b of document.querySelectorAll('#density button')) b.setAttribute('aria-pressed', String(b.dataset.density === D.density));
   const sel = D.tool === 'pan' ? 'shift-drag to select' : `drag to select (${D.tool})`;
   $('#wrap-map .hint').textContent = D.mode === 'images'
-    ? `${D.tool === 'pan' ? 'Drag to pan' : 'Drag to select'} · scroll to zoom · zoom in for more objects · click for details`
-    : `${D.tool === 'pan' ? 'Drag to pan · ' : ''}scroll to zoom · ${sel} · click for details`;
+    ? `${D.tool === 'pan' ? 'Drag to pan' : 'Drag to select'} · scroll to zoom · zoom in for more objects · click to pin`
+    : `${D.tool === 'pan' ? 'Drag to pan · ' : ''}scroll to zoom · ${sel} · click to pin`;
   for (const b of document.querySelectorAll('#drag-tool button')) b.setAttribute('aria-pressed', String(b.dataset.tool === D.tool));
   for (const P of PLOTS) P.canvas.style.cursor = D.tool === 'pan' ? '' : 'crosshair';
 }
@@ -529,16 +530,6 @@ function applyLayout() {
   for (const e of U.help.querySelectorAll('.help-one')) e.hidden = !one;
   for (const P of PLOTS) if (P.shown) P.resize();
   if (D.hoverFrom && !D.hoverFrom.shown) setHover(-1, null);
-}
-// The details card (#panel) is a drawer over the plots' right side at every width (a sheet from below under
-// 700 px): it opens with an object or a group and closes with its x or Esc, so the plots keep the whole width.
-// The help lives apart, in a small box under the Help chip in the toolbar (setHelp).
-function syncDrawer() {
-  $('.umap-body').classList.toggle('drawer-open', D.drawer);
-}
-function setDrawer(on) {
-  D.drawer = on;
-  syncDrawer();
 }
 // the Help chip's box: the guidance and "About this map"; closes with its x, Esc or a click elsewhere
 function setHelp(on, focus = false) {
@@ -585,6 +576,9 @@ function bindControls() {
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#help-wrap')) setHelp(false); });
   for (const b of document.querySelectorAll('#drag-tool button')) b.addEventListener('click', () => setTool(b.dataset.tool));
   $('#img-frames').addEventListener('change', (e) => { D.frames = e.target.checked; writeHash(); redraw(); });
+  for (const b of document.querySelectorAll('#density button')) {  // Density: Off, Auto, Contours (plot.js, DENS)
+    b.addEventListener('click', () => { D.density = b.dataset.density; syncViewControls(); writeHash(); redraw(); });
+  }
   for (const a of ['x', 'y']) {
     $(`#ax-${a}-log`).addEventListener('click', () => {
       V.ax[a] = {...V.ax[a], log: !V.ax[a].log};
@@ -603,12 +597,16 @@ function bindControls() {
     const {x, y} = V.ax;
     setAxes([{a: 'x', key: y.key, log: y.log}, {a: 'y', key: x.key, log: x.log}]);
   });
-  $('#group-thumbs').addEventListener('click', () => showGroupPanel());
+  $('#group-thumbs').addEventListener('click', () => {  // the selection's thumbnails, in the side bar
+    const d = $('#hv-thumbs');
+    d.open = true;
+    d.scrollIntoView({block: 'nearest'});
+  });
   $('#group-clear').addEventListener('click', () => setGroup(null));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.target.closest('input, dialog, .picker, .more') || $('#view-umap').hidden) return;
     if (!$('#help-pop').hidden) setHelp(false, true);
-    else if (D.group) setGroup(null); else if (D.sel >= 0) select(-1); else if (D.drawer) setDrawer(false);
+    else if (D.sel >= 0) select(-1); else if (D.group) setGroup(null);
   });
 }
 
@@ -661,24 +659,44 @@ function hoverAt(P, mx, my) {
   setHover(i, i >= 0 ? P : null);
 }
 // the hovered object: a ring where it is hovered and, on the other plot, the same object drawn larger on top
-// (plot.js popOut); its thumbnail and values in the hover window (renderPane), at most once a frame
+// (plot.js popOut); its thumbnail and values in the side bar (renderPane), at most once a frame
 function setHover(i, from) {
   if (D.hover === i && D.hoverFrom === from) return;
   [D.hover, D.hoverFrom] = [i, from];
+  if (i >= 0) D.last = i;  // kept in the side bar when the pointer leaves, so that its links can be reached
   for (const P of PLOTS) P.redrawOverlay();
   paneSoon();
 }
 
-// ---------- the hover window (#hover-pane): one fixed place beside the plots ----------
-// It shows the object under the pointer on either plot; with none, the selected object; with neither, a quiet
-// note. Its parts are made once (index.html) and only their text and one canvas change, so filling or
-// emptying it never moves anything, and a hover reads no layout: the canvas's size is kept by a
-// ResizeObserver, outside the hover path.
-const HV = {raf: 0, key: '', px: 0};
+// ---------- the side bar (#hover-pane): one fixed place beside the plots ----------
+// It shows the object under the pointer on either plot; with none, the pinned object (a click pins it); with
+// neither, the selected group if there is one, else the last object hovered, kept so that its links can be
+// reached. Its parts are made once (index.html) and only their text, one canvas and four markers change, so
+// filling it never moves anything, and a hover reads no layout: sizes are kept by ResizeObservers, outside the
+// hover path. Four histograms (stellar mass, redshift, size, Sérsic n) are binned and drawn once, when their
+// column arrives (again for a group or a new width); a hover only moves their markers and writes their numbers.
+// "More" (the pinned object's images, fit and parameters) and the group's thumbnails open in place, in the bar.
+const HV = {raf: 0, key: '', px: 0, hw: 0, hh: 0, gen: 0, more: -1, loadMs: null, readyAt: null, loading: null, empty: ''};
+const HISTS = [
+  {id: 'mass', label: 'Stellar mass', keys: ['phz_pp_median_stellarmass']},
+  {id: 'z', label: 'Redshift (photo-z)', keys: ['phz_median']},
+  // the "Size" presets' column: Euclid Q1's VIS Sérsic radius in arcsec, on a log axis (ours if it is missing)
+  {id: 'size', label: 'Size (Q1 Sérsic R)', keys: ['sersic_sersic_vis_radius', 'ours_sersic_r_eff_arcsec'], log: true},
+  {id: 'n', label: 'Sérsic n (Q1)', keys: ['p:mer_n', 'sersic_sersic_vis_index', 'p:sersic_n', 'ours_sersic_n']},
+].map((H) => ({...H, key: null, c: null, ready: false, lo: 0, hi: 1, all: null, el: null}));
+const NBIN = 36;
 const paneSoon = () => { if (!HV.raf) HV.raf = requestAnimationFrame(() => { HV.raf = 0; renderPane(); }); };
 const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 function initPane() {
-  const cv = $('#hv-canvas'), box = $('.hv-img');
+  const cv = $('#hv-canvas'), box = $('.hv-img'), pane = $('#hover-pane');
+  HV.empty = $('.hv-empty', pane).textContent;
+  $('#hv-sky').prepend(icon('sky'));
+  $('#hv-observe').prepend(icon('scope'));
+  for (const H of HISTS) {
+    const el = pane.querySelector(`.hh[data-h="${H.id}"]`);
+    H.el = {root: el, canvas: $('canvas', el), mark: $('.hh-mark', el), val: $('.hh-val', el), label: $('.hh-label', el)};
+    H.el.label.textContent = H.label;
+  }
   new ResizeObserver(([e]) => {  // the canvas's backing store: its CSS size times the pixel ratio
     const s = e.contentBoxSize && e.contentBoxSize[0], w = s ? s.inlineSize : box.clientWidth;
     const px = Math.max(1, Math.round(w * (window.devicePixelRatio || 1)));
@@ -688,27 +706,155 @@ function initPane() {
     HV.key = '';
     paneSoon();
   }).observe(box);
+  new ResizeObserver(([e]) => {  // the histograms' size: their bars are drawn again, the markers placed by it
+    const r = e.contentRect;
+    if (Math.round(r.width) === HV.hw && Math.round(r.height) === HV.hh) return;
+    [HV.hw, HV.hh] = [Math.round(r.width), Math.round(r.height)];
+    paintHists();
+  }).observe($('.hh-plot', pane));
+  $('#hv-unpin').addEventListener('click', () => select(-1));
+  $('#hv-more').addEventListener('toggle', (e) => {
+    if (e.target.open && D.sel >= 0) fillMore(D.sel);
+    HV.key = '';
+    paneSoon();
+  });
+  $('#hv-thumbs').addEventListener('toggle', (e) => { if (e.target.open) fillThumbs(); });
 }
+
+// The four histograms' columns: those already in umap_points.json at once, the others' files after the first
+// paint (initUmap: idle), smallest first; each histogram is drawn as soon as its column is in.
+function loadHists() {
+  const t0 = performance.now(), files = new Set();
+  for (const H of HISTS) {
+    H.key = H.keys.find((k) => CB.cols.has(k)) || null;
+    H.c = H.key ? CB.cols.get(H.key) : null;
+    if (!H.c) {
+      H.ready = false;
+      continue;
+    }
+    if (column(H.key)) buildHist(H);
+    else if (H.c.file) files.add(H.c.file);
+  }
+  paintHists();
+  const size = (f) => ((CB.meta && CB.meta.groups.find((g) => g.file === f)) || {}).bytes || 0;
+  return Promise.all([...files].sort((a, b) => size(a) - size(b)).map((f) => loadFile(f).then(() => {
+    for (const H of HISTS) if (H.c && H.c.file === f) buildHist(H);
+    paintHists();
+  }, (e) => console.warn(`${f} could not be loaded for the side bar (${e.message}).`))))
+    .then(() => { [HV.loadMs, HV.readyAt] = [Math.round(performance.now() - t0), Math.round(performance.now())]; });
+}
+const histX = (H, i) => {  // object i's value on histogram H's axis (log10 for a log axis), NaN without one
+  const x = column(H.key)[i];
+  return H.log ? (x > 0 ? Math.log10(x) : NaN) : x;
+};
+const histBin = (H, x) => Math.min(NBIN - 1, Math.max(0, Math.floor((x - H.lo) / (H.hi - H.lo) * NBIN)));
+function buildHist(H) {  // once per column: the 1st to 99th percentile range and the counts of all objects
+  const s = sortedValues(H.key, !!H.log);
+  if (s.length < 2) return;
+  H.lo = quantile(s, 0.01);
+  H.hi = quantile(s, 0.99);
+  if (!(H.hi > H.lo)) H.hi = H.lo + 1;
+  H.all = new Float64Array(NBIN);
+  for (const x of s) H.all[histBin(H, x)]++;
+  H.ready = true;
+}
+// the bars, drawn once (and again for a group, or a new size): all objects in grey; a group's own counts over
+// them in the accent of the plot it was drawn on, scaled to their own peak so that their shape reads
+function paintHists() {
+  const dpr = window.devicePixelRatio || 1, w = HV.hw, hh = HV.hh, G = D.group;
+  for (const H of HISTS) {
+    if (!H.el) continue;
+    const cv = H.el.canvas, W = Math.max(1, Math.round(w * dpr)), Hh = Math.max(1, Math.round(hh * dpr));
+    if (cv.width !== W || cv.height !== Hh) [cv.width, cv.height] = [W, Hh];
+    const cx = cv.getContext('2d');
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.clearRect(0, 0, W, Hh);
+    H.el.root.dataset.ready = H.ready ? '1' : '';
+    H.el.root.title = H.c ? `${H.c.label}${H.c.unit ? ` (${H.c.unit})` : ''}${H.log ? ', log scale' : ''}: all objects, `
+      + `1st to 99th percentile${G ? '; the selection in colour, scaled to its own peak' : ''}` : '';
+    if (!H.ready || !w) continue;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const bw = w / NBIN, span = hh - 3, mA = Math.max(...H.all);
+    cx.fillStyle = T.hist;
+    cx.globalAlpha = G ? 0.55 : 1;
+    H.all.forEach((n, k) => n && cx.fillRect(k * bw + 0.5, hh - 1 - span * n / mA, Math.max(1, bw - 1), span * n / mA));
+    cx.globalAlpha = 1;
+    if (G) {
+      const sel = new Float64Array(NBIN), v = column(H.key);
+      for (const i of G.list) {
+        const x = H.log ? (v[i] > 0 ? Math.log10(v[i]) : NaN) : v[i];
+        if (x === x) sel[histBin(H, x)]++;
+      }
+      const mS = Math.max(1, ...sel);
+      cx.fillStyle = (PALETTES[G.from] || {}).accent || T.accent;
+      cx.globalAlpha = 0.9;
+      sel.forEach((n, k) => n && cx.fillRect(k * bw + 1, hh - 1 - span * n / mS, Math.max(1, bw - 2), span * n / mS));
+      cx.globalAlpha = 1;
+    }
+  }
+  HV.gen++;
+  HV.key = '';
+  paneSoon();
+}
+// a histogram's marker and number: an object's value, or a group's median
+function markHist(H, x, text) {
+  const m = H.el.mark, on = H.ready && x === x;
+  if (on) m.style.transform = `translateX(${Math.min(HV.hw - 1, Math.max(1, (x - H.lo) / (H.hi - H.lo) * HV.hw)).toFixed(1)}px)`;
+  if (m.style.visibility !== (on ? 'visible' : 'hidden')) m.style.visibility = on ? 'visible' : 'hidden';
+  setText(H.el.val, text);
+  H.el.val.classList.toggle('none', !on && text !== '');
+}
+
+// What the bar shows: [object or -1, why]
+function paneSubject() {
+  const lock = D.sel >= 0 && $('#hv-more').open;  // reading the pinned object's More: a hover does not replace it
+  if (D.hover >= 0 && !lock) return [D.hover, D.hover === D.sel ? 'pinned' : D.hoverFrom ? D.hoverFrom.name : 'card'];
+  if (D.sel >= 0) return [D.sel, 'pinned'];
+  if (D.group) return [-1, 'group'];
+  if (D.last >= 0) return [D.last, 'last'];
+  return [-1, 'empty'];
+}
+const SRC = {map: 'On the UMAP', plot: 'On the plot', card: 'In the selection', pinned: 'Pinned', last: 'Last hovered',
+  group: 'Selection'};
 function renderPane() {
   const pane = $('#hover-pane');
   if (!pane || !D.pts.length) return;
-  const hov = D.hover >= 0, i = hov ? D.hover : D.sel, from = !hov ? 'sel' : D.hoverFrom ? D.hoverFrom.name : 'card';
-  const c = CB.cols.get(CB.drawn), P = hov && D.hoverFrom ? D.hoverFrom : null;
+  const [i, from] = paneSubject(), state = i < 0 ? from : from === 'pinned' || from === 'last' ? from : 'hover';
+  const c = CB.cols.get(CB.drawn), P = from === 'map' ? U : from === 'plot' ? V : null;
   const tiles = !!P && P.gridOn(), axes = V && V.ready && V.available ? ['y', 'x'].map((a) => `${V.ax[a].key}:${V.ax[a].log}`).join() : '';
-  const key = `${i}|${from}|${CB.drawn}|${D.bins.length}|${axes}|${tiles ? P.cells && P.cells.gen : ''}|${HV.px}|${D.decoded.filter(Boolean).length}`;
+  const key = `${i}|${from}|${CB.drawn}|${D.bins.length}|${axes}|${tiles ? P.cells && P.cells.gen : ''}|${HV.px}|`
+    + `${D.decoded.filter(Boolean).length}|${HV.gen}|${D.group ? D.group.gen : 0}|${$('#hv-more').open}`;
   if (key === HV.key) return;
   HV.key = key;
-  pane.dataset.state = i < 0 ? 'empty' : hov ? 'hover' : 'selected';
-  pane.dataset.src = i < 0 ? '' : from;
+  pane.dataset.state = state;
+  pane.dataset.src = P ? from : '';
+  $('#hv-more').hidden = state !== 'pinned';
   const cv = $('#hv-canvas'), cx = cv.getContext('2d');
   cx.fillStyle = T.plotDark;
   cx.fillRect(0, 0, cv.width, cv.height);
-  if (i < 0) return;
+  setText($('.hv-src', pane), SRC[from] || '');
+  const row = (k, s) => setText($(`[data-row="${k}"]`, pane), s);
+  for (const a of ['y', 'x']) {
+    const A = axes && V.plane && V.plane.axes[a];
+    setText($(`[data-label="${a}"]`, pane), A ? A.c.label : a);
+    $(`[data-row="${a}"]`, pane).title = A ? `${a}: ${A.c.label}` : '';
+  }
+  if (i < 0) {
+    paneLinks(null);
+    for (const k of pane.querySelectorAll('.hv-keys .key')) k.style.background = 'transparent';
+    if (state === 'group') return paneGroup(pane, c, axes, row);
+    setText($('.hv-empty', pane), HV.empty);
+    for (const s of ['.hv-id', '.hv-unit', '.hv-col', '.hv-note']) setText($(s, pane), '');
+    setText($('.hv-num', pane), '—');
+    for (const k of ['vis', 'vish', 'zoo', 'y', 'x']) row(k, '');
+    for (const H of HISTS) markHist(H, NaN, '');
+    return;
+  }
   const p = D.pts[i];
   cx.imageSmoothingQuality = 'high';
   blit(cx, p.sprite_idx, 0, 0, cv.width);
-  setText($('.hv-src', pane), {map: 'On the UMAP', plot: 'On the plot', card: 'In the details', sel: 'Selected'}[from]);
   setText($('.hv-id', pane), p.id);
+  paneLinks(p);
   for (const k of pane.querySelectorAll('.hv-keys .key')) {
     const Q = k.dataset.pal === 'map' ? U : V;
     k.style.background = Q && D.bins.length ? Q.colorOf(i) : 'transparent';
@@ -717,31 +863,135 @@ function renderPane() {
   setText($('.hv-num', pane), value);
   setText($('.hv-unit', pane), unit || '');
   setText($('.hv-col', pane), c ? c.label : '');
-  const row = (k, s) => setText($(`[data-row="${k}"]`, pane), s);
+  for (const H of HISTS) {
+    if (!H.ready) {
+      markHist(H, NaN, H.c ? '…' : 'not in this export');
+      continue;
+    }
+    const x = histX(H, i);
+    let t = x === x ? valueText(H.c, column(H.key)[i]).filter(Boolean).join(' ') : 'no value';
+    if (H.id === 'n' && H.key === 'p:mer_n' && p.morph && Number.isFinite(p.sersic_n)) t += ` · ours ${fmt(p.sersic_n)}`;
+    markHist(H, x, t);
+  }
   row('vis', `${fmt(p.mag_vis)} AB mag`);
   row('vish', `${fmt(p.color_vis_h)} mag`);
-  row('n', p.morph ? `${fmt(p.sersic_n)} ours · ${fmt(p.mer_n)} Q1` : `${fmt(p.mer_n)} Q1`);
   row('zoo', `featured ${fmt(p.zoobot_featured)}`);
   for (const a of ['y', 'x']) {
     const A = axes && V.plane && V.plane.axes[a];
-    setText($(`[data-label="${a}"]`, pane), A ? A.c.label : a);
-    const dd = $(`[data-row="${a}"]`, pane);
-    setText(dd, !A ? '—' : !V.has(i) && !A.phys ? '—' : valueText(A.c, axisValues(A.key)[i]).filter(Boolean).join(' ') || 'no value');
-    dd.title = A ? `${a}: ${A.c.label}` : '';
+    row(a, !A ? '—' : !V.has(i) && !A.phys ? '—' : valueText(A.c, axisValues(A.key)[i]).filter(Boolean).join(' ') || 'no value');
   }
-  row('kind', p.morph ? 'Morphology sample' : p.resolved === false ? 'Point-like control' : 'Galaxy, no fits');
-  let note = p.morph ? 'Click for its fits' : p.resolved === false ? `Click for its ${p.panel ? 'images' : 'details'}` : 'Click for its details';
+  const kind = p.morph ? 'Morphology sample' : p.resolved === false ? 'Point-like control' : 'Galaxy, no fits';
+  let note = `${kind} · click to pin it${p.morph ? ' and see its fits' : ''}`;
+  if (state === 'pinned') note = `${kind} · Esc or a click on empty space unpins`;
+  else if (state === 'last') note = `${kind} · the last one hovered; click a point to pin one`;
+  else if (from === 'card') note = `${kind} · click its thumbnail to pin it`;
   if (tiles) {  // how many objects the tile stands for
     const n = P.cells.cnt[P.cellOf(i)] || 1;
     note = n > 1 ? `This tile stands for ${n.toLocaleString()} objects; it shows the one nearest its centre` : 'The only object in this tile';
   } else if (axes && P === U && !V.has(i)) note = 'Not on the plot: no value on one of its axes';
-  else if (!hov) note = 'Hover a point to see it here instead';
   setText($('.hv-note', pane), note);
 }
+// the group, when nothing is hovered or pinned: its count, and its medians in the histograms and the rows
+function paneGroup(pane, c, axes, row) {
+  const G = D.group, f = groupFacts(), nf = (k) => k.toLocaleString(), N = D.pts.length;
+  const pct = `${(100 * G.n / N).toFixed(G.n / N < 0.1 ? 1 : 0)}%`;
+  setText($('.hv-empty', pane), `${nf(G.n)} selected: hover one, or open the thumbnails below`);
+  setText($('.hv-id', pane), `${nf(G.n)} objects · ${pct}`);
+  const med = groupMedian;
+  const m = c && !c.cats ? med(CB.drawn) : NaN, [value, unit] = c && m === m ? valueText(c, m) : ['—', ''];
+  setText($('.hv-num', pane), value);
+  setText($('.hv-unit', pane), unit || '');
+  setText($('.hv-col', pane), c && !c.cats ? `median ${c.label}` : '');
+  for (const H of HISTS) {
+    if (!H.ready) {
+      markHist(H, NaN, H.c ? '…' : '');
+      continue;
+    }
+    const m = groupMedian(H.key), x = H.log ? (m > 0 ? Math.log10(m) : NaN) : m;  // (the median commutes with log10)
+    markHist(H, x, m === m ? `median ${valueText(H.c, m).filter(Boolean).join(' ')}` : 'no values');
+  }
+  const mt = (key, unit, pre = '') => { const v = med(key); return v === v ? `${pre}${fmt(v)}${unit}` : '—'; };
+  row('vis', mt('p:mag_vis', ' AB mag'));
+  row('vish', mt('p:color_vis_h', ' mag'));
+  row('zoo', mt('p:zoobot_featured', '', 'featured '));
+  for (const a of ['y', 'x']) {
+    const A = axes && V.plane && V.plane.axes[a], v = A ? med(A.key) : NaN;
+    row(a, v === v ? valueText(A.c, v).filter(Boolean).join(' ') : '—');
+  }
+  const where = G.from === 'map' ? 'on the UMAP' : 'on the plot';
+  setText($('.hv-note', pane), `Medians of the selection, drawn with the ${G.kind || 'brush'} ${where}`
+    + `${V.available && f.nOn < G.n ? `; ${nf(G.n - f.nOn)} are not on the plot` : ''}`);
+}
+// the links: the sky map centred on the object, and the planner on it; with no object, their start pages
+function paneLinks(p) {
+  const sky = $('#hv-sky'), obs = $('#hv-observe'), ok = !!p && p.ra != null && p.dec != null;
+  const name = p ? `${p.resolved === false ? 'Point-like control' : 'Galaxy'} ${p.id}` : '';
+  const sh = ok ? skyUrl({ra: p.ra, dec: p.dec, id: p.id}) : 'sky.html';
+  const oh = ok ? observeUrl({ra: p.ra, dec: p.dec, name, id: p.id, z: p.z, zkind: p.zkind, mags: p.mags, src: 'hive-umap'})
+    : 'observe.html';
+  if (sky.getAttribute('href') !== sh) sky.setAttribute('href', sh);
+  if (obs.getAttribute('href') !== oh) obs.setAttribute('href', oh);
+  sky.title = ok ? `Show ${name} on the Euclid sky map` : 'The Euclid sky map';
+  obs.title = ok ? `Plan follow-up observations of ${name} (opens the planner in a new tab)`
+    : 'The follow-up planner (opens in a new tab)';
+}
 
-// ---------- selections: one object, or a group drawn with the box or lasso ----------
+// "More", for the pinned object: its position, then its images, fit status and every parameter
+// (objects/<id>.json), loaded when it is first opened, in place in the bar
+async function fillMore(i) {
+  if (HV.more === i) return;
+  HV.more = i;
+  const p = D.pts[i], body = $('#hv-more .hv-more-body'), kind = p.resolved === false ? 'Point-like control' : 'Galaxy';
+  body.replaceChildren(h('p', {class: 'muted small'}, `${kind} · RA ${fmt(p.ra, 5)}°, Dec ${fmt(p.dec, 5)}°`));
+  // what this export kept of the controls' images, when it kept less than the bar shows (meta.json notes)
+  const controlNote = p.resolved === false && META.notes && META.notes.control
+    ? h('p', {class: 'muted small degraded'}, META.notes.control) : null;
+  if (!p.morph && !p.panel) {
+    body.append(h('p', {class: 'muted'}, p.resolved === false
+      ? 'A point-like control object, included to test that the UMAP separates unresolved sources from galaxies.'
+        + ' It has no morphology fits.'
+      : 'Not in the morphology sample, so there are no fits for this object.'));
+    if (controlNote) body.append(controlNote);
+    return;
+  }
+  const note = h('p', {class: 'muted'}, p.morph ? 'Loading fits…' : 'Loading images…');
+  body.append(note);
+  try {
+    const obj = await getJSON(`objects/${encodeURIComponent(p.id)}.json`);
+    const img = obj.image.src ? await loadImage(DATA + obj.image.src) : null;
+    if (HV.more === i) note.replaceWith(...objectViews(obj, img));
+  } catch (e) {
+    if (HV.more === i) note.textContent = `Could not load the ${p.morph ? 'fits' : 'images'} for this object.`;
+  }
+}
+// the group's thumbnails (up to 60, evenly spaced through it; more on request), in place in the bar; one pins its object
+function fillThumbs(limit = 60) {
+  const G = D.group, body = $('#hv-thumbs .hv-more-body');
+  if (!G) return body.replaceChildren();
+  const step = Math.max(1, G.n / limit), shown = [], nf = (k) => k.toLocaleString();
+  for (let k = 0; k < G.n && shown.length < limit; k += step) shown.push(G.list[Math.floor(k)]);
+  const grid = h('div', {class: 'g-grid'}, shown.map((i) => {
+    const c = h('canvas', {width: 64, height: 64, 'aria-hidden': 'true'});
+    blit(c.getContext('2d'), D.pts[i].sprite_idx, 0, 0, 64);
+    return h('button', {type: 'button', class: 'g-thumb', title: `${D.pts[i].id}: pin it`,
+      onclick: () => select(i), onmouseenter: () => setHover(i, null), onmouseleave: () => setHover(-1, null)}, c);
+  }));
+  body.replaceChildren(...[h('p', {class: 'muted small'}, shown.length < G.n
+    ? `${nf(shown.length)} of ${nf(G.n)}, evenly spaced` : `All ${nf(G.n)}`), grid,
+  shown.length < G.n && limit < G.n ? h('button', {type: 'button', class: 'ghost small',
+    onclick: () => fillThumbs(limit * 3)}, `Show up to ${nf(Math.min(G.n, limit * 3))}`) : null].filter(Boolean));
+}
+function syncThumbs() {
+  const d = $('#hv-thumbs'), G = D.group;
+  d.hidden = !G;
+  if (!G) d.open = false;
+  $('.sum-n', d).textContent = G ? `(${G.n.toLocaleString()})` : '';
+  if (d.open) fillThumbs(); else $('.hv-more-body', d).replaceChildren();
+}
+
+// ---------- selections: one pinned object, or a group drawn with the box or lasso ----------
 // A deep link, index.html#id=<id> (the sky map's "Open in explorer"): centre both plots on the object and
-// open its panel. A lens id opens the candidate panel instead (initSparkly).
+// pin it. A lens id opens the candidate panel instead (initSparkly).
 function selectById(id, centre = true) {
   const i = D.pts.findIndex((p) => p.id === id);
   if (i < 0 || !PLOTS.some((P) => P.view)) return false;  // no plot laid out yet: retried once they are
@@ -749,12 +999,14 @@ function selectById(id, centre = true) {
   select(i);
   return true;
 }
+// pin object i in the side bar (it stays marked on both plots), or unpin with -1
 function select(i) {
   D.sel = i;
   PENDING.sel = false;
   for (const P of PLOTS) P.redrawOverlay();
+  const more = $('#hv-more');
+  if (i < 0) more.open = false; else if (more.open) fillMore(i);
   paneSoon();
-  if (i >= 0) openPanel(i); else if (D.group) showGroupPanel(); else { D.panel = 'none'; setDrawer(false); $('#panel').replaceChildren(); }
   writeHash();
 }
 
@@ -767,22 +1019,30 @@ function setGroup(mask, from = null, kind = '') {
   }
   redraw();
   renderGroupBar();
-  if (D.group) showGroupPanel();
-  else if (D.panel === 'group') select(D.sel);
+  syncThumbs();
+  paintHists();
 }
 
 const median = (vals) => {
   const s = Float64Array.from(vals).filter((x) => x === x).sort();
   return s.length ? quantile(s, 0.5) : NaN;
 };
-const groupValues = (key) => { const v = axisValues(key); return D.group.list.map((i) => v[i]); };
+const groupValues = (key) => { const v = axisValues(key); return v ? D.group.list.map((i) => v[i]) : []; };
+// a column's median over the group, worked out once per group and column
+const GMED = {gen: -1, m: new Map()};
+function groupMedian(key) {
+  const G = D.group;
+  if (GMED.gen !== G.gen) [GMED.gen, GMED.m] = [G.gen, new Map()];
+  if (!GMED.m.has(key)) GMED.m.set(key, median(groupValues(key)));
+  return GMED.m.get(key);
+}
 function groupFacts() {  // count on the second plot, and the medians of its two quantities
   const G = D.group, out = {nOn: G.n, med: []};
   if (V && V.ready && V.available) {
     out.nOn = G.list.filter((i) => V.has(i)).length;
     for (const a of ['y', 'x']) {
       const A = V.plane.axes[a];
-      out.med.push({a, c: A.c, key: A.key, log: A.log, m: median(groupValues(A.key))});
+      out.med.push({a, c: A.c, key: A.key, log: A.log, m: groupMedian(A.key)});
     }
   }
   return out;
@@ -802,160 +1062,14 @@ function renderGroupBar() {
   $('#group-text').replaceChildren(...parts);
 }
 
-// The selection in the panel: its count, the medians and where it lies in each plotted quantity, and its
-// thumbnails (up to 120, evenly spaced through the group; more on request). A thumbnail opens its object.
-function showGroupPanel(limit = 120) {
-  const G = D.group, panel = $('#panel');
-  if (!G) return;
-  D.panel = 'group';
-  setDrawer(true);
-  const f = groupFacts(), nf = (k) => k.toLocaleString(), N = D.pts.length;
-  const pct = `${(100 * G.n / N).toFixed(G.n / N < 0.1 ? 1 : 0)}%`;
-  const where = G.from === 'map' ? 'on the UMAP' : 'on the second plot';
-  const strips = [...f.med.filter((m) => !isUmapKey(m.key)).map((m) => distStrip(m.key, m.log, {mask: G.mask})),
-    CB.drawn && !CB.cols.get(CB.drawn).cats ? distStrip(CB.drawn, CB.legend && CB.legend.log, {mask: G.mask}) : null];
-  const step = Math.max(1, G.n / limit), shown = [];
-  for (let k = 0; k < G.n && shown.length < limit; k += step) shown.push(G.list[Math.floor(k)]);
-  const grid = h('div', {class: 'g-grid'}, shown.map((i) => {
-    const c = h('canvas', {width: 64, height: 64, 'aria-hidden': 'true'});
-    blit(c.getContext('2d'), D.pts[i].sprite_idx, 0, 0, 64);
-    return h('button', {type: 'button', class: 'g-thumb', title: `${D.pts[i].id}: open its panel`,
-      onclick: () => select(i), onmouseenter: () => setHover(i, null), onmouseleave: () => setHover(-1, null)}, c);
-  }));
-  panel.replaceChildren(...[  // (replaceChildren would write a null as the text "null")
-    h('div', {class: 'p-head g-head'}, h('div', {class: 'p-title'}, h('h2', {}, 'Selection'),
-      h('div', {class: 'muted small'}, `Drawn with the ${G.kind || 'brush'} ${where}`)),
-    h('button', {type: 'button', class: 'ghost close', 'aria-label': 'Clear the selection', title: 'Clear the selection',
-      onclick: () => setGroup(null)}, '×')),
-    keyNumbers([['objects', nf(G.n)], ['of all objects', pct],
-      ...f.med.filter((m) => !isUmapKey(m.key)).map((m) => [`median ${m.c.label}`, valueText(m.c, m.m)[0]])]),
-    V.available && f.nOn < G.n ? h('p', {class: 'muted small'}, `${nf(G.n - f.nOn)} of them have no value on the`
-      + ' second plot\'s axes and are not on it.') : null,
-    strips.some(Boolean) ? h('h3', {}, 'Where the selection lies', h('span', {class: 'muted'}, `${T.accentName}: selection · grey: all`)) : null,
-    ...strips.filter(Boolean),
-    h('h3', {}, 'Thumbnails', h('span', {class: 'muted'}, shown.length < G.n
-      ? `${nf(shown.length)} of ${nf(G.n)}, evenly spaced` : `all ${nf(G.n)}`)),
-    grid,
-    shown.length < G.n && limit < G.n ? h('button', {type: 'button', class: 'ghost small',
-      onclick: () => showGroupPanel(limit * 3)}, `Show up to ${nf(Math.min(G.n, limit * 3))}`) : null].filter(Boolean));
-}
-
-// One quantity's distribution over every object (grey) with an object (a line) or a group (the accent) on
-// it: a label, a small histogram over the 1st to 99th percentiles, and the value or median
-const SORTED = new Map();
-function sortedOf(key, log) {
-  const id = `${log ? 'log' : 'lin'}:${key}`, v = axisValues(key);
-  if (!SORTED.has(id) && v) SORTED.set(id, Float64Array.from(v, (x) => (log ? (x > 0 ? Math.log10(x) : NaN) : x)));
-  return SORTED.get(id);
-}
-function distStrip(key, log, {i = -1, mask = null}) {
-  const c = axisCol(key), v = sortedOf(key, log);
-  if (!c || !v) return null;
-  const s = v.filter((x) => x === x).sort();
-  if (s.length < 2) return null;
-  const lo = quantile(s, 0.01), hi = quantile(s, 0.99), nb = 40, all = new Float64Array(nb), sel = new Float64Array(nb);
-  const bin = (x) => Math.min(nb - 1, Math.max(0, Math.floor((x - lo) / (hi - lo || 1) * nb)));
-  for (const x of s) all[bin(x)]++;
-  if (mask) for (let k = 0; k < v.length; k++) if (mask[k] && v[k] === v[k]) sel[bin(v[k])]++;
-  const w = 180, hh = 26, dpr = window.devicePixelRatio || 1;
-  const cv = h('canvas', {width: w * dpr, height: hh * dpr, 'aria-hidden': 'true'});
-  const cx = cv.getContext('2d');
-  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const bw = w / nb, mA = Math.max(...all), mS = Math.max(1, ...sel);
-  cx.fillStyle = T.hist;
-  all.forEach((n, k) => cx.fillRect(k * bw + 0.5, hh - 2 - (hh - 4) * n / mA, bw - 1, (hh - 4) * n / mA));
-  if (mask) {
-    cx.fillStyle = T.accent;
-    cx.globalAlpha = 0.8;
-    sel.forEach((n, k) => n && cx.fillRect(k * bw + 1, hh - 2 - (hh - 4) * n / mS, bw - 2, (hh - 4) * n / mS));
-  }
-  let val;
-  if (i >= 0) {
-    const x = v[i];
-    val = x === x ? valueText(c, axisValues(key)[i]).filter(Boolean).join(' ') : 'no value';
-    if (x === x) {
-      const px = Math.min(w - 1.5, Math.max(1.5, (x - lo) / (hi - lo || 1) * w));
-      cx.fillStyle = T.accent;
-      cx.fillRect(px - 1, 0, 2, hh);
-    }
-  } else {
-    const m = median(mask ? [...v].filter((_, k) => mask[k]) : []);
-    val = m === m ? `median ${valueText(c, log ? 10 ** m : m)[0]}` : 'no value';
-  }
-  return h('div', {class: 'dist', 'data-key': key, title: `${c.label}${c.unit ? ` (${c.unit})` : ''}${log ? ', log scale' : ''}: `
-    + '1st to 99th percentile of all objects'}, h('span', {class: 'dist-label'}, c.label), cv, h('span', {class: 'dist-val'}, val));
-}
-
-// after a new colour-by column: the URL, and the panel's strips
+// after a new colour-by column: the URL (the side bar follows through renderPane)
 function colourChanged() {
   writeHash();
-  if (D.panel === 'group') showGroupPanel();
+  paneSoon();
 }
 
-const keyNumbers = (pairs) => h('div', {class: 'keynums'},
-  pairs.map(([k, v]) => h('div', {class: 'keynum'}, h('b', {}, v), h('span', {}, k))));
 const chip = (text, ok, title) => h('span', {class: `chip ${ok ? 'ok' : 'warn'}`, title},
   h('i', {'aria-hidden': 'true'}, ok ? '✓' : '!'), text);
-
-async function openPanel(i) {
-  D.panel = 'object';
-  setDrawer(true);
-  const p = D.pts[i], panel = $('#panel'), kind = p.resolved === false ? 'Point-like control' : 'Galaxy';
-  const sprite = h('canvas', {width: 224, height: 224, class: 'sprite', role: 'img', 'aria-label': `Thumbnail of ${p.id}`});
-  const sx = sprite.getContext('2d');
-  sx.imageSmoothingQuality = 'high';
-  if (!blit(sx, p.sprite_idx, 0, 0, 224)) {  // its sheet is still loading (a deep link): draw it once in
-    const im = D.sheets[Math.floor(p.sprite_idx / D.meta.per_sheet)];
-    if (im) im.addEventListener('load', () => blit(sx, p.sprite_idx, 0, 0, 224), {once: true});
-  }
-  // z: a spec-z only where it agrees with the photo-z (the exporter decides), else the photo-z
-  const observe = observeLink({ra: p.ra, dec: p.dec, name: `${kind} ${p.id}`, id: p.id, z: p.z, zkind: p.zkind,
-    mags: p.mags, src: 'hive-umap'});
-  // back to the selection this object was opened from
-  const back = D.group ? h('button', {type: 'button', class: 'ghost small back', onclick: () => select(-1)},
-    `← Selection (${D.group.n.toLocaleString()})`) : null;
-  panel.replaceChildren(...[back, h('div', {class: 'p-head'}, sprite,
-    h('div', {class: 'p-title'}, h('h2', {}, kind),
-      h('div', {class: 'mono small'}, p.id),
-      h('div', {class: 'muted small'}, `RA ${fmt(p.ra, 5)}°, Dec ${fmt(p.dec, 5)}°`),
-      observe && h('div', {class: 'small obj-links'}, observe, skyLink({ra: p.ra, dec: p.dec, id: p.id,
-        name: `${kind} ${p.id}`}))),
-    h('button', {type: 'button', class: 'ghost close', 'aria-label': 'Close details', onclick: () => select(-1)}, '×'))]
-    .filter(Boolean));
-  // the picture, then three or four key numbers; the rest one click away
-  panel.append(keyNumbers(p.morph
-    ? [['VIS magnitude', fmt(p.mag_vis)], ['VIS − H', fmt(p.color_vis_h)], ['Sérsic n (ours)', fmt(p.sersic_n)],
-      ['Gini (ours)', fmt(p.gini, 3)]]
-    : [['VIS magnitude', fmt(p.mag_vis)], ['VIS − H', fmt(p.color_vis_h)],
-      ['Sérsic n (Euclid Q1)', fmt(p.mer_n)], ['Zoobot featured fraction', fmt(p.zoobot_featured)]]));
-  // where it sits among all objects on the second plot's two quantities and the colour-by column
-  const strips = [];
-  if (V && V.ready && V.available) {
-    for (const a of ['y', 'x']) if (!isUmapKey(V.ax[a].key)) strips.push(distStrip(V.ax[a].key, V.ax[a].log, {i}));
-  }
-  if (CB.drawn && !CB.cols.get(CB.drawn).cats && !strips.some((s) => s && s.dataset.key === CB.drawn)) {
-    strips.push(distStrip(CB.drawn, CB.legend && CB.legend.log, {i}));
-  }
-  if (strips.some(Boolean)) panel.append(h('div', {class: 'dists'}, strips.filter(Boolean)));
-  // what this export kept of the controls' images, when it kept less than the panel shows (meta.json notes)
-  const controlNote = p.resolved === false && META.notes && META.notes.control
-    ? h('p', {class: 'muted small degraded'}, META.notes.control) : null;
-  if (!p.morph && !p.panel) {
-    return panel.append(h('p', {class: 'muted'}, p.resolved === false
-      ? 'A point-like control object, included to test that the UMAP separates unresolved sources from galaxies.'
-        + ' It has no morphology fits.'
-      : 'Not in the morphology sample, so there are no fits for this object.'), controlNote || '');
-  }
-  const note = h('p', {class: 'muted'}, p.morph ? 'Loading fits…' : 'Loading images…');
-  panel.append(note);
-  try {
-    const obj = await getJSON(`objects/${encodeURIComponent(p.id)}.json`);
-    const img = obj.image.src ? await loadImage(DATA + obj.image.src) : null;
-    if (D.sel === i) note.replaceWith(...objectViews(obj, img));
-  } catch (e) {
-    if (D.sel === i) note.textContent = `Could not load the ${p.morph ? 'fits' : 'images'} for this object.`;
-  }
-}
 
 // A panel image's parts that an export may lack (image.missing; scripts/export_viz.py PANEL_PARTS): said plainly
 const PART_NAMES = {bands: 'the four-band strip (VIS, Y, J, H)', data: 'a VIS image of the fit’s field', model: 'the Sérsic model',
@@ -1495,7 +1609,7 @@ function renderAbout(m) {
   box.hidden = false;
 }
 for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon));
-{  // More: the colour scale, its range and the tiles' frames, one click away
+{  // More: the colour scale, its range, the density of the points and the tiles' frames, one click away
   const btn = $('#more-btn'), pop = $('#more-pop');
   const close = (focus) => {
     if (pop.hidden) return;
@@ -1529,7 +1643,7 @@ getJSON('meta.json').then((m) => {
 }).catch(() => {});
 initUmap();
 initSparkly();
-window.ehiveDebug = {U, V, D, S, CB, CELL, T, PLOT_PRESETS, PALETTES, renderPane, ground, colourBy, column, draw, fingerprint, observeUrl,
+window.ehiveDebug = {U, V, D, S, CB, CELL, T, PLOT_PRESETS, PALETTES, renderPane, HV, HISTS, paintHists, ground, colourBy, column, draw, fingerprint, observeUrl,
   skyUrl, explorerUrl, selectById, select, setMode, setHelp, landing: () => LANDING, renderGroupBar, setAxis, setAxes, setLayout, setTool, setGroup, applyPreset, layoutNow,
   // the map's own, as the checks written for one plot call them
   toX: (x) => U.toX(x), toY: (y) => U.toY(y), mosaic: () => U.mosaic(), gridOn: () => U.gridOn(), grid: () => U.grid(),

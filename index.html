@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e-hive · Euclid test viewer</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=0649196db8">
+<link rel="stylesheet" href="style.css?v=d6c7706a16">
 </head>
 <body>
 <header class="top">
@@ -54,6 +54,14 @@
                 title="Colours span the 1st to 99th percentile; values beyond take the end colours">1–99%</button>
               <button type="button" data-range="full" aria-pressed="false" title="Colours span every value">Full range</button>
             </div></div>
+          <div class="more-row"><span class="more-label">Density</span>
+            <div class="seg" role="group" aria-label="How the density of the points shows" id="density">
+              <button type="button" data-density="off" aria-pressed="false" title="Every dot full size and opaque">Off</button>
+              <button type="button" data-density="auto" aria-pressed="true"
+                title="Dots shrink where the view is crowded and crowded dots are partly transparent; alone, a dot keeps its exact colour">Auto</button>
+              <button type="button" data-density="contours" aria-pressed="false"
+                title="As Auto, with thin lines of equal density over the dots (round 80, 50 and 20% of the dots in view)">Contours</button>
+            </div></div>
           <label class="field small" id="frames-opt" title="A thin frame round each tile in its colour-scale colour" hidden><input type="checkbox" id="img-frames" checked> Colour frames on the tiles</label>
         </div>
       </div>
@@ -75,11 +83,13 @@
               similar-looking objects land close together.<span class="help-two"> Right, any two catalogue columns (stellar mass
               against photo-z to start). Each plot has its own colours, its scale in its head.</span></p>
             <ul class="help">
-              <li>Hover a point: its colour thumbnail (R = H, G = Y + J, B = VIS) and values show in the hover window at the
-                right<span class="help-two">, and the same object pops out on the other plot</span>.</li>
-              <li>Click a point for its details, in a card over the plots<span class="help-two">; it stays marked on both</span>.</li>
+              <li>Hover a point: its colour thumbnail (R = H, G = Y + J, B = VIS), its stellar mass, redshift, size and
+                S&eacute;rsic n among all objects, and a few values show in the side bar at the right<span class="help-two">,
+                and the same object pops out on the other plot</span>. Its links open it on the sky map or in the planner.</li>
+              <li>Click a point to pin it in the side bar<span class="help-two">; it stays marked on both plots</span>. Its
+                <em>More</em> holds its images, fit and all parameters. Click empty space or press Esc to unpin.</li>
               <li><em>Shift</em>-drag, or the box or lasso tool, selects a group<span class="help-two">, marked on both plots</span>;
-                its thumbnails and medians open in the card.</li>
+                the side bar's distributions show it against all objects, and its thumbnails open there.</li>
               <li class="help-two">The <em>y</em> and <em>x</em> buttons (type to search) or a preset change the right-hand plot;
                 <em>log</em> and the arrows set scale and direction. Drag the line between the plots, or expand one with its corner button.</li>
               <li>Colour <span class="help-two">both plots</span><span class="help-one" hidden>the map</span> by any column: open
@@ -103,7 +113,7 @@
     </div>
     <div class="toolbar sub legend-row"><div id="legend" class="legend" aria-live="polite"></div>
       <div id="group-bar" class="group-bar" role="status" hidden><i class="dot" aria-hidden="true"></i><span id="group-text"></span>
-        <button type="button" id="group-thumbs" class="ghost small" data-icon="tiles" title="The selection's thumbnails and medians, in the details card">Thumbnails</button>
+        <button type="button" id="group-thumbs" class="ghost small" data-icon="tiles" title="The selection's thumbnails, in the side bar">Thumbnails</button>
         <button type="button" id="group-clear" class="ghost small close-x" aria-label="Clear the selection" title="Clear the selection (Esc)">&times;</button>
       </div></div>
     <div class="umap-body">
@@ -118,7 +128,7 @@
             <canvas id="plot" class="base" role="img" aria-label="UMAP of the patch: each point is a galaxy or a point-like control object, placed by the similarity of its image stamps."></canvas>
             <canvas class="over" aria-hidden="true"></canvas>
             <div id="umap-empty" class="empty" hidden></div>
-            <p class="hint">Drag to pan · scroll to zoom · shift-drag to select · click for details</p>
+            <p class="hint">Drag to pan · scroll to zoom · shift-drag to select · click to pin</p>
             <button type="button" class="max-btn" data-max="map" data-icon="expand" title="Give the UMAP the whole width" aria-label="Expand the UMAP to the whole width"></button>
             <button type="button" class="both-btn" data-icon="panes" title="Show the UMAP and the plot side by side again" hidden>Show both plots</button>
           </div>
@@ -157,31 +167,47 @@
           </div>
         </section>
       </div>
-      <!-- the hover window: one fixed place for the object under the pointer on either plot (else the selected
-           one); its rows keep their places, so it never changes size as it fills or empties -->
-      <aside id="side" class="side" aria-label="The object under the pointer">
+      <!-- the side bar: the object under the pointer on either plot, else the pinned one (a click pins), else the
+           last one hovered; its stamp, its links, four distributions and a few values, in rows that keep their
+           places, so it never changes size as it fills; "More" opens the pinned object's images and fits in place -->
+      <aside id="side" class="side" aria-label="The object under the pointer, or the pinned one">
         <div id="hover-pane" class="hover-pane" data-state="empty">
           <div class="hv-img"><canvas id="hv-canvas" aria-hidden="true"></canvas>
-            <p class="hv-empty">Hover a point on either plot to see it here</p></div>
+            <p class="hv-empty">Hover a point on either plot to see it here; click to pin it</p></div>
+          <div class="hv-links obj-links">
+            <a id="hv-sky" class="sky-link" href="sky.html" title="The Euclid sky map">Show on sky</a>
+            <a id="hv-observe" class="observe" href="observe.html" target="_blank" rel="noopener"
+              title="The follow-up planner (opens in a new tab)">Observe ↗</a></div>
           <div class="hv-body">
-            <div class="hv-head"><span class="hv-src"></span><span class="hv-id mono"></span></div>
+            <div class="hv-head"><span class="hv-src"></span><span class="hv-id mono"></span>
+              <button type="button" id="hv-unpin" class="ghost hv-unpin" aria-label="Unpin" title="Unpin (Esc, or click empty space)">&times;</button></div>
             <div class="hv-val"><span class="hv-keys" title="Its colour on the UMAP and on the plot"><i class="key" data-pal="map"></i><i class="key" data-pal="plot"></i></span>
-              <strong class="hv-num">&mdash;</strong><span class="hv-unit muted"></span></div>
-            <div class="hv-col muted"></div>
+              <strong class="hv-num">&mdash;</strong><span class="hv-unit muted"></span><span class="hv-col muted"></span></div>
+            <div class="hv-hists" id="hv-hists">
+              <div class="hh" data-h="mass"><div class="hh-top"><span class="hh-label">Stellar mass</span><span class="hh-val"></span></div>
+                <div class="hh-plot"><canvas aria-hidden="true"></canvas><i class="hh-mark"></i></div></div>
+              <div class="hh" data-h="z"><div class="hh-top"><span class="hh-label">Redshift</span><span class="hh-val"></span></div>
+                <div class="hh-plot"><canvas aria-hidden="true"></canvas><i class="hh-mark"></i></div></div>
+              <div class="hh" data-h="size"><div class="hh-top"><span class="hh-label">Size</span><span class="hh-val"></span></div>
+                <div class="hh-plot"><canvas aria-hidden="true"></canvas><i class="hh-mark"></i></div></div>
+              <div class="hh" data-h="n"><div class="hh-top"><span class="hh-label">S&eacute;rsic n</span><span class="hh-val"></span></div>
+                <div class="hh-plot"><canvas aria-hidden="true"></canvas><i class="hh-mark"></i></div></div>
+            </div>
             <dl class="hv-rows">
               <div><dt>VIS</dt><dd data-row="vis"></dd></div>
               <div><dt>VIS &minus; H</dt><dd data-row="vish"></dd></div>
-              <div><dt>S&eacute;rsic n</dt><dd data-row="n"></dd></div>
               <div><dt>Zoobot</dt><dd data-row="zoo"></dd></div>
               <div><dt data-label="y">y</dt><dd data-row="y"></dd></div>
               <div><dt data-label="x">x</dt><dd data-row="x"></dd></div>
-              <div><dt>Sample</dt><dd data-row="kind"></dd></div>
             </dl>
             <p class="hv-note muted"></p>
           </div>
+          <details id="hv-more" class="hv-more" hidden><summary>More<span class="sum-long">: images, fit and all parameters</span></summary>
+            <div class="hv-more-body"></div></details>
+          <details id="hv-thumbs" class="hv-more" hidden><summary>Thumbnails<span class="sum-long"> of the selection</span> <span class="sum-n"></span></summary>
+            <div class="hv-more-body"></div></details>
         </div>
       </aside>
-      <aside id="panel" class="panel" aria-label="Details" aria-live="polite"></aside>
     </div>
   </section>
 
@@ -251,7 +277,7 @@
 </dialog>
 <script src="links.js?v=5a449799e6"></script>
 <script src="colourby.js?v=e1a55ef5d7"></script>
-<script src="plot.js?v=f775f74798"></script>
-<script src="app.js?v=f9ed43b150"></script>
+<script src="plot.js?v=16cbf669bd"></script>
+<script src="app.js?v=68c35702d2"></script>
 </body>
 </html>

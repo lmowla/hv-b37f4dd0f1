@@ -64,9 +64,11 @@ own queries and files today. <span class="eu">Euclid</span> is terracotta, <span
 slate and <span class="ru">Rubin</span> is sage throughout.</p>
 
 <div class="cards">
-<div class="card r"><b class="big ro">2&times; sharper</b>Roman's near-infrared PSF is 0.087&ndash;0.146&Prime; FWHM
-(F106&ndash;F184)<a class="src" href="#s12">12</a>, against 0.34&ndash;0.35&Prime; for Euclid NISP<a class="src" href="#s28">28</a>.
-In the optical, Roman F062 (0.058&Prime;) is also sharper than Euclid VIS (0.13&Prime;)<a class="src" href="#s26">26</a>.</div>
+<div class="card r"><b class="big ro">2&times; sharper in the near-infrared</b>By design, Roman's PSF is 0.087&ndash;0.146&Prime; FWHM
+(F106&ndash;F184)<a class="src" href="#s12">12</a>, against 0.34&ndash;0.35&Prime; for Euclid NISP<a class="src" href="#s28">28</a>, and 0.058&Prime; in F062 against 0.13&Prime; for
+Euclid VIS<a class="src" href="#s26">26</a>. These are the optics alone. <span class="meas">Measured for this project</span> on the served images of dataset A, stars are
+0.17&ndash;0.20&Prime; wide in every Roman filter, against 0.19&Prime; for Euclid VIS and 0.48&ndash;0.52&Prime; for Y, J, H: about 2.7&times; sharper than
+Euclid in the near-infrared, and no sharper than VIS in the optical.</div>
 <div class="card e"><b class="big eu">&asymp;1,900 deg&sup2;</b>Euclid DR1-Foundation, public since 12 Nov 2026<a class="src" href="#s36">36</a>,
 on top of Q1 (63.1 deg&sup2;, Mar 2025)<a class="src" href="#s30">30</a>. Roman's science surveys start 1 Jan 2027; its first
 survey releases come no earlier than late 2027<a class="src" href="#s4">4</a>.</div>
@@ -205,11 +207,19 @@ resampled mosaics are broader than the instrument PSF. Dotted lines: native and 
 has pixel_scale 0.05497&Prime; and shape 5000 &times; 5000 in its ASDF header<a class="src" href="#s59">59</a>. Two roman-docs pages instead say the
 prompt L3 products are resampled at the native pixel scale<a class="src" href="#s7">7</a><span class="src">,</span><a class="src" href="#s8">8</a>; the files themselves are at 0.055&Prime;, which is what we use.</p>
 <h3>FWHM in kiloparsecs</h3>
+<p>The first four Roman rows are the documented PSF of the optics. The rows marked measured are Gaussian fits to stars (VIS 18.5&ndash;21.5) on the
+per-visit coadds of dataset A, from our pilot on that field; the same fit gives 0.192&Prime; for Euclid VIS and 0.478, 0.494, 0.517&Prime; for Y, J, H.
+Roman's 0.11&Prime; pixels undersample its optics below about 1.3&nbsp;&micro;m, and these early coadds, resampled to 0.055&Prime; from a few exposures per visit,
+do not recover the optical PSF. A finer combination of all visits might; we have not tested that.</p>
 <table class="l"><tr><th>PSF</th><th class="n">FWHM (&Prime;)</th><th class="n">z = 0.5</th><th class="n">z = 1</th><th class="n">z = 2</th></tr>
 <tr><td class="ro">Roman F062</td><td class="n">0.058</td><td class="n">0.36 kpc</td><td class="n">0.48</td><td class="n">0.50</td></tr>
 <tr><td class="ro">Roman F106</td><td class="n">0.087</td><td class="n">0.55</td><td class="n">0.72</td><td class="n">0.75</td></tr>
 <tr><td class="ro">Roman F158</td><td class="n">0.128</td><td class="n">0.81</td><td class="n">1.05</td><td class="n">1.10</td></tr>
 <tr><td class="ro">Roman F184</td><td class="n">0.146</td><td class="n">0.92</td><td class="n">1.20</td><td class="n">1.25</td></tr>
+<tr><td class="ro">Roman F062, served coadd <span class="meas">measured</span></td><td class="n">0.166</td><td class="n">1.05</td><td class="n">1.37</td><td class="n">1.42</td></tr>
+<tr><td class="ro">Roman F106, served coadd <span class="meas">measured</span></td><td class="n">0.177</td><td class="n">1.12</td><td class="n">1.46</td><td class="n">1.52</td></tr>
+<tr><td class="ro">Roman F158, served coadd <span class="meas">measured</span></td><td class="n">0.185</td><td class="n">1.17</td><td class="n">1.52</td><td class="n">1.59</td></tr>
+<tr><td class="ro">Roman F184, served coadd <span class="meas">measured</span></td><td class="n">0.195</td><td class="n">1.23</td><td class="n">1.60</td><td class="n">1.67</td></tr>
 <tr><td class="eu">Euclid VIS, instrument</td><td class="n">0.13</td><td class="n">0.82</td><td class="n">1.07</td><td class="n">1.12</td></tr>
 <tr><td class="eu">Euclid VIS, Q1 MER mosaic</td><td class="n">0.203</td><td class="n">1.28</td><td class="n">1.67</td><td class="n">1.74</td></tr>
 <tr><td class="eu">Euclid Y or H, instrument</td><td class="n">0.35</td><td class="n">2.20</td><td class="n">2.88</td><td class="n">3.00</td></tr>
@@ -410,6 +420,19 @@ The overlap code uses a simplified union of the two pointings (0.73 deg&sup2;), 
 <p><b>What Rubin has there today</b> (DP2, data-rights holders only): EDFS_a, 173 LSSTCam visits (u 7, g 31, r 33, i 59, z 34, y 9) over 51 nights, coadd 5&sigma; at the field
 centre g 25.63, r 25.53, i 25.65, z 24.53, y 23.08 (no u coadd depth given), mean visit seeing 0.98&ndash;1.56&Prime;<a class="src" href="#s57">57</a>. DP1 adds 272 LSSTComCam visits around 59.10, &minus;48.73<a class="src" href="#s55">55</a>.
 That is &asymp;1.3 mag shallower than the 10-year WFD in g and r<a class="src" href="#s60">60</a>; the VIS &lt; 23 galaxies counted above are 2.5 mag or more brighter than these limits.</p>
+<h3 id="rgb">The same galaxies in colour</h3>
+<figure><img src="figures/09_rgb_gallery.png" alt="Eighteen galaxies as colour images from Euclid and from Roman">
+<figcaption>Eighteen extended galaxies from the pilot sample in this field, brightest at the top left, each 6.4&Prime; across. Three panels per galaxy.
+<span class="eu">Euclid VIS + NIR</span>: the explorer's thumbnail (red H, green Y + J, blue VIS), at 0.1&Prime;/px.
+<span class="eu">Euclid Y, J, H</span> and <span class="ro">Roman F106, F129, F158</span>: red, green and blue from the longest to the shortest of the three bands, Roman
+from the four visits combined at the served 0.055&Prime;/px. All use one natural stretch: brightness is an arcsinh of the summed flux from the sky to the
+galaxy's peak, the hue is the band ratio, and colour fades to grey where the signal is within the noise. In the two near-infrared panels each Euclid band is
+scaled so its flux within 1.5&Prime; equals Roman's, and both share one brightness scale, so the colours agree by construction and only sharpness and noise differ.
+Coloured rings at some Euclid cores come from the PSF differing between Y, J and H; streaks in two Roman panels are diffraction spikes or trails from
+outside the panel. <span class="meas">measured for this project</span></figcaption></figure>
+<p>In the near-infrared Roman is plainly sharper than Euclid (measured PSF 0.18&Prime; against 0.48&ndash;0.52&Prime;): bulges, bars, dust lanes and close pairs that
+Euclid Y, J, H blend are separate in Roman. Against Euclid VIS (0.19&Prime;) the Roman coadds as served are about as sharp, not sharper; what Roman adds there
+is colour at that resolution.</p>
 <p>The measured image comparison (side-by-side stamps, astrometry, PSF and depth in this field) is in preparation in a separate pilot report.</p>
 
 <h2 id="others">9. Other missions on the Roman fields</h2>
@@ -441,8 +464,9 @@ downloaded (section 8).</li>
 <div class="two"><div>
 <h3 class="ro">What Roman adds to a Euclid project</h3>
 <ul class="tight">
-<li><b>Near-infrared resolution</b>: 0.09&ndash;0.15&Prime; FWHM in F106&ndash;F184 against 0.35&Prime; (instrument) or &asymp;0.5&Prime; (MER mosaics) for NISP: rest-frame optical
-structure at z &asymp; 1&ndash;2 at &asymp;1 kpc instead of &asymp;3&ndash;4 kpc. Bulges, bars, clumps and colour gradients become measurable in the NIR, and lens arcs separate
+<li><b>Near-infrared resolution</b>: 0.09&ndash;0.15&Prime; FWHM by design in F106&ndash;F184 (0.18&ndash;0.20&Prime; measured on the served dataset A coadds) against
+0.35&Prime; (instrument) or &asymp;0.5&Prime; (MER mosaics) for NISP: rest-frame optical
+structure at z &asymp; 1&ndash;2 at &asymp;1&ndash;1.6 kpc instead of &asymp;3&ndash;4 kpc. In the optical the served Roman images are no sharper than Euclid VIS. Bulges, bars, clumps and colour gradients become measurable in the NIR, and lens arcs separate
 from lens light in more than one band.</li>
 <li><b>Extra bands</b>: F062 and F087 split the VIS window; F184 and F213 extend past H<sub>E</sub>. Six filters in dataset A versus Euclid's four.</li>
 <li><b>Depth per visit</b>: one 57 s Roman exposure (&asymp;24.4 AB) matches the full Euclid Wide NISP depth; dataset A has about 4 visits per filter per skycell,

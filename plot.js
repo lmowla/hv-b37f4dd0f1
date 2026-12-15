@@ -30,6 +30,35 @@ const CELL = 56;
 // (each plot keeps its own copy, P.gut)
 const GUT = {L: 50, B: 30, T: 14};
 const FADE = 0.16;  // alpha of the objects outside a group, while a group is selected
+// Density (D.density: 'off', 'auto' or 'contours'). Auto: the dots shrink where the view is crowded and
+// crowded dots are drawn partly transparent, so the density of the points shows and the colours stay; Contours
+// adds thin lines of equal density over the dots. Both are worked out from a coarse grid of counts over the
+// view (DENS.cell px), made again when a zoom or pan comes to rest, never on a mouse move.
+const DENSITIES = ['off', 'auto', 'contours'];
+const DENS = {
+  cell: 8,          // CSS px: the density grid's cell
+  cover: 1,         // a dot's area over the room each dot has in the crowd a typical dot sees
+  rMin: 1.25,       // CSS px: the smallest dot (a smaller one is mostly its anti-aliased edge, and loses its colour)
+  alpha: [1, 0.8, 0.65, 0.5],  // by how many other dots overlap one: under 0.5, 1.5, 3, more
+  slices: 16,       // draw order: random slices, each in its own order of colours (no colour always on top);
+  paths: 400,       // fewer slices when colours x alpha levels x slices would pass this many paths (48 bins: 2)
+  rest: 150,        // ms after the last zoom or pan frame before the grid is made again
+  levels: [0.2, 0.5, 0.8],  // contours: through the density at these quantiles of the dots (enclosing 80, 50, 20 %)
+};
+// each object's random slice, the same on both plots and on every load (a fixed seed)
+let SLICE = new Uint8Array(0);
+function slices(n) {
+  if (SLICE.length === n) return SLICE;
+  SLICE = new Uint8Array(n);
+  let a = 0x9e3779b9;
+  for (let i = 0; i < n; i++) {  // mulberry32
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    SLICE[i] = (((t ^ (t >>> 14)) >>> 0) / 4294967296) * DENS.slices;
+  }
+  return SLICE;
+}
 
 // the state every plot shows: read through each plot, so a plot reads like the single plot it once was
 const SHARED = ['pts', 'UX', 'UY', 'sheets', 'decoded', 'meta', 'bins', 'binColors', 'binColorsBy', 'order', 'mode', 'frames',
@@ -39,7 +68,7 @@ function makePlot({name, wrap, umap = false}) {
   const P = {name, wrap, umap, canvas: $('canvas.base', wrap), ov: $('canvas.over', wrap), W: 0, H: 0,
     X: null, Y: null, view: null, plane: null, fitS: 1, w0: 6, gen: 0, cells: null, index: null, ticks: {x: [], y: []},
     ax: {x: {key: 'u:x', log: false, flip: false}, y: {key: 'u:y', log: false, flip: false}}, axisNote: '',
-    shown: true, ready: false, dirty: true, ovDirty: true, brush: null, gut: {...GUT}};
+    shown: true, ready: false, dirty: true, ovDirty: true, brush: null, gut: {...GUT}, dens: null, rNow: 2.5};
   for (const k of SHARED) Object.defineProperty(P, k, {get: () => D[k], enumerable: false});
   P.ctx = P.canvas.getContext('2d');
   P.octx = P.ov.getContext('2d');
@@ -184,6 +213,101 @@ function makePlot({name, wrap, umap = false}) {
     return 1.2 * (d.sort((x, y) => x - y)[d.length >> 1] || 6);
   }
 
+  // ---------- density: a grid of counts over the view, made when the view comes to rest ----------
+  // cnt: the objects in each DENS.cell px cell of the view; sm: the same, smoothed (a 1-2-1 filter twice each
+  // way, about a cell's Gaussian); rho: the crowd a dot sees, the points-weighted mean density (dots per px²);
+  // path: the contours (Contours only), in the grid's own screen px. The view it was made for is kept, so a
+  // zoom or pan in between maps the grid onto the screen (densities scale by the change of area).
+  function densityGrid() {
+    const t0 = performance.now(), v = P.view, {W, H} = P, c = DENS.cell, nx = Math.ceil(W / c), ny = Math.ceil(H / c);
+    const cnt = new Float32Array(nx * ny);
+    let N = 0;
+    visit(worldX(0), worldX(W), worldY(H), worldY(0), (i) => {
+      const x = toX(P.X[i]), y = toY(P.Y[i]);
+      if (!(x >= 0 && y >= 0 && x < W && y < H)) return;
+      cnt[Math.floor(y / c) * nx + Math.floor(x / c)]++;
+      N++;
+    });
+    let s2 = 0;
+    for (let k = 0; k < cnt.length; k++) s2 += cnt[k] * cnt[k];
+    const sm = cnt.slice(), tmp = new Float32Array(nx * ny);
+    for (let pass = 0; pass < 2; pass++) {
+      for (let y = 0; y < ny; y++) {
+        for (let x = 0; x < nx; x++) {
+          const k = y * nx + x;
+          tmp[k] = (2 * sm[k] + (x > 0 ? sm[k - 1] : 0) + (x < nx - 1 ? sm[k + 1] : 0)) / 4;
+        }
+      }
+      for (let y = 0; y < ny; y++) {
+        for (let x = 0; x < nx; x++) {
+          const k = y * nx + x;
+          sm[k] = (2 * tmp[k] + (y > 0 ? tmp[k - nx] : 0) + (y < ny - 1 ? tmp[k + nx] : 0)) / 4;
+        }
+      }
+    }
+    P.dens = {gen: P.gen, W, H, cx: v.cx, cy: v.cy, s: v.s, ay: v.ay, nx, ny, cnt, sm, N,
+      rho: N ? s2 / (N * c * c) : 0, path: null, levels: []};
+    if (D.density === 'contours') densityContours(P.dens);
+    P.dens.ms = performance.now() - t0;
+  }
+  // the contours of sm at the levels that enclose 80, 50 and 20 % of the dots in view, by marching squares
+  // through the cell centres (a saddle is split one way); one Path2D of line segments
+  function densityContours(d) {
+    const {nx, ny, sm, cnt} = d, c = DENS.cell, at = [];
+    for (let k = 0; k < cnt.length; k++) for (let j = 0; j < cnt[k]; j++) at.push(sm[k]);
+    at.sort((a, b) => a - b);
+    d.levels = at.length > 20 ? [...new Set(DENS.levels.map((q) => quantile(at, q)))].filter((L) => L > 0.05) : [];
+    const path = new Path2D(), X = (x) => (x + 0.5) * c, Y = (y) => (y + 0.5) * c;
+    for (const L of d.levels) {
+      for (let y = 0; y < ny - 1; y++) {
+        for (let x = 0; x < nx - 1; x++) {
+          const a = sm[y * nx + x], b = sm[y * nx + x + 1], e = sm[(y + 1) * nx + x + 1], f = sm[(y + 1) * nx + x];
+          const code = (a >= L) | ((b >= L) << 1) | ((e >= L) << 2) | ((f >= L) << 3);
+          if (code === 0 || code === 15) continue;
+          const t = (p, q) => (L - p) / (q - p);  // where the level crosses an edge, from its first corner
+          const top = [X(x + t(a, b)), Y(y)], right = [X(x + 1), Y(y + t(b, e))];
+          const bottom = [X(x + t(f, e)), Y(y + 1)], left = [X(x), Y(y + t(a, f))];
+          const seg = (p, q) => { path.moveTo(p[0], p[1]); path.lineTo(q[0], q[1]); };
+          switch (code) {
+            case 1: case 14: seg(left, top); break;
+            case 2: case 13: seg(top, right); break;
+            case 3: case 12: seg(left, right); break;
+            case 4: case 11: seg(right, bottom); break;
+            case 6: case 9: seg(top, bottom); break;
+            case 7: case 8: seg(left, bottom); break;
+            case 5: seg(left, top); seg(right, bottom); break;
+            case 10: seg(top, right); seg(left, bottom); break;
+          }
+        }
+      }
+    }
+    d.path = path;
+  }
+  let densTimer = 0;
+  // the grid for this view: made at once when there is none (or the plot changed size or plane), else again
+  // DENS.rest ms after the view stops moving; until then the last one, mapped onto the moved view
+  function densityNow() {
+    const v = P.view, d = P.dens;
+    if (!d || d.gen !== P.gen || d.W !== P.W || d.H !== P.H || d.ay !== v.ay
+      || (D.density === 'contours' && !d.path)) {
+      clearTimeout(densTimer);
+      densityGrid();
+    } else if (d.cx !== v.cx || d.cy !== v.cy || d.s !== v.s) {
+      clearTimeout(densTimer);
+      densTimer = setTimeout(() => { densityGrid(); P.redraw(); }, DENS.rest);
+    }
+    return P.dens;
+  }
+  // the dot radius with density on: a dot's area is DENS.cover times the room each dot has in the crowd a
+  // typical dot sees (rho), between DENS.rMin and the radius without density (dotR); it grows smoothly as one
+  // zooms in, and is the old size again by about x4
+  const densR = (d) => {
+    const r0 = dotR(), area = (d.s / P.view.s) ** 2;  // the grid's px² per px² now
+    if (!d.rho) return r0;
+    return Math.min(r0, Math.max(DENS.rMin, Math.sqrt(DENS.cover / (Math.PI * d.rho * area))));
+  };
+  P.densR = () => (D.density && D.density !== 'off' && P.dens ? densR(P.dens) : dotR());
+
   // The Images mode's cells at this zoom: cached per plane and zoom level, so panning reuses them and only a
   // zoom bins the objects again (one pass over them). The grid is fixed to the plane (cell 0 starts at the
   // plane's lower-left corner, x0, y0), so a pan moves the tiles without changing them. Each cell's object
@@ -287,7 +411,10 @@ function makePlot({name, wrap, umap = false}) {
           ctx.strokeRect(x + 1, y + 1, t - 2, t - 2);  // the frame carries the colour scale
         }
       }
+    } else if (D.density && D.density !== 'off') {
+      drawDense(G);
     } else {
+      P.rNow = r;
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = ground();  // a halo of the ground between overlapping dots
       if (G) {  // a group: every other object a small faded dot of one colour, beneath it
@@ -324,6 +451,97 @@ function makePlot({name, wrap, umap = false}) {
     plotStatus(P);
   };
 
+  // The dots with density on. Each dot's alpha comes from the dots that overlap it: the density at its place
+  // (the smoothed grid less its own share, and never more than the others in its own cell) times the area of a
+  // dot two radii across. A dot with less than half another over it, and so any dot alone in its cell, is
+  // drawn at full alpha, its legend colour exactly; a crowded one down to 0.4, so where dots of
+  // one colour pile up the pile keeps that colour, and where colours mix, the mix shows. Draw order: the
+  // objects without a value first (beneath, smaller), then random slices (16, or 2 for a scale of 48 colours),
+  // each in its own order of colours (rotated, and every other slice reversed), so no colour is always on top. One path per slice, colour and
+  // alpha level.
+  let BK = {n: 0, cnt: null};
+  function drawDense(G) {
+    const {ctx, W, H} = P, d = densityNow(), r = densR(d), area = (d.s / P.view.s) ** 2, c = DENS.cell;
+    const dpr = P.canvas.width / W || 1, snap = r < 2;
+    const nb = colors().length, NL = DENS.alpha.length, sl = slices(D.pts.length);
+    const ns = Math.max(2, Math.min(DENS.slices, Math.floor(DENS.paths / (nb * NL)))), nk = NL + ns * nb * NL;
+    const n = D.pts.length;
+    if (BK.n !== n) BK = {n, x: new Float32Array(n), y: new Float32Array(n), key: new Int32Array(n), idx: new Int32Array(n), ord: new Int32Array(n)};
+    if (!BK.cnt || BK.cnt.length !== nk + 1) [BK.cnt, BK.start, BK.fill] = [new Int32Array(nk + 1), new Int32Array(nk + 1), new Int32Array(nk + 1)];
+    const cnt = BK.cnt.fill(0), disc = Math.PI * (2 * r) ** 2, own = 0.140625;  // (6/16)² of a dot stays in its cell
+    // screen px now to the grid's px: g = x * k0 + ax (and y * k0 + ay)
+    const v = P.view, k0 = d.s / v.s, ax = d.W / 2 - (W / 2) * k0 + (v.cx - d.cx) * d.s;
+    const ay = d.H / 2 - (H / 2) * k0 - (v.cy - d.cy) * d.s * v.ay;
+    const oMean = d.rho * area * disc;
+    P.rNow = r;
+    if (G) {  // a group: every other object a small faded dot of one colour, beneath it
+      ctx.beginPath();
+      ctx.fillStyle = D.mode === 'images' ? T.fadeDark : T.fadeLight;
+      const rr = Math.max(0.8, r * 0.7);
+      for (const i of D.order) {
+        if (G[i]) continue;
+        const x = toX(P.X[i]), y = toY(P.Y[i]);
+        if (!(x >= -8 && y >= -8 && x <= W + 8 && y <= H + 8)) continue;
+        ctx.moveTo(x + rr, y);
+        ctx.arc(x, y, rr, 0, 2 * Math.PI);
+      }
+      ctx.fill();
+    }
+    let m = 0;
+    for (const i of D.order) {
+      if (G && !G[i]) continue;
+      let x = toX(P.X[i]), y = toY(P.Y[i]);
+      if (!(x >= -8 && y >= -8 && x <= W + 8 && y <= H + 8)) continue;  // also drops objects left out (NaN)
+      // the grid cell under the dot, in the grid's view
+      const gx = Math.floor((x * k0 + ax) / c), gy = Math.floor((y * k0 + ay) / c);
+      const g = gy * d.nx + gx, o = gx >= 0 && gy >= 0 && gx < d.nx && gy < d.ny
+        ? Math.max(0, Math.min(d.sm[g] - own, d.cnt[g] - 1)) / (c * c) * area * disc : oMean;
+      const lev = o < 0.5 ? 0 : o < 1.5 ? 1 : o < 3 ? 2 : 3, b = D.bins[i], s = sl[i] % ns;
+      if (snap) {  // a small dot centred on a device pixel, so that pixel is wholly inside it
+        x = (Math.round(x * dpr - 0.5) + 0.5) / dpr;
+        y = (Math.round(y * dpr - 0.5) + 0.5) / dpr;
+      }
+      const pos = (b + 5 * s) % nb, key = b < 0 ? lev : NL + ((s * nb + (s % 2 ? nb - 1 - pos : pos)) * NL) + lev;
+      BK.x[m] = x;
+      BK.y[m] = y;
+      BK.key[m] = key;
+      BK.idx[m++] = i;
+      cnt[key + 1]++;
+    }
+    for (let k = 0; k < nk; k++) cnt[k + 1] += cnt[k];
+    const start = BK.start, fill = BK.fill, ord = BK.ord;  // (kept between draws: no garbage per frame)
+    start.set(cnt);
+    fill.set(cnt);
+    for (let j = 0; j < m; j++) ord[fill[BK.key[j]]++] = j;
+    const lw = Math.min(1.5, r - 2);  // a halo of the ground only round dots large enough to keep it
+    ctx.lineWidth = Math.max(lw, 0);
+    ctx.strokeStyle = ground();
+    for (let k = 0; k < nk; k++) {
+      if (start[k + 1] === start[k]) continue;
+      const lev = k % NL, j0 = ord[start[k]], i0 = BK.idx[j0], rr = D.bins[i0] < 0 ? Math.max(DENS.rMin * 0.8, r * 0.6) : r;
+      ctx.globalAlpha = DENS.alpha[lev];
+      ctx.fillStyle = colorOf(i0);
+      ctx.beginPath();
+      for (let q = start[k]; q < start[k + 1]; q++) {
+        const j = ord[q];
+        ctx.moveTo(BK.x[j] + rr, BK.y[j]);
+        ctx.arc(BK.x[j], BK.y[j], rr, 0, 2 * Math.PI);
+      }
+      if (lw >= 0.4) ctx.stroke();
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (D.density === 'contours' && d.path) {  // thin neutral lines of equal density, over the dots
+      ctx.save();
+      ctx.setTransform(dpr / k0, 0, 0, dpr / k0, -dpr * ax / k0, -dpr * ay / k0);
+      ctx.strokeStyle = D.mode === 'images' ? T.inkDark : T.inkLight;
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = k0;
+      ctx.stroke(d.path);
+      ctx.restore();
+    }
+  }
+
   // The overlay: the selected object (a ring with four ticks, or an arrow at the edge when it is off screen),
   // the hovered one, the linked highlight of an object hovered on the other plot (a ring and its thumbnail
   // in a small card beside it), and a brush being drawn
@@ -354,7 +572,7 @@ function makePlot({name, wrap, umap = false}) {
         return true;
       }
       if (x < -4 || y < -4 || x > W + 4 || y > H + 4) return false;
-      const rad = mos ? t / 2 + 2 : r + 3;
+      const rad = mos ? t / 2 + 2 : Math.max(P.rNow, 1.5) + 3;
       stroke(w, () => (mos ? c.rect(x - rad, y - rad, 2 * rad, 2 * rad) : c.arc(x, y, rad, 0, 2 * Math.PI)));
       if (ticks) {  // the selection: four short ticks outside the ring, so it reads at a glance
         stroke(w, () => {

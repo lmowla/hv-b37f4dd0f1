@@ -51,6 +51,9 @@ light palette. Screenshots are of the 10,500-object export at 1440 × 900 unless
 </div>
 
 <div class="note-box">
+<p><b>Third round.</b> The hover window became a <a href="#side-bar">side bar</a> with four histograms, the
+pinned object, its links and its details; the drawer is gone. A <a href="#density">density setting</a> stops the
+dots printing into a solid mass at ×1.</p>
 <p><b>Second round (same day).</b> Three changes followed. The two cursor boxes (the tooltip by the cursor and the
 thumbnail card on the other plot) are replaced by one <a href="#hover-window">hover window</a> at the right. Each plot now
 has <a href="#two-palettes">its own palette</a>, taken from a second reference image, and the page accent moved from
@@ -58,6 +61,106 @@ mustard to coral-peach. The browser checks used to stop at the details step; the
 <a href="#stall">renderer crash in Chrome</a>, now avoided in the page. The sections below the next two describe the
 first round; where they say mustard, read coral-peach.</p>
 </div>
+
+<h2 id="side-bar">Third round: the side bar</h2>
+<p>The hover window is now a side bar that does more. Under the stamp it always shows four small histograms: stellar mass,
+redshift (photo-z), size (the Q1 VIS Sérsic radius, on a log axis) and Sérsic n. Each shows all objects, with a line and
+the number for the hovered or pinned object. An object with no value says “no value” quietly. A click pins an object in the
+bar; there is no details drawer any more. <b>Show on sky</b> and <b>Observe</b> sit under the stamp. A <b>More</b> fold,
+closed by default, opens the object's images, fit and parameters inside the bar. A selection shows its own histograms in
+the plot's accent over all objects, and its thumbnails fold out in the bar too. Nothing covers the plots.</p>
+<div class="pair">
+<figure><img src="img/sb_1440_hover.png" alt="1440 x 900: hovering an object; the side bar shows its stamp, links and four histograms">
+<figcaption><b>Hover</b> (1440 × 900). The bar shows the stamp, the two links, the value, the four histograms with the
+object's line, and five rows. When the pointer leaves, the bar keeps the last object.</figcaption></figure>
+<figure><img src="img/sb_1160_more.png" alt="1160 x 800: a pinned object with More open">
+<figcaption><b>Pinned, More open</b> (1160 × 800). The bar scrolls inside itself only when More is open; the page never
+scrolls. While More is open, hovering other points does not replace it.</figcaption></figure>
+<figure><img src="img/sb_1920_group.png" alt="1920 x 1080: a box selection; histograms in the accent">
+<figcaption><b>A selection</b> (1920 × 1080). The four histograms show the selection in the map's accent over all
+objects (each scaled to its own peak), with its medians. This replaces the old medians card. The thumbnails fold out
+below.</figcaption></figure>
+<figure><img src="img/sb_1000_strip.png" alt="1000 px: the bar becomes a strip above the plots">
+<figcaption><b>Under 1100 px</b> the bar is a 112 px strip above the plots: stamp and links, the four histograms in two
+columns, and the rows. Under 700 px it is a 104 px strip that stays at the top.</figcaption></figure>
+</div>
+<div class="keys">
+  <div><b>0.1 ms</b><span>median linked hover with the histograms (p95 0.2 ms; the same as before)</span></div>
+  <div><b>6–11 ms</b><span>to draw the four histograms once the bar asks (when idle, about 0.5 s after the first paint)</span></div>
+  <div><b>0 bytes</b><span>extra: the three column files (60 + 50 + 1,198 KiB raw) are the ones the page's prefetch loads anyway</span></div>
+  <div><b>114 / 114</b><span>browser checks passed in each of four runs, no renderer crashes</span></div>
+</div>
+<ul>
+<li><b>Light on hover.</b> Each histogram is binned once (36 bins over the 1st–99th percentiles) and drawn once. A hover
+only moves the line (a CSS transform) and sets the number, at most once per frame. A box selection, which redraws the
+histograms with the group, takes 19–30 ms (the old drawer took 33–40 ms).</li>
+<li><b>Loaded after first paint.</b> The bar asks for its columns when the browser is idle after the second plot is set up.
+Mass and photo-z are small files (60 and 50 KiB); the Sérsic file is the large one.</li>
+<li><b>Which object the bar shows.</b> The hovered one; else the pinned one; else the selection; else the last one hovered.
+The links act on the pinned object, else the one shown. With nothing shown, they go to the sky map's and the planner's
+start pages. Esc unpins first, then clears a selection.</li>
+<li><b>One fix from the timing test.</b> The histogram lines first had <code>will-change: transform</code>. That gave every
+run one long frame (57–63 ms) while panning the thumbnail mosaic at DPR 1. Without it the test passed.</li>
+<li><b>Fits every size.</b> At 1160, 1280, 1440 and 1920 px wide and 800 or 900 px tall, the bar fits without scrolling,
+pinned or not, and the page does not scroll.</li>
+</ul>
+<p class="small">All runs on battery (the laptop was not on mains at any point). Browser checks: 114/114 in each of four runs (10 skipped: they need the demo catalogue), no renderer crash. Timing test: 23/25, 24/25 and 24/25 before the <code>will-change</code> fix; 25/25 in each of three runs after it. Sky map checks: 33/34, the failure being the test's own selector for the old drawer, then 40/40 after updating it. Planner checks: 124/124.</p>
+
+<h2 id="density">Third round: the density of the points</h2>
+<p>At zoom ×1 the 10,500 dots printed over each other into one solid mass. A new setting under <b>More</b>,
+<b>Density: Off / Auto / Contours</b>, fixes that. It is kept in the URL (<code>density=</code>), and Auto is the
+default. Auto sizes the dots by how crowded the view is and makes crowded dots partly transparent. Contours adds thin
+lines of equal density. Off is the old drawing. Each pair below shows both plots, the UMAP on the left and stellar mass
+against photo-z on the right, coloured by VIS magnitude.</p>
+<div class="pair">
+<figure><img src="img/dens_off_x1.png" alt="Density Off at zoom x1: a solid mass of dots">
+<figcaption><b>Off, ×1</b> (before). Dots of 2.5 px, each ringed in the ground colour, with high values drawn on top. The
+UMAP's body is a solid mass: dots cover 92% of its pixels, and 93% on the plot.</figcaption></figure>
+<figure><img src="img/dens_auto_x1.png" alt="Density Auto at zoom x1: smaller dots, the structure shows">
+<figcaption><b>Auto, ×1</b> (after). Dots of 1.25 px; crowded ones partly transparent. The body is no longer solid (74%
+of its pixels covered on the UMAP, 62% on the plot). Its clumps, gaps and the crowded core of the mass–redshift plane
+show, and the colours keep their scale.</figcaption></figure>
+<figure><img src="img/dens_off_x4.png" alt="Density Off at zoom x4">
+<figcaption><b>Off, ×4</b> on the UMAP, about its densest part: dots of 3.8 px. (The script zoomed only the UMAP; the plot
+on the right is still at ×1.)</figcaption></figure>
+<figure><img src="img/dens_auto_x4.png" alt="Density Auto at zoom x4">
+<figcaption><b>Auto, ×4</b> on the UMAP. The dots have grown to 3.1 px, close to the old 3.8 px. They grow smoothly with the zoom, not by steps, and
+only the crowded ones stay partly transparent.</figcaption></figure>
+<figure><img src="img/dens_contours_x1.png" alt="Density Contours at zoom x1">
+<figcaption><b>Contours, ×1.</b> Auto, plus thin neutral lines around 80%, 50% and 20% of the dots in view. They are made
+from the same grid, smoothed, and are the only thing drawn over the colours.</figcaption></figure>
+</div>
+<ul>
+<li><b>How the size is chosen.</b> The page counts the dots in view on a grid of 8 px cells. From it, it takes the
+density a typical dot sees (the mean over dots of its cell's count). The radius is set so that a dot's area equals
+the space each dot has there. It is kept between 1.25 px and the old size. At ×1 that is the floor: below 1.25 px a dot
+is mostly anti-aliased edge and loses its colour. By about ×3.5 the dots are back to full size. The ring of the ground
+colour is only drawn round dots above 2.4 px, because on small dots it ate the colour.</li>
+<li><b>Colour kept.</b> A dot's alpha depends on how many other dots overlap it: 1, then 0.8, 0.65 and 0.5 above three.
+A dot alone in its cell is drawn at full alpha. The checks read the pixel at the centre of lone dots on both plots, at
+DPR 1 and 2: it is the legend colour exactly, a difference of 0 of 255. Dots of one colour that pile up keep that
+colour; where colours mix, the mix shows.</li>
+<li><b>Draw order.</b> It was sorted by value, with high values (or the strongest departures) always on top. It is now
+random: 16 fixed-seed slices, each with the colours in its own order, so no colour is always on top. Objects with no
+value are still drawn first, beneath. Off keeps the old order.</li>
+<li><b>Cost.</b> The grid takes 1.5–2.1 ms. It is made when a view first appears and again 150 ms after a zoom or pan
+comes to rest, never on a mouse move. In between, the last grid is mapped onto the moving view. Drawing the dots view takes 5.8 ms (median) and 6.5 ms (p95) at DPR 1, against 4.7–6.5 and 4.9–7.3 ms over the
+three runs before. A hover costs the same (median 0.1 ms or less, p95 0.1–0.2 ms). The density grid's own check passed
+at DPR 1 and 2. That run was at 16% battery, where the laptop capped every frame at 30 Hz, so its pan checks fail for
+every view, including those the density does not touch. A colour scale of 48 colours first made 3,000 paths per draw;
+the colour-by loop of the checks then stalled (up to 260 ms once). The number of slices is now capped so a draw has at
+most about 400 paths, and the loop's slowest switch is 10 ms.</li>
+<li><b>Picking</b> is unchanged: the nearest object within 12 px, checked against a brute-force search.</li>
+</ul>
+<div class="note-box"><p><b>Recommendation: keep Auto as the default.</b> It removes the solid mass at ×1 and costs
+nothing that can be measured. Lone dots keep their exact colour, and once zoomed in it is the old drawing again.
+Contours is worth a click when the question is where the objects crowd rather than what colour they are. Off is there for
+comparison. This is also a small version of what millions of objects will need: density when zoomed out, single points
+when zoomed in. At that scale the grid would come from the server or a tiled pyramid rather than from the points in
+view, and Contours (or a shaded density) would be the zoomed-out view.</p></div>
+<p class="small">All on battery. Browser checks with the density: 117/117 (10 skipped) in the final run at 13%, no renderer crash.
+Earlier runs during the work failed 2–5 checks: first-draft test code, a colour signature that small dots broke, and
+the path count above. Timing test: one run, at 16% battery, with the 30 Hz cap described above.</p>
 
 <h2 id="hover-window">Second round: the hover window</h2>
 <p>Hover a point on either plot and its thumbnail and values show in a fixed window at the right of the plots. The same
