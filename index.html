@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e-hive · Euclid test viewer</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=d6c7706a16">
+<link rel="stylesheet" href="style.css?v=12d6fa20d7">
 </head>
 <body>
 <header class="top">
@@ -86,6 +86,11 @@
               <li>Hover a point: its colour thumbnail (R = H, G = Y + J, B = VIS), its stellar mass, redshift, size and
                 S&eacute;rsic n among all objects, and a few values show in the side bar at the right<span class="help-two">,
                 and the same object pops out on the other plot</span>. Its links open it on the sky map or in the planner.</li>
+              <li id="help-sed" hidden>Under the distributions, its <em>SED</em>: total flux (&micro;Jy, log) against wavelength
+                (&micro;m, log), one mark per band, the bar the filter's width; open squares are ground-based (DECam g, r, i, z),
+                filled dots Euclid (VIS, Y, J, H). A band at S/N &lt; 1 or a flux &le; 0 is a downward tick at 1&sigma;; a
+                missing band is left out. The faint line is the median galaxy's SED scaled to this object: points above it
+                at the right mean redder than typical. <span id="help-sed-note"></span></li>
               <li>Click a point to pin it in the side bar<span class="help-two">; it stays marked on both plots</span>. Its
                 <em>More</em> holds its images, fit and all parameters. Click empty space or press Esc to unpin.</li>
               <li><em>Shift</em>-drag, or the box or lasso tool, selects a group<span class="help-two">, marked on both plots</span>;
@@ -193,6 +198,13 @@
               <div class="hh" data-h="n"><div class="hh-top"><span class="hh-label">S&eacute;rsic n</span><span class="hh-val"></span></div>
                 <div class="hh-plot"><canvas aria-hidden="true"></canvas><i class="hh-mark"></i></div></div>
             </div>
+            <!-- the SED: the object's total flux in every band against wavelength, one canvas redrawn per hover;
+                 the band letters placed once (app.js initSed) -->
+            <div class="hv-sed" id="hv-sed" hidden>
+              <div class="hh-top"><span class="hh-label">SED <span class="hs-unit">µJy</span></span><span class="hs-val"></span></div>
+              <div class="hs-plot"><canvas aria-hidden="true"></canvas></div>
+              <div class="hs-bands" aria-hidden="true"></div>
+            </div>
             <dl class="hv-rows">
               <div><dt>VIS</dt><dd data-row="vis"></dd></div>
               <div><dt>VIS &minus; H</dt><dd data-row="vish"></dd></div>
@@ -278,6 +290,6 @@
 <script src="links.js?v=5a449799e6"></script>
 <script src="colourby.js?v=e1a55ef5d7"></script>
 <script src="plot.js?v=16cbf669bd"></script>
-<script src="app.js?v=68c35702d2"></script>
+<script src="app.js?v=7f85b68563"></script>
 </body>
 </html>

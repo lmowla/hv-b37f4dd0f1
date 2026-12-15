@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Explorer: an SED in the side bar</title>
+<link rel="stylesheet" href="report.css">
+<style>
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; max-width: 1000px; }
+  .keys div { border-top: 2px solid var(--terra); padding-top: 8px; }
+  .keys b { display: block; font-size: 26px; font-weight: 600; }
+  .keys span { color: var(--soft); font-size: 14px; }
+  .bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: start; }
+  .bars figure { margin: 12px 0 20px; }
+  .bars img { width: 100%; border-radius: 6px; }
+  .verdict { max-width: 860px; border-left: 3px solid var(--terra); padding: 4px 14px; margin: 8px 0 20px; }
+  ul { max-width: 860px; }
+  td.l { text-align: left; }
+</style>
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><a href="../smoothness-kernel-fix-2026-12-14/index.html" title="Smoothness kernel fix: S, and the 5k and 10k maps rebuilt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>S kernel fix</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><a href="../explorer-linked-plots-2026-12-14/index.html" title="Explorer: two linked plots, side by side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Linked plots</a><a href="../explorer-dark-2026-12-14/index.html" title="Explorer: dark theme, plots across the whole width"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Dark explorer</a><a href="../explorer-map-ve-2026-12-14/index.html" title="Explorer map: V-e, the map without total brightness"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Map V-e</a><a class="here" aria-current="page" href="../explorer-sed-panel-2026-12-14/index.html" title="Explorer: an SED in the side bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>SED panel</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><a href="../viz-10k-2026-12-12/index.html" title="The visualizer on the 10k run"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer 10k</a><i></i><a href="../roman-euclid-comparison-2026-12-14/index.html" title="Roman, Euclid and Rubin compared"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Roman · Euclid · Rubin</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
+<h1>Explorer: an SED in the side bar</h1>
+<p>Under the four histograms, the explorer's side bar now shows the hovered or pinned object's SED: its total flux in
+every band against wavelength. It is drawn on every hover, as the histogram markers are, and stays while the object
+is pinned. Screenshots are of the 10,500-object export (the V-e map) at 1440 × 900, device pixel ratio 2.</p>
+
+<div class="verdict">
+<p><b>Too heavy? No.</b> The SED adds <b>94 bytes per point</b> to <code>umap_points.json</code> (34 bytes
+gzipped): 3.38 → 4.37 MB raw, 0.70 → 1.06 MB gzipped for 10,500 points. Drawing it costs
+<b>under 0.1 ms</b> per hover (median), against a whole linked hover of 0.1 ms. The drawing does not
+depend on how many points there are. For the large tiled version, the cost is in bytes, not drawing (see
+<a href="#scale">At scale</a>).</p>
+</div>
+
+<div class="keys">
+  <div><b>8</b><span>bands: DECam g, r, i, z (ground) and Euclid VIS, Y, J, H</span></div>
+  <div><b>+34 B</b><span>per point gzipped (+94 B raw)</span></div>
+  <div><b>0.1 ms</b><span>p95 to draw the SED on a hover (DPR 2)</span></div>
+  <div><b>121 / 121</b><span>browser checks passed (10 skipped), 4 of them new</span></div>
+</div>
+
+<h2>The side bar</h2>
+<p>There is one mark per band, with a horizontal bar for the filter's width and an error bar where Q1 gives an error.
+Ground bands are open squares and Euclid bands filled dots, in the side bar's off-white. No new colour is used. The
+band letters run along the bottom, ground on the first row and Euclid on the second, because r, VIS and i are too
+close together for one row. A missing band is left out. A band at S/N &lt; 1, or with a flux ≤ 0, is drawn as a
+downward tick at its 1σ level. The faint line is the median galaxy's SED, scaled to this object's detected bands. A
+redder object than typical rises above it to the right; a bluer one falls below it. The flux axis always spans at
+least 2.5 decades around the object's points, so a slope looks the same for bright and faint objects. There is no
+legend and no grid. The tooltip and the Help box explain the marks and name the flux columns.</p>
+<figure><img src="img/page_red.png" alt="The explorer at 1440 x 900 with a red elliptical pinned; the SED panel is under the four histograms in the side bar">
+<figcaption>The explorer with a red elliptical pinned. The SED is the small panel under the Sérsic n histogram.</figcaption></figure>
+
+<div class="bars">
+<figure><img src="img/side_red.png" alt="Side bar: red elliptical"><figcaption><b>Red elliptical</b> (n = 4.5, Zoobot
+featured 0.09, VIS − H 2.2). Steeper than the median line: faint in g, bright in H.</figcaption></figure>
+<figure><img src="img/side_blue.png" alt="Side bar: blue disc"><figcaption><b>Blue disc</b> (n = 0.6, featured 0.82,
+VIS − H 0.2). Nearly flat: above the line in g, below it in J and H.</figcaption></figure>
+<figure><img src="img/side_control.png" alt="Side bar: point-like control"><figcaption><b>Point-like control</b>
+(VIS 17.5, VIS − H 0.0). Flat from r to H, a star-like shape; the axis labels move up to 1k µJy.</figcaption></figure>
+<figure><img src="img/side_missing.png" alt="Side bar: missing ground bands"><figcaption><b>Missing ground bands</b>:
+no r or i flux in Q1 here, so 6 of 8 bands. The letters stay on the axis; there are no marks above them.</figcaption></figure>
+<figure><img src="img/side_faint.png" alt="Side bar: faint galaxy"><figcaption><b>Faint</b>: VIS 21.0, the sample's
+limit. All eight bands are still measured, at about 10–100 µJy.</figcaption></figure>
+</div>
+<figure><img src="img/sed_limit.png" alt="SED with a downward tick for r" style="max-width:480px"><figcaption><b>A
+limit.</b> This galaxy (VIS 19.7) has r = 3.6 ± 22 µJy in Q1, so r is drawn as a downward tick at 22 µJy, under its
+neighbours. Most such ticks in this sample are failed ground measurements, not faint galaxies (next section).</figcaption></figure>
+
+<h2>Which fluxes</h2>
+<p>The SED uses the <b>PHZ input photometry of the Euclid Q1 photo-z table</b> (<code>euclid_q1_phz_photo_z</code>).
+It was fetched today for the 10,500 objects: <code>flux_g_ext_decam_unif</code>, <code>flux_r_ext_decam_unif</code>,
+<code>flux_i_ext_decam_unif</code>, <code>flux_z_ext_decam_unif</code> (DECam, ground) and
+<code>flux_vis_unif</code>, <code>flux_y_unif</code>, <code>flux_j_unif</code>, <code>flux_h_unif</code> (Euclid),
+each with its <code>fluxerr_*</code>, in µJy.</p>
+<ul>
+<li><b>Same system, total flux.</b> The photo-z fit uses these fluxes as one system for all bands, so ground and
+Euclid bands are comparable with each other. They are total fluxes. Checked here: <code>flux_vis_unif</code> is a
+median 0.98 of MER's total VIS flux (<code>flux_detection_total</code>; 5–95%: 0.86–1.01). It is also 1.84× the
+2×FWHM aperture flux, and Y and H come out at 1.79× and 1.75× their 2×FWHM fluxes, so the Euclid bands are scaled
+alike (verified). The ground bands could not be checked against a second ground measurement. That they are on the
+same system is inferred: it is how the table is built, and the median SED runs smoothly from z to Y (figure below).</li>
+<li><b>Not the page's magnitudes.</b> The VIS, Y, J, H magnitudes elsewhere on the page, and in the Observe link, are
+2×FWHM aperture values, about 1.8× fainter for a typical galaxy. The help says so.</li>
+<li><b>Rules.</b> A zero error marks a band without a measurement, so that band gets no flux and no error. VIS is the
+exception: the table gives it no error at all, so its flux is kept without an error bar. DECam u has a flux but
+always a zero error (no data), so it is left out. Negative fluxes are kept and drawn as limits.</li>
+<li><b>Band positions</b> are approximate. DECam uses effective wavelengths and FWHMs of the DES filters (g 0.482, r
+0.642, i 0.783, z 0.918 µm; ≈0.15 µm wide). Euclid uses band centres and cut-on to cut-off widths (VIS 0.715 µm,
+0.36 wide; Y 1.081, J 1.367, H 1.771 µm; 0.26, 0.40, 0.50 wide).</li>
+</ul>
+<figure><img src="img/sample_seds.png" alt="Left: the sample's SED shapes relative to VIS for galaxies and controls; right: per-band coverage">
+<figcaption>Left: every object's SED divided by its VIS flux (bands at S/N ≥ 3). Galaxies are terracotta,
+point-like controls slate. The dots are the median galaxy shape that <code>meta.json</code> stores, which the page
+draws as its faint line. Right: the fraction of objects with a flux in each band, and in terracotta the share drawn
+as a limit.</figcaption></figure>
+
+<p class="warn"><b>The ground limits are mostly failed measurements.</b> 2,150 objects (20%) have at least one ground
+band at S/N &lt; 1. In 1,780 of them, that band's flux is under 5% of the VIS flux, with an error of tens of µJy, on
+galaxies that are bright in VIS. No galaxy SED looks like that. The tick is drawn as the rule asks, and the help text
+(written by the exporter, with these counts) says to read such ticks as failed ground measurements, not as faint
+galaxies. r is the worst band (1,183 limits), then i (824).</p>
+<figure><img src="img/ground_limits.png" alt="VIS flux against the 1 sigma error of ground bands at S/N below 1" style="max-width:640px">
+<figcaption>Ground bands at S/N &lt; 1: almost all belong to objects with VIS 10–1000 µJy, with 1σ errors of
+1–100 µJy.</figcaption></figure>
+
+<h2>Size and speed</h2>
+<figure><img src="img/size.png" alt="umap_points.json size before and after, raw and gzipped" style="max-width:640px">
+<figcaption><code>umap_points.json</code> before and after. Each point gets <code>sed</code> and <code>sed_err</code>,
+two arrays of 8 in the band order that <code>meta.json</code> gives once, with flux at 3 significant digits and
+error at 2, and <code>null</code> for no value. 16 objects without any flux get neither. Gzip level 6.</figcaption></figure>
+<table>
+<tr><th>Hover (DPR 2, 400 hovers, CPU shared with other jobs)</th><th>median</th><th>p95</th></tr>
+<tr><td class="l">The SED alone (<code>drawSed</code>, 400 objects)</td><td>&lt; 0.1 ms</td><td>0.1 ms</td></tr>
+<tr><td class="l">A whole linked hover, with the SED</td><td>0.1 ms</td><td>0.2 ms</td></tr>
+<tr><td class="l">The same hover, SED switched off</td><td>0.1 ms</td><td>0.1 ms</td></tr>
+<tr><td class="l">The same hover on the page before this change</td><td>0.1 ms</td><td>0.1 ms</td></tr>
+</table>
+<p>The hover is timed as in <code>perf.mjs</code>: pick, both plots' overlays, and the side bar filled (stamp, four
+histogram markers, rows, SED). It is then timed again with the SED switched off, and the SED's own drawing (a canvas
+clear, at most eight marks, two or three labels) is timed alone. Nothing in the hover path reads the layout. The
+canvas size comes from a ResizeObserver, as the histograms' does.</p>
+
+<h2 id="scale">At scale</h2>
+<p>The large version (tens of millions of points, served as tiles, only the points in view loaded):</p>
+<ul>
+<li><b>Drawing does not grow.</b> A hover draws one object's 8 bands, so the under 0.1 ms per hover is the same at
+10 thousand or 10 million points. The median shape is 8 numbers in <code>meta.json</code>.</li>
+<li><b>Bytes grow with the points loaded.</b> Inline JSON costs 34 B per point gzipped. A view that loads 50,000 points
+pays about 1.7 MB more; across 20 million points the server holds about 0.7 GB more (1.9 GB raw). A binary encoding
+(8 × 16-bit log flux + 8 × 8-bit error, 24 B per point) gets it to about 1.2 MB per 50,000-point view.</li>
+<li><b>Recommended:</b> keep the SED out of the base tiles. Put it in a small side file per tile, fetched the first
+time a point of that tile is hovered or pinned. Panning and zooming then cost nothing extra. A hover pays one fetch
+per new tile, about 34 B × the points in the tile (a few tens of kB gzipped for a tile of 1,000), then nothing.</li>
+</ul>
+
+<h2>Checks</h2>
+<ul>
+<li><b>Exporter</b> (<code>tests/test_export_viz_10k.py</code>, 4 new tests, written first and seen failing): band
+order and metadata, values in band order with the rounding, a zero error meaning no measurement, VIS kept without an
+error, negative fluxes kept, objects missing from the table, the median shape, the failed-ground counts in the note,
+and no SED without the photometry. <code>test_export_viz.py</code> + <code>test_export_viz_10k.py</code>:
+70 passed.</li>
+<li><b>Browser</b> (<code>viz/tests/verify.mjs</code>, 4 new checks):
+the panel under the histograms with its letters and tooltip; 8 marks for a galaxy with every band, with ink at each
+band's wavelength; the right marks for one with missing ground bands (counted from the export, not the page), the
+canvas redrawn; kept when pinned; nothing for no object or a group. 121 of 121 passed, 10 skipped (they need the demo catalogue). Getting there needed two fixes: the side-bar stamp now gives up 50 px more on short windows (<code>100vh − 690px</code>, minimum 120 px), so the bar still fits without scrolling at 800 and 900 px tall; and a selected group hides the SED, so its thumbnails stay in view. <code>perf.mjs</code>:
+28 of 29 passed. The one failure is colour-by switching at DPR 2: a single slow switch of 120–160 ms against a 50 ms limit, with a median of 3.8 ms. The page as it was before this change fails it the same way on this loaded machine (120 / 124 ms), so it is not the SED. <code>sky-checks.mjs</code>: 40 of 40 passed.</li>
+<li><b>Data.</b> Re-exported to a scratch folder. Only <code>umap_points.json</code> and <code>meta.json</code>
+differed from the served export; every other record field, the catalogue and the 20,000 object files were
+byte-identical. Those two files were copied in.</li>
+</ul>
+<p class="small" style="color:var(--soft)">Not done: under 1100 px wide the side bar becomes a strip and the SED is
+left out (no room). The SED is not deployed.</p>
+</body>
+</html>

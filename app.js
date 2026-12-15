@@ -276,6 +276,7 @@ async function initUmap() {
   D.UX = Float64Array.from(D.pts, (p) => p.x);
   D.UY = Float64Array.from(D.pts, (p) => p.y);
   D.nMorph = D.pts.filter((p) => p.morph).length;
+  initSed();  // once meta.json is in too
   $('#n-morph').textContent = `${D.nMorph.toLocaleString()} of ${D.pts.length.toLocaleString()}`;
   const st = START.q;  // the view from the URL, if any
   D.mode = st.get('view') === 'images' ? 'images' : 'points';
@@ -805,6 +806,158 @@ function markHist(H, x, text) {
   H.el.val.classList.toggle('none', !on && text !== '');
 }
 
+// ---------- the SED, under the histograms ----------
+// The object's total flux in every band of the export's photometry (umap_points.json `sed`, `sed_err`, in the
+// band order of meta.json `sed.bands`, µJy) against wavelength, both on log axes. Drawn per hover, as the
+// histograms' markers are, on one small canvas (at most eight marks, a few labels): its size is kept by a
+// ResizeObserver and nothing reads the layout. Ground bands are open squares, Euclid bands filled dots, in the
+// side bar's off-white mark; each mark has a bar for its filter's width and an error bar where there is an
+// error. A band at S/N < 1, or with a flux <= 0, is a downward tick at its 1σ level (left out without an
+// error); a missing band is left out. The faint line is the median galaxy's SED (meta.json `sed.median_shape`,
+// relative to VIS) scaled to the object's detected bands, so redder or bluer than typical shows at a glance.
+// The flux axis spans at least SED_DEX decades about the object's points: the slope reads the same for every
+// object, whatever its brightness.
+const SED = {ready: false, bands: null, shape: null, lo: Math.log10(0.4), hi: Math.log10(2.05), w: 0, h: 0, last: null};
+const SED_DEX = 1.5, SED_L = 20, SED_R = 4;  // decades shown at least; the canvas's margins (CSS px), as style.css
+function initSed() {
+  const box = $('#hv-sed'), s = META.sed;
+  if (SED.ready || !box || !s || !Array.isArray(s.bands) || !D.pts.length) return;
+  if (!D.pts.some((p) => p.sed)) return;  // an export without the photometry: no panel
+  SED.bands = s.bands.map((b) => ({...b, x: (Math.log10(b.lambda_um) - SED.lo) / (SED.hi - SED.lo),
+    x0: (Math.log10(Math.max(0.01, b.lambda_um - b.width_um / 2)) - SED.lo) / (SED.hi - SED.lo),
+    x1: (Math.log10(b.lambda_um + b.width_um / 2) - SED.lo) / (SED.hi - SED.lo)}));
+  SED.shape = Array.isArray(s.median_shape) && s.median_shape.length === s.bands.length ? s.median_shape : null;
+  $('.hs-bands', box).replaceChildren(...SED.bands.map((b) => h('span', {class: b.ground ? 'gr' : 'eu',
+    style: `left:${(100 * b.x).toFixed(2)}%`}, b.key)));
+  const note = s.note || '';
+  box.title = `Total flux in each band against wavelength (log axes). ${note} Open squares: ground (DECam); filled `
+    + 'dots: Euclid. A downward tick: S/N < 1 or flux ≤ 0, drawn at 1σ. Faint line: the median galaxy\'s SED, '
+    + 'scaled to this object.';
+  setText($('#help-sed-note'), note);
+  $('#help-sed').hidden = false;
+  box.hidden = false;
+  new ResizeObserver(([e]) => {
+    const r = e.contentRect;
+    if (Math.round(r.width) === SED.w && Math.round(r.height) === SED.h) return;
+    [SED.w, SED.h] = [Math.round(r.width), Math.round(r.height)];
+    HV.key = '';
+    paneSoon();
+  }).observe($('.hs-plot', box));
+  SED.ready = true;
+  HV.key = '';
+  paneSoon();
+}
+// draw object i's SED (i < 0: clear it); returns what was drawn, for the checks
+function drawSed(i) {
+  if (!SED.ready) return null;
+  const cv = $('#hv-sed canvas'), dpr = window.devicePixelRatio || 1, w = SED.w + SED_L + SED_R, hh = SED.h;
+  const W = Math.max(1, Math.round(w * dpr)), Hh = Math.max(1, Math.round(hh * dpr));
+  if (cv.width !== W || cv.height !== Hh) [cv.width, cv.height] = [W, Hh];
+  const cx = cv.getContext('2d');
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.clearRect(0, 0, W, Hh);
+  const p = i >= 0 ? D.pts[i] : null, val = $('#hv-sed .hs-val');
+  const out = {i, n: 0, limits: 0, keys: [], line: false};
+  SED.last = out;
+  if (!p || !p.sed || !SED.w) {
+    setText(val, p ? 'no photometry' : '');
+    return out;
+  }
+  const f = p.sed, e = p.sed_err || [], B = SED.bands, marks = [];
+  for (let k = 0; k < B.length; k++) {
+    const fk = f[k], ek = e[k];
+    if (fk == null) continue;
+    const lim = fk <= 0 || (ek > 0 && fk / ek < 1);
+    if (lim && !(ek > 0)) continue;  // no flux and no error to bound it
+    marks.push({k, f: fk, e: ek > 0 ? ek : 0, lim, y: Math.log10(lim ? ek : fk)});
+  }
+  // the median galaxy's SED, scaled to the detected bands (the mean of their log ratios)
+  let scale = NaN;
+  const det = marks.filter((m) => !m.lim && SED.shape && SED.shape[m.k] > 0);
+  if (SED.shape && det.length >= 2) scale = det.reduce((s, m) => s + m.y - Math.log10(SED.shape[m.k]), 0) / det.length;
+  // the flux window: every mark (and its error bar's top) and the line, at least SED_DEX decades
+  const ys = marks.map((m) => m.y).concat(marks.filter((m) => !m.lim && m.e).map((m) => Math.log10(m.f + m.e)));
+  if (scale === scale) SED.shape.forEach((s) => s > 0 && ys.push(Math.log10(s) + scale));
+  if (!ys.length) {
+    setText(val, 'no usable flux');
+    return out;
+  }
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  const span = Math.max(SED_DEX, hi - lo + 0.3), mid = (lo + hi) / 2;
+  [lo, hi] = [mid - span / 2, mid + span / 2];
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pw = SED.w, top = 3, ph = hh - 4;
+  const X = (fr) => SED_L + fr * pw, Y = (ly) => top + (hi - ly) / (hi - lo) * ph;
+  // flux labels at whole decades, in the margin
+  cx.font = `10px ${T.font}`;
+  cx.fillStyle = T.inkDark;
+  cx.textAlign = 'right';
+  cx.textBaseline = 'middle';
+  for (let d = Math.ceil(lo + 0.08); d <= hi - 0.08; d++) {
+    const t = d >= 3 ? `${10 ** (d - 3)}k` : d >= 0 ? `${10 ** d}` : `${(10 ** d).toFixed(-d)}`.replace(/^0/, '');
+    cx.fillText(t, SED_L - 4, Y(d));
+  }
+  if (scale === scale) {
+    cx.strokeStyle = T.inkDark;
+    cx.globalAlpha = 0.35;
+    cx.lineWidth = 1;
+    cx.beginPath();
+    let first = true;
+    B.forEach((b, k) => {
+      if (!(SED.shape[k] > 0)) return;
+      const x = X(b.x), y = Y(Math.log10(SED.shape[k]) + scale);
+      if (first) cx.moveTo(x, y); else cx.lineTo(x, y);
+      first = false;
+    });
+    cx.stroke();
+    cx.globalAlpha = 1;
+    out.line = true;
+  }
+  cx.strokeStyle = cx.fillStyle = T.ringDark;
+  for (const m of marks) {
+    const b = B[m.k], x = X(b.x), y = Y(m.y);
+    cx.lineWidth = 1;
+    cx.globalAlpha = 0.5;  // the filter's width
+    cx.beginPath();
+    cx.moveTo(X(b.x0), y);
+    cx.lineTo(X(b.x1), y);
+    cx.stroke();
+    cx.globalAlpha = 0.8;
+    if (m.lim) {  // a downward tick from the 1σ level
+      cx.beginPath();
+      cx.moveTo(x, y);
+      cx.lineTo(x, y + 8);
+      cx.moveTo(x - 2.5, y + 5.5);
+      cx.lineTo(x, y + 8.5);
+      cx.lineTo(x + 2.5, y + 5.5);
+      cx.stroke();
+      out.limits++;
+    } else {
+      if (m.e) {  // the error bar, to the bottom of the window where it reaches zero flux
+        const y0 = m.f - m.e > 0 ? Y(Math.log10(m.f - m.e)) : top + ph, y1 = Y(Math.log10(m.f + m.e));
+        cx.beginPath();
+        cx.moveTo(x, Math.min(top + ph, y0));
+        cx.lineTo(x, y1);
+        cx.stroke();
+      }
+      cx.globalAlpha = 1;
+      if (b.ground) {
+        cx.lineWidth = 1.2;
+        cx.strokeRect(x - 2.4, y - 2.4, 4.8, 4.8);
+      } else {
+        cx.beginPath();
+        cx.arc(x, y, 2.6, 0, 2 * Math.PI);
+        cx.fill();
+      }
+    }
+    cx.globalAlpha = 1;
+    out.n++;
+    out.keys.push(b.key);
+  }
+  setText(val, `${out.n} of ${B.length} bands${out.limits ? ` · ${out.limits} upper limit${out.limits > 1 ? 's' : ''}` : ''}`);
+  return out;
+}
+
 // What the bar shows: [object or -1, why]
 function paneSubject() {
   const lock = D.sel >= 0 && $('#hv-more').open;  // reading the pinned object's More: a hover does not replace it
@@ -834,13 +987,20 @@ function renderPane() {
   cx.fillRect(0, 0, cv.width, cv.height);
   setText($('.hv-src', pane), SRC[from] || '');
   const row = (k, s) => setText($(`[data-row="${k}"]`, pane), s);
+  let xyRows = 0;
   for (const a of ['y', 'x']) {
     const A = axes && V.plane && V.plane.axes[a];
     setText($(`[data-label="${a}"]`, pane), A ? A.c.label : a);
     $(`[data-row="${a}"]`, pane).title = A ? `${a}: ${A.c.label}` : '';
+    // an axis that one of the histograms above already shows needs no row of its own: the room goes to the SED
+    const dup = !!A && HISTS.some((H) => H.ready && H.key === A.key), box = $(`[data-row="${a}"]`, pane).closest('.hv-rows > div');
+    if (box && box.hidden !== dup) box.hidden = dup;
+    xyRows += dup ? 0 : 1;
   }
+  if (pane.dataset.xy !== String(xyRows)) { pane.dataset.xy = String(xyRows); pane.style.setProperty('--xy-rows', xyRows); }
   if (i < 0) {
     paneLinks(null);
+    drawSed(-1);
     for (const k of pane.querySelectorAll('.hv-keys .key')) k.style.background = 'transparent';
     if (state === 'group') return paneGroup(pane, c, axes, row);
     setText($('.hv-empty', pane), HV.empty);
@@ -873,6 +1033,7 @@ function renderPane() {
     if (H.id === 'n' && H.key === 'p:mer_n' && p.morph && Number.isFinite(p.sersic_n)) t += ` · ours ${fmt(p.sersic_n)}`;
     markHist(H, x, t);
   }
+  drawSed(i);
   row('vis', `${fmt(p.mag_vis)} AB mag`);
   row('vish', `${fmt(p.color_vis_h)} mag`);
   row('zoo', `featured ${fmt(p.zoobot_featured)}`);
@@ -1638,12 +1799,13 @@ const DEEP_ID = location.hash.startsWith('#id=') ? new URLSearchParams(location.
 showTab(START.tab === 'sparkly' ? 'sparkly' : 'umap');
 getJSON('meta.json').then((m) => {
   Object.assign(META, m);
+  initSed();  // once umap_points.json is in too
   $('#export-info').textContent = m.exported ? `Data exported ${m.exported.slice(0, 10)}` : '';
   renderAbout(m);
 }).catch(() => {});
 initUmap();
 initSparkly();
-window.ehiveDebug = {U, V, D, S, CB, CELL, T, PLOT_PRESETS, PALETTES, renderPane, HV, HISTS, paintHists, ground, colourBy, column, draw, fingerprint, observeUrl,
+window.ehiveDebug = {U, V, D, S, CB, CELL, T, PLOT_PRESETS, PALETTES, renderPane, HV, HISTS, paintHists, SED, drawSed, ground, colourBy, column, draw, fingerprint, observeUrl,
   skyUrl, explorerUrl, selectById, select, setMode, setHelp, landing: () => LANDING, renderGroupBar, setAxis, setAxes, setLayout, setTool, setGroup, applyPreset, layoutNow,
   // the map's own, as the checks written for one plot call them
   toX: (x) => U.toX(x), toY: (y) => U.toY(y), mosaic: () => U.mosaic(), gridOn: () => U.gridOn(), grid: () => U.grid(),

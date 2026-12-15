@@ -409,7 +409,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 }
 .hover-pane { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px 12px; font-size: 12px; }
 .hv-img {
-  --stamp: clamp(120px, calc(100vh - 640px), 240px);
+  --stamp: clamp(120px, calc(100vh - 690px - var(--xy-rows, 2) * 19px), 240px);  /* the SED takes about 130 px; each plot-axis row shown 19 px */
   position: relative; flex: none; width: min(100%, var(--stamp)); aspect-ratio: 1; margin: 0 auto;
   border-radius: 8px; background: var(--plot-dark); overflow: hidden;
 }
@@ -444,8 +444,21 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   position: absolute; left: -1px; top: -2px; bottom: -1px; width: 2px; border-radius: 1px; visibility: hidden;
   background: var(--accent-ring-dark, var(--ink)); box-shadow: 0 0 0 1px rgba(var(--shadow-rgb), 0.55);
 }  /* no will-change: four layers of their own gave a long (57-63 ms) frame in the perf test's mosaic pan */
+/* the SED under the histograms: one canvas redrawn per hover (at most eight marks); the band letters, ground
+   (DECam) on the first row and Euclid on the second, placed once on the same log-wavelength axis as the canvas
+   (its 20 px left margin holds the flux labels, 4 px on the right) */
+.hv-sed { margin: 2px 0 0; }
+.hover-pane[data-state="group"] .hv-sed { display: none; }  /* a group has no SED: its thumbnails keep the room */
+.hs-unit { color: var(--ink-2); }
+.hs-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hs-plot { position: relative; height: 80px; border-bottom: 1px solid var(--line); margin-left: 20px; margin-right: 4px; }
+.hs-plot canvas { position: absolute; top: 0; bottom: 0; left: -20px; right: -4px; width: calc(100% + 24px); height: 100%; display: block; }
+.hs-bands { position: relative; height: 24px; margin: 1px 4px 0 20px; font-size: 11px; line-height: 12px; color: var(--ink-2); }
+.hs-bands span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.hs-bands span.eu { top: 12px; }
 .hv-rows { display: grid; gap: 2px; margin: 2px 0 0; }
 .hv-rows > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; height: 17px; align-items: baseline; }
+.hv-rows > div[hidden] { display: none; }
 .hv-rows dt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-2); }
 .hv-rows dd { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .hv-note { height: 32px; margin: 2px 0 0; overflow: hidden; font-size: 12px; line-height: 16px; }
@@ -715,6 +728,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; pad
   .hv-hists { grid-column: 3; grid-row: 1 / 5; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; row-gap: 3px;
     align-content: start; margin: 0; }
   .hh-plot { height: 22px; }
+  .hv-sed { display: none; }  /* no room in the strip: the SED is a wide-window view */
   .hv-rows { grid-column: 4; grid-row: 1 / 5; margin: 0; align-content: start; }
   .hv-rows > div { grid-template-columns: 58px minmax(0, 1fr); }
   /* "More" and the thumbnails: their summaries where the note is (the note gives way), opening below */
