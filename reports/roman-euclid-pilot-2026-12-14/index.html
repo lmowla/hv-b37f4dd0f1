@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Roman + Euclid pilot: 1,000 galaxies</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css">
+<style>
+.lede { color: var(--soft); max-width: 860px; font-size: 17px; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; margin: 24px 0 8px; }
+.card { flex: 1 1 230px; background: var(--white); border: 1px solid var(--greige); border-radius: 10px;
+  padding: 14px 18px; font-size: 14.5px; }
+.card b.big { display: block; font-size: 24px; line-height: 1.2; margin-bottom: 2px; }
+.card.e { border-top: 3px solid var(--terra); } .card.r { border-top: 3px solid #5B7C99; }
+.card.b { border-top: 3px solid var(--ochre); } .card.u { border-top: 3px solid #5FA583; }
+table.l td, table.l th { text-align: left; }
+table.l td.n, table.l th.n { text-align: right; }
+table.l th { text-transform: none; letter-spacing: .02em; font-size: 12.5px; }
+details { margin: 8px 0 18px; } summary { cursor: pointer; color: var(--soft); }
+ul li { margin: 4px 0; }
+pre { background: var(--white); border: 1px solid var(--greige); border-radius: 6px; padding: 10px 14px;
+  font-size: 13px; overflow-x: auto; }
+</style>
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><a href="../smoothness-kernel-fix-2026-12-14/index.html" title="Smoothness kernel fix: S, and the 5k and 10k maps rebuilt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>S kernel fix</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><a href="../explorer-linked-plots-2026-12-14/index.html" title="Explorer: two linked plots, side by side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Linked plots</a><a href="../explorer-dark-2026-12-14/index.html" title="Explorer: dark theme, plots across the whole width"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Dark explorer</a><a href="../explorer-map-ve-2026-12-14/index.html" title="Explorer map: V-e, the map without total brightness"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Map V-e</a><a href="../explorer-sed-panel-2026-12-14/index.html" title="Explorer: an SED in the side bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>SED panel</a><a href="../typemap-2026-12-14/index.html" title="A map of galaxy types: do intrinsic properties organise it?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Type map</a><a href="../typemap-faint-2026-12-14/index.html" title="The type map on faint galaxies: a real sample to VIS 24"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Type map, faint</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><a href="../viz-10k-2026-12-12/index.html" title="The visualizer on the 10k run"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer 10k</a><a href="../koyama-architecture-2026-12-14/index.html" title="The full-Euclid run: architecture for Koyama and the explorer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Full-run design</a><a href="../maglimit-2026-12-14/index.html" title="How faint can the UMAP go? VIS limits on Euclid Q1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Mag limits</a><i></i><a href="../roman-euclid-comparison-2026-12-14/index.html" title="Roman, Euclid and Rubin compared"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Roman · Euclid · Rubin</a><a class="here" aria-current="page" href="../roman-euclid-pilot-2026-12-14/index.html" title="Roman + Euclid pilot: 1,000 galaxies in the commissioning field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Roman pilot</a><a href="../roman-fits-2026-12-14/index.html" title="Roman morphology fits on the pilot&#x27;s 2,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Roman fits</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
+
+<h1>Roman + Euclid pilot: 1,000 galaxies in the commissioning field</h1>
+<p class="lede">The first 1,000-object download in the Roman/Euclid overlap. Roman WFI stamps
+in six filters were cut from the programme 1062 skycell coadds, streamed one file at a time, and Euclid
+Q1 VIS/Y/J/H stamps were cut for the same objects. The Roman source catalogues were then
+cross-matched with Euclid MER. Built 2026-12-14. Everything on this page is public data
+(Roman commissioning products from MAST, Euclid Q1 from IRSA).</p>
+
+<div class="cards">
+<div class="card r"><b class="big">992 / 1,000</b>objects with a fully valid central 0.88″ in all six
+Roman filters; mean 2.98 visits per filter (median combined exposure
+1,840 s, F184 2,447 s)</div>
+<div class="card e"><b class="big">312 coadds</b>13 contiguous skycells; streamed in
+87 min, 50.4 GB fetched of 126 GB (HTTP ranges,
+40%), peak scratch 599 MB</div>
+<div class="card b"><b class="big">+9 / +17 mas</b>Roman − Euclid offset (RA, Dec) from stars:
+0.3 Roman pixel, not corrected. Roman is 0.11–0.20 mag fainter than Y/J/H in matched apertures</div>
+<div class="card u"><b class="big">4.03 GB kept</b>one HDF5 (visits + combined,
+galaxies + stars); 10k: 32 GB with visits, 7.2 GB
+combined only</div>
+</div>
+
+<h2>Summary</h2>
+<ul>
+<li><b>Sample.</b> 1,000 Q1 galaxies (MER galaxy cut, VIS &lt; 22.5, seed 42) in 13 contiguous skycells
+of projection region 057m50: 312 coadds (52 per filter). The selection is in
+<code>tests/roman_pilot/selection.json</code>.</li>
+<li><b>Download.</b> MAST, anonymous, generic client name, 3 parallel downloads with retries.
+Only the <code>data</code> and <code>err</code> blocks of each 400 MB ASDF coadd were fetched, by HTTP
+range, into a sparse local file. Each file was cut and deleted at once.
+312/312 done, 0 failures. Median 19 s download and
+14 s processing per file.</li>
+<li><b>Stamps.</b> 128 × 128 px at 0.055″ (7.04″), sky-subtracted, in µJy per pixel
+(= MJy/sr × 0.07105), with err and a valid mask for every visit. Visits are combined
+by an inverse-variance mean on their shared grid. Stored in <code>cutouts/roman_pilot_v1.h5</code>.</li>
+<li><b>Euclid.</b> 4,000/4,000 stamps for the sample and 1,064/1,064 for 266 PSF stars, plus a
+142-column catalogue, in 6.4 min.</li>
+<li><b>Checks.</b> Astrometry is good to 10–20 mas but has a systematic offset. Photometry: Roman is
+fainter than Euclid by 0.11 (F106/Y), 0.17 (F129/J) and 0.20 (F158/H) mag, with 0.05 mag scatter. That
+is more than the 5% calibration uncertainty in the files; the filters differ and colour terms are not
+separated. The Roman PSF is 0.17–0.19″, as sharp as VIS and 2.7× sharper than Euclid NIR. No bad visit
+was found.</li>
+<li><b>Roman catalogues.</b> 936,766 rows from 312 catalogues, none missing; the match radius is 0.24″.
+The catalogues detect 97% of the sample per filter. Their aperture fluxes agree with our stamp
+photometry to 0.005 mag. Use forced photometry on the stamps at the Euclid positions for science; the
+catalogues are useful as a check.</li>
+<li><b>Fainter galaxies (section 14).</b> 1,000 more at VIS 22.5–24 in the same 13 skycells, 334/333/333 per
+half-magnitude bin; no bin was short. Euclid stamps 1,000/1,000; Roman stamps 1,000 (312 coadds streamed again,
+49 GB, 3.2 GB kept). Forced photometry at VIS 23.5–24: one Roman visit gives S/N 26–38 (0.4″), and over 90% of
+one-visit stamps are above S/N 10, so per-visit data stay useful to VIS 24. The Roman catalogues detect 90–96% of them
+per filter. One MER finding: 19% of the pilot's galaxies have
+point_like_prob &gt; 0.5 and are point-like in Roman.</li>
+<li><b>10,000 objects.</b> VIS &lt; 22.5 needs both projection regions: 3,954 coadds,
+639 GB streamed, about 12–18 h.
+VIS &lt; 23.0 fits in one region: 2,028 coadds, 328 GB, about
+6–9 h. Either way, about
+32 GB is kept on disk with per-visit stamps, or
+7.2 GB combined only.</li>
+</ul>
+
+<h2>1. The sample and the skycells</h2>
+<p>The objects are Q1 MER sources passing the galaxy cut used before (point_like_flag 0 or null,
+spurious_flag 0, VIS detection) with VIS &lt; 22.5. Each object is assigned to its <i>primary
+skycell</i>: the MAST skycell that holds it deepest inside, at least 5″ from the edge. The pointing/roll
+combinations whose detectors cover it give its visits per filter. 10,607 of 39,017 objects have all six
+filters. A group of contiguous skycells is grown from the densest cell, adding the neighbour with the
+best objects × mean visits / coadds, until it holds 1,000. The group has 13 cells and
+1,022 candidates, from which 1,000 were drawn with seed 42. Every
+skycell needs all 24 visits (4 per filter × 6), so the file count is 13 × 24 = 312.
+266 Euclid point sources (VIS 17.5–22, point_like_prob ≥ 0.95) in the same
+cells were cut too, for the PSF, astrometry and photometry checks.</p>
+<p><b>Scaling to 10,000.</b> The same rule (grow from the densest cell) needs 166 cells. Region
+057m50 holds only 9,240 objects at VIS &lt; 22.5 with six filters, so the group must take both
+projection regions. Relaxing to VIS &lt; 23.0 gives 10,000 within 83 cells of one region.</p>
+<figure><a href="figures/01_sky.png"><img src="figures/01_sky.png" alt="Where the sample is. The Q1 field with the Roman footprint of programme 1062 (two pointings × four rolls), the selected " loading="lazy"></a><figcaption>Where the sample is. The Q1 field with the Roman footprint of programme 1062 (two pointings × four rolls), the selected skycells and the 1,000 objects.</figcaption></figure>
+<figure><a href="figures/01_group.png"><img src="figures/01_group.png" alt="The 13 skycells and the 1,000 objects, coloured by their fewest visits over the six filters: predicted from the detector" loading="lazy"></a><figcaption>The 13 skycells and the 1,000 objects, coloured by their fewest visits over the six filters: predicted from the detector outlines (left) and measured on the stamps (right).</figcaption></figure>
+<details><summary>Skycells used (objects, mean visits per filter, coadds)</summary><table class="l"><tr><th class="">skycell</th><th class="n">objects</th><th class="n">mean visits / filter</th><th class="n">coadds</th></tr><tr><td class="">057m50x33y52</td><td class="n">129</td><td class="n">3.68</td><td class="n">24</td></tr><tr><td class="">057m50x32y52</td><td class="n">78</td><td class="n">3.00</td><td class="n">24</td></tr><tr><td class="">057m50x33y51</td><td class="n">73</td><td class="n">3.15</td><td class="n">24</td></tr><tr><td class="">057m50x34y51</td><td class="n">92</td><td class="n">3.61</td><td class="n">24</td></tr><tr><td class="">057m50x34y52</td><td class="n">80</td><td class="n">2.56</td><td class="n">24</td></tr><tr><td class="">057m50x34y53</td><td class="n">73</td><td class="n">3.92</td><td class="n">24</td></tr><tr><td class="">057m50x34y54</td><td class="n">72</td><td class="n">3.24</td><td class="n">24</td></tr><tr><td class="">057m50x35y54</td><td class="n">76</td><td class="n">3.11</td><td class="n">24</td></tr><tr><td class="">057m50x35y55</td><td class="n">68</td><td class="n">3.76</td><td class="n">24</td></tr><tr><td class="">057m50x34y55</td><td class="n">65</td><td class="n">3.40</td><td class="n">24</td></tr><tr><td class="">057m50x33y54</td><td class="n">72</td><td class="n">3.01</td><td class="n">24</td></tr><tr><td class="">057m50x32y54</td><td class="n">58</td><td class="n">3.84</td><td class="n">24</td></tr><tr><td class="">057m50x34y56</td><td class="n">86</td><td class="n">2.48</td><td class="n">24</td></tr></table></details>
+<figure><a href="figures/02_sample.png"><img src="figures/02_sample.png" alt="The sample against the earlier VIS &amp;lt; 21 sample: magnitude, size and surface brightness. Median VIS 21.69 (earlier 20." loading="lazy"></a><figcaption>The sample against the earlier VIS &lt; 21 sample: magnitude, size and surface brightness. Median VIS 21.69 (earlier 20.45); 70% are fainter than 21. Median semi-major axis 0.53″ (earlier 1.01″).</figcaption></figure>
+
+<h2>2. Coverage and visits</h2>
+<p>Every object has the planned skycell. The visit count below is strict: a visit counts only if all
+256 pixels of the central 16 × 16 px (0.88″) of its stamp are valid (<code>valid</code> = weight &gt; 0;
+attribute <code>visits_centre_valid</code>). By this test the mean is 2.97–2.99 visits per filter,
+against 3.29 predicted from the detector outlines with a 5″ margin. The gap is mostly isolated masked
+pixels, not missing coverage. In F158, the target pixel itself is valid in 77% of the 507 visits that
+fail the test, and 69% of them have more than 95% of the centre box valid. The Roman catalogues detect
+the 1,000 in 3.26 (F062) and 3.25 (F158) visits per object (section 10), close to the prediction.</p>
+<table class="l"><tr><th class="">filter</th><th class="n">objects</th><th class="n">mean visits</th><th class="n">predicted</th><th class="n">= predicted</th><th class="n">median exposure (s)</th><th class="n">full stamp</th></tr><tr><td class="">F062</td><td class="n">995</td><td class="n">2.97</td><td class="n">3.29</td><td class="n">0.60</td><td class="n">1,840</td><td class="n">0.989</td></tr><tr><td class="">F087</td><td class="n">998</td><td class="n">2.99</td><td class="n">3.29</td><td class="n">0.60</td><td class="n">1,840</td><td class="n">0.987</td></tr><tr><td class="">F106</td><td class="n">997</td><td class="n">2.98</td><td class="n">3.29</td><td class="n">0.59</td><td class="n">1,840</td><td class="n">0.987</td></tr><tr><td class="">F129</td><td class="n">997</td><td class="n">2.96</td><td class="n">3.29</td><td class="n">0.58</td><td class="n">1,840</td><td class="n">0.989</td></tr><tr><td class="">F158</td><td class="n">996</td><td class="n">2.99</td><td class="n">3.29</td><td class="n">0.59</td><td class="n">1,840</td><td class="n">0.988</td></tr><tr><td class="">F184</td><td class="n">995</td><td class="n">2.98</td><td class="n">3.29</td><td class="n">0.58</td><td class="n">2,447</td><td class="n">0.985</td></tr></table>
+<figure><a href="figures/03_coverage.png"><img src="figures/03_coverage.png" alt="Visits per object with the central 0.88″ fully valid, per filter (left), and the mean against the prediction from the de" loading="lazy"></a><figcaption>Visits per object with the central 0.88″ fully valid, per filter (left), and the mean against the prediction from the detector outlines (right).</figcaption></figure>
+
+<h2>3. Gallery</h2>
+<p>32 objects from bright to faint (VIS). Each row shows Euclid VIS/Y/J/H, the six Roman filters (visits
+combined) and colour composites: Roman F087/F129/F184 and Euclid VIS/J/H. Both composites use the same
+surface-brightness stretch. The brightest objects in a VIS &lt; 22.5 galaxy sample are often stars that
+passed the galaxy cut (see Problems).</p>
+<figure><a href="figures/04_gallery_1.png"><img src="figures/04_gallery_1.png" alt="Gallery 1 of 4." loading="lazy"></a><figcaption>Gallery 1 of 4.</figcaption></figure><figure><a href="figures/04_gallery_2.png"><img src="figures/04_gallery_2.png" alt="Gallery 2 of 4." loading="lazy"></a><figcaption>Gallery 2 of 4.</figcaption></figure><figure><a href="figures/04_gallery_3.png"><img src="figures/04_gallery_3.png" alt="Gallery 3 of 4." loading="lazy"></a><figcaption>Gallery 3 of 4.</figcaption></figure><figure><a href="figures/04_gallery_4.png"><img src="figures/04_gallery_4.png" alt="Gallery 4 of 4." loading="lazy"></a><figcaption>Gallery 4 of 4.</figcaption></figure>
+
+<h2>4. Astrometry: Roman against Euclid</h2>
+<p>Stars measured on each visit's stamp (Gaussian centroid) against their Euclid MER position:
+<b>ΔRA = +9.3 mas, ΔDec = +16.5 mas</b> (Roman −
+Euclid; NMAD 12 / 14 mas,
+3,843 star-visits). Measured the same way on the Euclid VIS stamps, the offset is
++0.6 / +2.6 mas, so the method adds no offset.
+Visit-to-visit scatter is about 6 mas; per skycell and visit the median offset reaches
+36 mas. Galaxies (F087 combined against the VIS stamp, 386
+objects) give +3.4 / +8.4 mas.</p>
+<p><b>Not corrected.</b> A correction would subtract about (+9, +17) mas from the Roman WCS: 0.3 Roman
+pixels, a single shift for the field, or per skycell from the table below. It does not matter for
+aperture photometry at r ≥ 0.2″. It does matter for pixel-level Roman − Euclid differences and for
+colour gradients at the Roman resolution.</p>
+<figure><a href="figures/05_astrometry.png"><img src="figures/05_astrometry.png" alt="Roman − Euclid offsets: stars per visit, per skycell and per filter; galaxies." loading="lazy"></a><figcaption>Roman − Euclid offsets: stars per visit, per skycell and per filter; galaxies.</figcaption></figure>
+<details><summary>Offsets per skycell (stars, all visits and filters)</summary><table class="l"><tr><th class="">skycell</th><th class="n">star visits</th><th class="n">ΔRA (mas)</th><th class="n">ΔDec (mas)</th><th class="n">NMAD RA</th><th class="n">NMAD Dec</th></tr><tr><td class="">057m50x32y52</td><td class="n">165</td><td class="n">10.9</td><td class="n">17.0</td><td class="n">7.2</td><td class="n">12.4</td></tr><tr><td class="">057m50x32y54</td><td class="n">249</td><td class="n">9.7</td><td class="n">23.4</td><td class="n">20.1</td><td class="n">13.5</td></tr><tr><td class="">057m50x33y51</td><td class="n">170</td><td class="n">3.4</td><td class="n">11.2</td><td class="n">6.6</td><td class="n">11.4</td></tr><tr><td class="">057m50x33y52</td><td class="n">542</td><td class="n">5.1</td><td class="n">14.6</td><td class="n">16.5</td><td class="n">15.0</td></tr><tr><td class="">057m50x33y54</td><td class="n">184</td><td class="n">7.7</td><td class="n">16.7</td><td class="n">15.8</td><td class="n">9.7</td></tr><tr><td class="">057m50x34y51</td><td class="n">394</td><td class="n">2.2</td><td class="n">9.5</td><td class="n">10.2</td><td class="n">10.2</td></tr><tr><td class="">057m50x34y52</td><td class="n">166</td><td class="n">11.2</td><td class="n">16.8</td><td class="n">12.0</td><td class="n">11.6</td></tr><tr><td class="">057m50x34y53</td><td class="n">444</td><td class="n">16.2</td><td class="n">17.4</td><td class="n">10.1</td><td class="n">19.3</td></tr><tr><td class="">057m50x34y54</td><td class="n">342</td><td class="n">16.0</td><td class="n">18.8</td><td class="n">9.7</td><td class="n">14.1</td></tr><tr><td class="">057m50x34y55</td><td class="n">250</td><td class="n">2.9</td><td class="n">21.0</td><td class="n">8.1</td><td class="n">23.9</td></tr><tr><td class="">057m50x34y56</td><td class="n">293</td><td class="n">13.0</td><td class="n">11.8</td><td class="n">10.4</td><td class="n">16.1</td></tr><tr><td class="">057m50x35y54</td><td class="n">182</td><td class="n">8.6</td><td class="n">24.0</td><td class="n">10.6</td><td class="n">16.9</td></tr><tr><td class="">057m50x35y55</td><td class="n">462</td><td class="n">9.8</td><td class="n">20.7</td><td class="n">8.7</td><td class="n">11.1</td></tr></table></details>
+
+<h2>5. Photometry: F106/F129/F158 against Y/J/H</h2>
+<p>Each pair is measured in the same circular aperture, r = 1.5″, on the Roman combined stamp and the
+Euclid stamp. The aperture is large enough that the 2.7× PSF difference costs under 1%: the stars' flux(1.5″)/flux(2″) is 0.975–0.982 in Roman and
+0.979–0.985 in Euclid. The slope is a Theil–Sen fit of log flux.</p>
+<table class="l"><tr><th class="">pair</th><th class="">kind</th><th class="n">n</th><th class="n">median Δm</th><th class="n">NMAD</th><th class="n">slope (log flux)</th><th class="">95% slope</th></tr><tr><td class="">F106/Y</td><td class="">galaxies</td><td class="n">992</td><td class="n">+0.109</td><td class="n">0.045</td><td class="n">0.983</td><td class="">0.980–0.987</td></tr><tr><td class="">F106/Y</td><td class="">stars</td><td class="n">244</td><td class="n">+0.204</td><td class="n">0.047</td><td class="n">0.976</td><td class="">0.971–0.982</td></tr><tr><td class="">F129/J</td><td class="">galaxies</td><td class="n">992</td><td class="n">+0.173</td><td class="n">0.047</td><td class="n">0.982</td><td class="">0.979–0.985</td></tr><tr><td class="">F129/J</td><td class="">stars</td><td class="n">244</td><td class="n">+0.227</td><td class="n">0.056</td><td class="n">0.970</td><td class="">0.964–0.975</td></tr><tr><td class="">F158/H</td><td class="">galaxies</td><td class="n">992</td><td class="n">+0.205</td><td class="n">0.062</td><td class="n">0.989</td><td class="">0.985–0.993</td></tr><tr><td class="">F158/H</td><td class="">stars</td><td class="n">244</td><td class="n">+0.151</td><td class="n">0.051</td><td class="n">0.972</td><td class="">0.966–0.978</td></tr></table>
+<figure><a href="figures/06_photometry.png"><img src="figures/06_photometry.png" alt="Roman − Euclid in matched 1.5″ apertures against Euclid magnitude, for galaxies (sand) and stars (terracotta); running m" loading="lazy"></a><figcaption>Roman − Euclid in matched 1.5″ apertures against Euclid magnitude, for galaxies (sand) and stars (terracotta); running median in black.</figcaption></figure>
+<p>Roman is fainter in all three pairs, by more than the 5.3%
+calibration uncertainty in the file metadata. The bandpasses are not the same. Stars and galaxies, which have different colours, give different offsets
+(F158/H: stars +0.15, galaxies +0.20). Part of the offset is therefore a colour term; this pilot does not
+separate it from a calibration offset. The slopes of 0.98–0.99 mean the offset grows by about 0.02 mag
+per magnitude.</p>
+
+<h2>6. PSF width</h2>
+<figure><a href="figures/07_psf.png"><img src="figures/07_psf.png" alt="FWHM of a Gaussian fit to the stars (VIS 18.5–21.5), per filter, with Euclid for comparison; right, per visit and skycel" loading="lazy"></a><figcaption>FWHM of a Gaussian fit to the stars (VIS 18.5–21.5), per filter, with Euclid for comparison; right, per visit and skycell.</figcaption></figure>
+<figure><a href="figures/07_psf_stack.png"><img src="figures/07_psf_stack.png" alt="Stacked stars per filter (log stretch): the Roman diffraction spikes. In the visits combined they form a 12-spoke patter" loading="lazy"></a><figcaption>Stacked stars per filter (log stretch): the Roman diffraction spikes. In the visits combined they form a 12-spoke pattern, because the four rolls differ.</figcaption></figure>
+<table class="l"><tr><th class="">band</th><th class="">what</th><th class="n">n</th><th class="n">FWHM (″)</th><th class="">16–84%</th><th class="n">ellipticity</th></tr><tr><td class="">F062</td><td class="">combined</td><td class="n">207</td><td class="n">0.166</td><td class="">0.156–0.174</td><td class="n">0.051</td></tr><tr><td class="">F062</td><td class="">visit</td><td class="n">638</td><td class="n">0.166</td><td class="">0.145–0.179</td><td class="n">0.046</td></tr><tr><td class="">F087</td><td class="">combined</td><td class="n">207</td><td class="n">0.173</td><td class="">0.160–0.183</td><td class="n">0.038</td></tr><tr><td class="">F087</td><td class="">visit</td><td class="n">642</td><td class="n">0.172</td><td class="">0.147–0.188</td><td class="n">0.040</td></tr><tr><td class="">F106</td><td class="">combined</td><td class="n">207</td><td class="n">0.177</td><td class="">0.166–0.187</td><td class="n">0.039</td></tr><tr><td class="">F106</td><td class="">visit</td><td class="n">641</td><td class="n">0.177</td><td class="">0.152–0.194</td><td class="n">0.037</td></tr><tr><td class="">F129</td><td class="">combined</td><td class="n">207</td><td class="n">0.178</td><td class="">0.168–0.189</td><td class="n">0.021</td></tr><tr><td class="">F129</td><td class="">visit</td><td class="n">640</td><td class="n">0.178</td><td class="">0.156–0.195</td><td class="n">0.023</td></tr><tr><td class="">F158</td><td class="">combined</td><td class="n">207</td><td class="n">0.185</td><td class="">0.175–0.193</td><td class="n">0.023</td></tr><tr><td class="">F158</td><td class="">visit</td><td class="n">637</td><td class="n">0.185</td><td class="">0.167–0.198</td><td class="n">0.025</td></tr><tr><td class="">F184</td><td class="">combined</td><td class="n">207</td><td class="n">0.195</td><td class="">0.189–0.202</td><td class="n">0.017</td></tr><tr><td class="">F184</td><td class="">visit</td><td class="n">641</td><td class="n">0.195</td><td class="">0.184–0.204</td><td class="n">0.024</td></tr><tr><td class="">VIS</td><td class="">euclid</td><td class="n">207</td><td class="n">0.192</td><td class="">0.182–0.201</td><td class="n">0.032</td></tr><tr><td class="">Y</td><td class="">euclid</td><td class="n">207</td><td class="n">0.478</td><td class="">0.440–0.513</td><td class="n">0.035</td></tr><tr><td class="">J</td><td class="">euclid</td><td class="n">207</td><td class="n">0.494</td><td class="">0.446–0.531</td><td class="n">0.028</td></tr><tr><td class="">H</td><td class="">euclid</td><td class="n">207</td><td class="n">0.517</td><td class="">0.471–0.563</td><td class="n">0.016</td></tr></table>
+<p><b>Rolls and PSFs.</b> The visits of a skycell share the pixel grid exactly; the merge step checks
+this before combining. They do not share a PSF orientation, because the rolls differ. The weighted mean
+therefore averages the PSF: its core width is unchanged (the combined FWHM equals the per-visit FWHM in
+every filter), but the spikes are rotated copies. A PSF model for a combined stamp should be the same
+weighted mean of the per-visit PSFs. The per-visit stamps are kept for that. The worst visit per filter is
+only 1.05× the median width: no defocused or poorly guided visit was found.</p>
+
+<h2>7. Depth</h2>
+<p>Sky noise was measured from random empty apertures on the stamps, with sources masked above 4σ
+and grown. The sum is converted to µJy and then to a total point-source limit with the stars'
+encircled energy, EE(r) = flux(r) / flux(2″). Apertures are r = 0.2″ for Roman and VIS and r = 0.5″ for
+Y/J/H (about the FWHM). The pixel-to-pixel σ of a single visit is about 0.0005–0.0007 µJy per 0.055″
+pixel; the err array is about 2.2× larger, because drizzling correlates the noise.</p>
+<figure><a href="figures/08_depth.png"><img src="figures/08_depth.png" alt="5σ point-source limits: one visit, two and four visits combined, and Euclid; right, the gain with the number of visits a" loading="lazy"></a><figcaption>5σ point-source limits: one visit, two and four visits combined, and Euclid; right, the gain with the number of visits against √N.</figcaption></figure>
+<table class="l"><tr><th class="">band</th><th class="">what</th><th class="n">apertures</th><th class="n">r (″)</th><th class="n">σ aperture (µJy)</th><th class="n">EE(r)</th><th class="n">5σ point source (AB)</th></tr><tr><td class="">F062</td><td class="">one visit</td><td class="n">27,728</td><td class="n">0.2</td><td class="n">0.0086</td><td class="n">0.75</td><td class="n">27.01</td></tr><tr><td class="">F062</td><td class="">1 visit (combined set)</td><td class="n">144</td><td class="n">0.2</td><td class="n">0.0083</td><td class="n">0.75</td><td class="n">27.05</td></tr><tr><td class="">F062</td><td class="">2 visits combined</td><td class="n">688</td><td class="n">0.2</td><td class="n">0.0065</td><td class="n">0.75</td><td class="n">27.31</td></tr><tr><td class="">F062</td><td class="">3 visits combined</td><td class="n">2,152</td><td class="n">0.2</td><td class="n">0.0055</td><td class="n">0.75</td><td class="n">27.50</td></tr><tr><td class="">F062</td><td class="">4 visits combined</td><td class="n">4,808</td><td class="n">0.2</td><td class="n">0.0049</td><td class="n">0.75</td><td class="n">27.61</td></tr><tr><td class="">F087</td><td class="">one visit</td><td class="n">27,720</td><td class="n">0.2</td><td class="n">0.0114</td><td class="n">0.73</td><td class="n">26.67</td></tr><tr><td class="">F087</td><td class="">1 visit (combined set)</td><td class="n">144</td><td class="n">0.2</td><td class="n">0.0118</td><td class="n">0.73</td><td class="n">26.63</td></tr><tr><td class="">F087</td><td class="">2 visits combined</td><td class="n">680</td><td class="n">0.2</td><td class="n">0.0091</td><td class="n">0.73</td><td class="n">26.92</td></tr><tr><td class="">F087</td><td class="">3 visits combined</td><td class="n">2,152</td><td class="n">0.2</td><td class="n">0.0080</td><td class="n">0.73</td><td class="n">27.05</td></tr><tr><td class="">F087</td><td class="">4 visits combined</td><td class="n">4,808</td><td class="n">0.2</td><td class="n">0.0073</td><td class="n">0.73</td><td class="n">27.15</td></tr><tr><td class="">F106</td><td class="">one visit</td><td class="n">27,720</td><td class="n">0.2</td><td class="n">0.0126</td><td class="n">0.70</td><td class="n">26.52</td></tr><tr><td class="">F106</td><td class="">1 visit (combined set)</td><td class="n">144</td><td class="n">0.2</td><td class="n">0.0138</td><td class="n">0.70</td><td class="n">26.42</td></tr><tr><td class="">F106</td><td class="">2 visits combined</td><td class="n">680</td><td class="n">0.2</td><td class="n">0.0093</td><td class="n">0.70</td><td class="n">26.85</td></tr><tr><td class="">F106</td><td class="">3 visits combined</td><td class="n">2,152</td><td class="n">0.2</td><td class="n">0.0089</td><td class="n">0.70</td><td class="n">26.90</td></tr><tr><td class="">F106</td><td class="">4 visits combined</td><td class="n">4,808</td><td class="n">0.2</td><td class="n">0.0082</td><td class="n">0.70</td><td class="n">26.98</td></tr><tr><td class="">F129</td><td class="">one visit</td><td class="n">27,728</td><td class="n">0.2</td><td class="n">0.0136</td><td class="n">0.67</td><td class="n">26.38</td></tr><tr><td class="">F129</td><td class="">1 visit (combined set)</td><td class="n">144</td><td class="n">0.2</td><td class="n">0.0132</td><td class="n">0.67</td><td class="n">26.42</td></tr><tr><td class="">F129</td><td class="">2 visits combined</td><td class="n">696</td><td class="n">0.2</td><td class="n">0.0111</td><td class="n">0.67</td><td class="n">26.61</td></tr><tr><td class="">F129</td><td class="">3 visits combined</td><td class="n">2,151</td><td class="n">0.2</td><td class="n">0.0103</td><td class="n">0.67</td><td class="n">26.69</td></tr><tr><td class="">F129</td><td class="">4 visits combined</td><td class="n">4,808</td><td class="n">0.2</td><td class="n">0.0095</td><td class="n">0.67</td><td class="n">26.78</td></tr><tr><td class="">F158</td><td class="">one visit</td><td class="n">27,720</td><td class="n">0.2</td><td class="n">0.0158</td><td class="n">0.62</td><td class="n">26.14</td></tr><tr><td class="">F158</td><td class="">1 visit (combined set)</td><td class="n">144</td><td class="n">0.2</td><td class="n">0.0184</td><td class="n">0.62</td><td class="n">25.97</td></tr><tr><td class="">F158</td><td class="">2 visits combined</td><td class="n">696</td><td class="n">0.2</td><td class="n">0.0121</td><td class="n">0.62</td><td class="n">26.43</td></tr><tr><td class="">F158</td><td class="">3 visits combined</td><td class="n">2,152</td><td class="n">0.2</td><td class="n">0.0122</td><td class="n">0.62</td><td class="n">26.41</td></tr><tr><td class="">F158</td><td class="">4 visits combined</td><td class="n">4,808</td><td class="n">0.2</td><td class="n">0.0125</td><td class="n">0.62</td><td class="n">26.39</td></tr><tr><td class="">F184</td><td class="">one visit</td><td class="n">27,720</td><td class="n">0.2</td><td class="n">0.0183</td><td class="n">0.53</td><td class="n">25.81</td></tr><tr><td class="">F184</td><td class="">1 visit (combined set)</td><td class="n">144</td><td class="n">0.2</td><td class="n">0.0200</td><td class="n">0.53</td><td class="n">25.72</td></tr><tr><td class="">F184</td><td class="">2 visits combined</td><td class="n">696</td><td class="n">0.2</td><td class="n">0.0145</td><td class="n">0.53</td><td class="n">26.07</td></tr><tr><td class="">F184</td><td class="">3 visits combined</td><td class="n">2,152</td><td class="n">0.2</td><td class="n">0.0145</td><td class="n">0.53</td><td class="n">26.07</td></tr><tr><td class="">F184</td><td class="">4 visits combined</td><td class="n">4,808</td><td class="n">0.2</td><td class="n">0.0139</td><td class="n">0.53</td><td class="n">26.11</td></tr><tr><td class="">VIS</td><td class="">Euclid Q1</td><td class="n">8,000</td><td class="n">0.2</td><td class="n">0.0098</td><td class="n">0.69</td><td class="n">26.78</td></tr><tr><td class="">Y</td><td class="">Euclid Q1</td><td class="n">8,000</td><td class="n">0.5</td><td class="n">0.1124</td><td class="n">0.84</td><td class="n">24.34</td></tr><tr><td class="">J</td><td class="">Euclid Q1</td><td class="n">8,000</td><td class="n">0.5</td><td class="n">0.1125</td><td class="n">0.81</td><td class="n">24.30</td></tr><tr><td class="">H</td><td class="">Euclid Q1</td><td class="n">8,000</td><td class="n">0.5</td><td class="n">0.1233</td><td class="n">0.74</td><td class="n">24.10</td></tr></table>
+<p>With four visits, Roman is 2.3 mag deeper than
+Euclid H for point sources (26.39 against 24.10); a single
+visit is already 2.0 mag deeper. Compared with VIS, the
+Roman F062 limit is 27.61 against 26.78.</p>
+<p><b>The gain with visits is below √N in the red filters.</b> From one to four visits, F062 gains
+0.56 mag (√N predicts 0.75). F158 and F184 gain about
+0.4 mag from one to two visits and nothing after that. This was not traced. Possible causes are faint
+sources below the 4σ mask, which are more numerous in the red and deeper images and set a confusion floor
+in the random apertures, and residual sky structure, or the combination itself. These limits are lower bounds on
+the depth for isolated sources; the err array gives deeper formal limits.</p>
+
+<h2>8. Artefacts and data quality</h2>
+<p>All 312 coadds report guide mode WIM, jitter quality GUIDESTAR and engineering quality OK. The median
+jitter is 17 mas (major axis, at most 28). The
+coadds are <i>not</i> sky-subtracted (background.subtracted = False; sky 0.10–0.16 MJy/sr); the sky was
+fitted per coadd with 128 px boxes, and the residual is about 10⁻⁵ µJy per pixel. Cosmic rays and
+detector edges show in the source catalogues as one-visit detections (section 10). Persistence and
+satellite trails were only checked by eye on the binned previews.</p>
+<figure><a href="figures/09_previews.png"><img src="figures/09_previews.png" alt="Binned previews (20×) of every visit of one skycell: filters in rows, rolls in columns. The gaps are the detector gaps a" loading="lazy"></a><figcaption>Binned previews (20×) of every visit of one skycell: filters in rows, rolls in columns. The gaps are the detector gaps and the edges of each roll.</figcaption></figure>
+<figure><a href="figures/09_previews_worst.png"><img src="figures/09_previews_worst.png" alt="The visits with the widest stars, per filter. They look normal." loading="lazy"></a><figcaption>The visits with the widest stars, per filter. They look normal.</figcaption></figure>
+
+<h2>9. Timings and storage</h2>
+<figure><a href="figures/10_timings.png"><img src="figures/10_timings.png" alt="Per-coadd download and processing time over the run, scratch disk use, and the cumulative bytes. The flat stretch is the" loading="lazy"></a><figcaption>Per-coadd download and processing time over the run, scratch disk use, and the cumulative bytes. The flat stretch is the laptop sleeping (about 20 min).</figcaption></figure>
+<p>Roman: 312 coadds in 87 min wall, with 3 downloads in parallel and
+stamp cutting in the same pool. 50.4 GB were fetched: 162 MB
+per coadd instead of 404 MB. Peak scratch was 599 MB
+(limit 2 GB). The HDF5 is 4.03 GB: 2.76 MB per object with
+the per-visit stamps and the 266 stars, or 0.62 MB for the
+combined stamps only. Euclid: 386 s,
+72 kB per object.</p>
+<details><summary>Storage of the HDF5 by product</summary><table class="l"><tr><th class="">kind</th><th class="">product</th><th class="n">GB</th></tr><tr><td class="">galaxies</td><td class="">combined err</td><td class="n">0.279</td></tr><tr><td class="">galaxies</td><td class="">combined nvisits</td><td class="n">0.002</td></tr><tr><td class="">galaxies</td><td class="">combined science</td><td class="n">0.341</td></tr><tr><td class="">galaxies</td><td class="">visit err</td><td class="n">0.972</td></tr><tr><td class="">galaxies</td><td class="">visit science</td><td class="n">1.166</td></tr><tr><td class="">galaxies</td><td class="">visit valid</td><td class="n">0.003</td></tr><tr><td class="">previews</td><td class="">-</td><td class="n">0.029</td></tr><tr><td class="">stars</td><td class="">combined err</td><td class="n">0.074</td></tr><tr><td class="">stars</td><td class="">combined nvisits</td><td class="n">0.000</td></tr><tr><td class="">stars</td><td class="">combined science</td><td class="n">0.092</td></tr><tr><td class="">stars</td><td class="">visit err</td><td class="n">0.261</td></tr><tr><td class="">stars</td><td class="">visit science</td><td class="n">0.317</td></tr><tr><td class="">stars</td><td class="">visit valid</td><td class="n">0.001</td></tr></table></details>
+
+<h2>10. Roman source catalogues against Euclid</h2>
+<p><b>Files.</b> The <code>_cat.parquet</code> of every skycell/filter/visit of the group: 312/312,
+none missing, 936,766 rows and 430 MB, in 2.4 min. They are
+merged in <code>tests/roman_pilot/roman_catalogues.parquet</code> (330 MB) with
+skycell, visit, filter and fileset columns. Fluxes (<code>*_flux</code>) are in <b>nJy</b>
+(AB = 31.4 − 2.5 log₁₀ nJy; µJy = nJy / 1000). <code>aperNN_flux</code> is a circle of radius NN/10″
+(aper02 = 0.2″, aper08 = 0.8″). <code>kron_abmag</code> is AB, and sizes such as
+<code>fluxfrac_radius_50</code> and <code>fwhm</code> are in arcsec. These units were checked against
+our stamps below. Rows were kept only in the skycell they belong to (no duplicates from neighbouring
+cells), leaving 894,589 rows. They were matched to all 31,369 Q1 MER
+sources in the patch, of which 2,739 are galaxies with VIS &lt; 23.5.</p>
+<p><b>Offset and radius.</b> The bulk offset from 211,976 high-significance pairs is
++1.8 / +15.2 mas (point-like:
++7.2 / +15.2), consistent with the
+stars above. At 16 mas it is small against the match radius and was not subtracted. The chance rate was measured by shifting the Roman
+positions 30″. The radius is where the excess of real over chance matches reaches 99% of its maximum:
+<b>0.24″</b>. There, 0.05% of all rows match by chance,
+0.9% of the matches.</p>
+<figure><a href="figures/11_cat_offsets.png"><img src="figures/11_cat_offsets.png" alt="Roman catalogue − MER offsets per visit and file." loading="lazy"></a><figcaption>Roman catalogue − MER offsets per visit and file.</figcaption></figure>
+<figure><a href="figures/11_cat_radius.png"><img src="figures/11_cat_radius.png" alt="Matched fraction against radius, real and shifted positions, and the excess." loading="lazy"></a><figcaption>Matched fraction against radius, real and shifted positions, and the excess.</figcaption></figure>
+<p><b>What the Roman detections are.</b> Most Roman rows are fainter than the Euclid sample. About 6%
+per filter are VIS &lt; 23.5 galaxies, 30–38% are fainter MER galaxies, and 8–14% are MER NIR-only
+sources. 45–55% have no MER counterpart. The unmatched rows were checked against the other visits of the
+same filter:</p>
+<ul>
+<li><b>Found again in 2+ other visits</b> (43% of the unmatched; 0.7% by chance): real sources fainter
+than MER, median Kron 26.1. Their share rises from F062 to F184, so they are faint and red.</li>
+<li><b>Found in 1+ other catalogue, but not 2+ visits of the same filter</b> (47%; 2.5% by chance):
+mostly real sources near the detection limit.</li>
+<li><b>Seen only once</b> (10%; 97% expected by chance): cosmic rays and artefacts. Many lie in rings and
+spikes around bright stars.</li>
+</ul>
+<figure><a href="figures/11_cat_classes.png"><img src="figures/11_cat_classes.png" alt="Classes of Roman detections per filter, and their Kron magnitudes." loading="lazy"></a><figcaption>Classes of Roman detections per filter, and their Kron magnitudes.</figcaption></figure>
+<figure><a href="figures/11_cat_once_map.png"><img src="figures/11_cat_once_map.png" alt="F158: where the one-visit detections (left) and the repeated Roman-only detections (right) lie. The one-visit rows ring " loading="lazy"></a><figcaption>F158: where the one-visit detections (left) and the repeated Roman-only detections (right) lie. The one-visit rows ring the bright stars; the repeated ones are uniform.</figcaption></figure>
+<details><summary>Classes overall</summary><table class="l"><tr><th class="">class</th><th class="n">n</th><th class="n">median det. significance</th><th class="n">median Kron AB</th><th class="n">extended</th><th class="n">warning flag</th></tr><tr><td class="">MER NIR-only (no VIS detection)</td><td class="n">107,731</td><td class="n">9.2</td><td class="n">25.70</td><td class="n">0.79</td><td class="n">0.001</td></tr><tr><td class="">MER fainter galaxy (VIS >= 23.5 or cut)</td><td class="n">302,552</td><td class="n">18.1</td><td class="n">24.69</td><td class="n">0.89</td><td class="n">0.001</td></tr><tr><td class="">MER point source</td><td class="n">8,886</td><td class="n">90.8</td><td class="n">22.97</td><td class="n">0.03</td><td class="n">0.001</td></tr><tr><td class="">MER spurious</td><td class="n">6,126</td><td class="n">9.5</td><td class="n">25.53</td><td class="n">0.82</td><td class="n">0.001</td></tr><tr><td class="">Roman only, 1+ other catalogue (weak)</td><td class="n">196,060</td><td class="n">6.7</td><td class="n">26.37</td><td class="n">0.39</td><td class="n">0.015</td></tr><tr><td class="">Roman only, 2+ other visits same filter</td><td class="n">180,852</td><td class="n">7.3</td><td class="n">26.15</td><td class="n">0.68</td><td class="n">0.000</td></tr><tr><td class="">Roman only, seen once</td><td class="n">42,228</td><td class="n">6.1</td><td class="n">25.73</td><td class="n">0.73</td><td class="n">0.003</td></tr><tr><td class="">VIS < 23.5 galaxy</td><td class="n">50,154</td><td class="n">115.3</td><td class="n">21.59</td><td class="n">0.83</td><td class="n">0.002</td></tr></table></details>
+<details><summary>Classes per filter (rows)</summary><table class="l"><tr><th class="">filter</th><th class="n">MER NIR-only (no VIS detection)</th><th class="n">MER fainter galaxy (VIS &gt;= 23.5 or cut)</th><th class="n">MER point source</th><th class="n">MER spurious</th><th class="n">Roman only, 1+ other catalogue (weak)</th><th class="n">Roman only, 2+ other visits same filter</th><th class="n">Roman only, seen once</th><th class="n">VIS &lt; 23.5 galaxy</th><th class="n">total</th></tr><tr><td class="">F062</td><td class="n">12,954</td><td class="n">51,379</td><td class="n">1,484</td><td class="n">970</td><td class="n">32,025</td><td class="n">24,016</td><td class="n">6,879</td><td class="n">8,462</td><td class="n">138,169</td></tr><tr><td class="">F087</td><td class="n">15,996</td><td class="n">51,097</td><td class="n">1,484</td><td class="n">982</td><td class="n">32,173</td><td class="n">24,164</td><td class="n">7,349</td><td class="n">8,414</td><td class="n">141,659</td></tr><tr><td class="">F106</td><td class="n">18,856</td><td class="n">50,699</td><td class="n">1,485</td><td class="n">1,039</td><td class="n">34,929</td><td class="n">30,957</td><td class="n">7,579</td><td class="n">8,362</td><td class="n">153,906</td></tr><tr><td class="">F129</td><td class="n">20,089</td><td class="n">50,256</td><td class="n">1,478</td><td class="n">1,069</td><td class="n">33,290</td><td class="n">36,316</td><td class="n">7,439</td><td class="n">8,319</td><td class="n">158,256</td></tr><tr><td class="">F158</td><td class="n">20,422</td><td class="n">49,890</td><td class="n">1,482</td><td class="n">1,077</td><td class="n">32,844</td><td class="n">38,676</td><td class="n">6,982</td><td class="n">8,300</td><td class="n">159,673</td></tr><tr><td class="">F184</td><td class="n">19,414</td><td class="n">49,231</td><td class="n">1,473</td><td class="n">989</td><td class="n">30,799</td><td class="n">26,723</td><td class="n">6,000</td><td class="n">8,297</td><td class="n">142,926</td></tr></table></details>
+<p><b>Completeness.</b> Of the 1,000, the catalogues detect 96.9–97.7%
+per filter, and 95.5–96.4% in every visit that covers
+them. Among all VIS &lt; 23.5 galaxies in the patch, completeness per filter falls to 91–96% at
+VIS 23–23.5 (89% in all six). The dip to 86% at VIS 18–18.5 is 2 of 14 galaxies, missed in every
+filter; it was not investigated.</p>
+<figure><a href="figures/11_cat_completeness.png"><img src="figures/11_cat_completeness.png" alt="Fraction of Euclid galaxies with a Roman row per filter (left), and in at least N filters (right), against VIS." loading="lazy"></a><figcaption>Fraction of Euclid galaxies with a Roman row per filter (left), and in at least N filters (right), against VIS.</figcaption></figure>
+<p><b>Photometry and sizes.</b> The catalogue Kron magnitudes (visits combined by inverse variance)
+against MER TPHOT Y/J/H give the same offsets as our stamps, +0.13 / +0.20 / +0.22 mag, with more scatter
+(NMAD 0.073 against 0.05). The catalogue <code>aper08</code> flux against our forced r = 0.8″ aperture
+on the same stamps differs by +0.0002 mag (NMAD 0.004–0.005). The catalogue fluxes, units and positions
+therefore agree with the stamps. Roman <code>fluxfrac_radius_50</code> is 0.84× the MER half-light radius
+(Spearman 0.95), as expected for a sharper PSF.</p>
+<figure><a href="figures/11_cat_photometry.png"><img src="figures/11_cat_photometry.png" alt="Top: catalogue Kron (visits combined) − Euclid TPHOT. Bottom: catalogue 0.8″ aperture − our forced 0.8″ aperture on the " loading="lazy"></a><figcaption>Top: catalogue Kron (visits combined) − Euclid TPHOT. Bottom: catalogue 0.8″ aperture − our forced 0.8″ aperture on the stamps.</figcaption></figure>
+<table class="l"><tr><th class="">comparison</th><th class="n">n</th><th class="n">median</th><th class="n">nmad</th><th class="n">median_bright_lt21</th></tr><tr><td class="">F106 Kron − Y TPHOT</td><td class="n">972</td><td class="n">+0.1314</td><td class="n">0.0731</td><td class="n">+0.1405</td></tr><tr><td class="">F106 catalogue aper08 − stamp r0.8</td><td class="n">966</td><td class="n">+0.0002</td><td class="n">0.0049</td><td class="n">+0.0001</td></tr><tr><td class="">F129 Kron − J TPHOT</td><td class="n">969</td><td class="n">+0.2001</td><td class="n">0.0746</td><td class="n">+0.2065</td></tr><tr><td class="">F129 catalogue aper08 − stamp r0.8</td><td class="n">962</td><td class="n">+0.0002</td><td class="n">0.0047</td><td class="n">+0.0002</td></tr><tr><td class="">F158 Kron − H TPHOT</td><td class="n">969</td><td class="n">+0.2238</td><td class="n">0.0743</td><td class="n">+0.2317</td></tr><tr><td class="">F158 catalogue aper08 − stamp r0.8</td><td class="n">962</td><td class="n">+0.0002</td><td class="n">0.0040</td><td class="n">+0.0002</td></tr></table>
+<figure><a href="figures/11_cat_sizes.png"><img src="figures/11_cat_sizes.png" alt="Roman catalogue sizes against MER." loading="lazy"></a><figcaption>Roman catalogue sizes against MER.</figcaption></figure>
+<p><b>Verdict.</b> The Roman catalogues are good, but forced photometry at the Euclid positions on the
+stamps is better for this sample:</p>
+<ul>
+<li>it gives a value for every object, filter and visit, where the catalogues miss about 3%;</li>
+<li>it uses the same apertures and positions in every band, Roman and Euclid;</li>
+<li>it does not depend on the catalogue's detection and deblending;</li>
+<li>it reproduces the catalogue apertures to 0.005 mag anyway.</li>
+</ul>
+<p>The catalogues are useful as a cross-check, for Roman-only sources, and for sizes. The per-object
+table, one row per Euclid object with per-filter fluxes combined over visits, detection and visit
+counts, and sizes, is <code>tests/roman_pilot/sample_roman_catalogue_matched.parquet</code>.</p>
+
+<h2>11. Projection to 10,000 objects</h2>
+<table class="l"><tr><th></th><th class="n">VIS &lt; 22.5</th><th class="n">VIS &lt; 23.0</th></tr>
+<tr><td>objects with six filters (pool)</td><td class="n">10,607</td><td class="n">16,185</td></tr>
+<tr><td>skycells in the group</td><td class="n">166</td><td class="n">83</td></tr>
+<tr><td>one projection region</td><td class="n">no (both)</td><td class="n">yes</td></tr>
+<tr><td>coadds to stream</td><td class="n">3,954</td><td class="n">2,028</td></tr>
+<tr><td>GB fetched (full size)</td><td class="n">639 (1599)</td><td class="n">328 (820)</td></tr>
+<tr><td>hours at the pilot rate (with ~20 min sleep)</td><td class="n">18.3</td><td class="n">9.4</td></tr>
+<tr><td>hours at the faint run's rate (no sleep)</td><td class="n">11.5</td><td class="n">5.9</td></tr>
+<tr><td>mean visits per filter</td><td class="n">2.89</td><td class="n">3.12</td></tr>
+<tr><td>GB kept on disk, with visits / combined only</td><td class="n" colspan="2" style="text-align:center">31.9 / 7.2 (+ Euclid 0.7)</td></tr>
+</table>
+<p>Updated after the faint run (section 14):</p>
+<ul>
+<li><b>Rate.</b> The pilot rate is 16.7 s wall per coadd with 3 downloads in
+parallel, including about 20 min of laptop sleep. The faint re-stream, without sleep, ran at
+10.5 s.</li>
+<li><b>Kept size.</b> This is the measured file size of the faint stamp file, 3.19 MB per object. The
+earlier 27.6 / 6.2 GB counted dataset bytes only; HDF5 adds ×1.15.</li>
+<li><b>Scratch</b> does not grow with the run.</li>
+<li><b>Disk is the limit.</b> The faint run stopped once on its 4 GB free-disk guard. The 10k run needs
+the combined-only layout or an external disk.</li>
+</ul>
+
+<h2>12. Problems found</h2>
+<ul>
+<li><b>Point sources in the galaxy sample.</b> The brightest objects (VIS &lt; 19) pass the MER galaxy cut
+but are stars, with spikes in Roman and saturated cores in Euclid NIR (NaN holes) and in some Roman
+pixels. More generally, 19% of the 1,000 have point_like_prob &gt; 0.5, and Roman finds 98% of those
+point-like (section 14). The cut uses point_like_flag only.</li>
+<li><b>Roman is fainter than Euclid</b> by 0.1–0.2 mag in the matched pairs; colour terms are not
+separated.</li>
+<li><b>Astrometric offset</b> of (+9, +17) mas, varying by up to 36 mas between visits and skycells;
+not corrected.</li>
+<li><b>Strict visit count below the prediction</b> (2.98 against 3.29). Most of the difference is
+isolated masked pixels inside the central 0.88″, not missing coverage. The combined stamps still use
+every valid pixel of every visit.</li>
+<li><b>8 objects have no visit with a fully valid centre</b> in at least one filter.</li>
+<li><b>Coadds are about 400 MB, not 36 MB.</b> The first file tried was sparse. A full stream would be
+126 GB; HTTP ranges cut this to 40%.</li>
+<li><b>Depth of the first pass was biased.</b> The per-coadd random apertures masked sources at 2σ,
+which also removes the positive noise tail and makes the limits too deep. Section 7 uses a 4σ mask
+on the stamps instead; the per-coadd values are not shown.</li>
+<li>A missing <code>_cat.parquet</code> seen before the pilot (skycell x33y48) is outside this group, and
+no catalogue here has only a few hundred rows: all 312 exist, with about 3,000 rows each.</li>
+</ul>
+
+<h2>13. Products and how to rerun</h2>
+<p><b>HDF5</b> <code>cutouts/roman_pilot_v1.h5</code> (in the data directory). It follows the Euclid
+stamp layout:</p>
+<ul>
+<li><code>&lt;filter&gt;/science/&lt;object_id&gt;</code>, <code>&lt;filter&gt;/err/…</code> and
+<code>&lt;filter&gt;/nvisits/…</code>: the visits combined.</li>
+<li><code>&lt;filter&gt;/visit/&lt;visit&gt;/{science,err,valid}/&lt;object_id&gt;</code>: each visit.</li>
+<li><code>stars/…</code>: the same for the PSF stars.</li>
+<li><code>previews/&lt;fileset&gt;</code>: the 20× binned coadds.</li>
+</ul>
+<p>Every stamp carries its WCS (ctype, crval, FITS 1-based crpix, cd), the unit µJy/pixel,
+magzero = 23.9, the fileset, the exposure time, the mean time and the roll angle (pa_v3). Combined stamps
+also carry the visits, their weights, the number of visits and the total exposure at the target. A full
+description is in the file attribute <code>description</code>.</p>
+<p><b>Euclid</b>: <code>cutouts/roman_pilot_euclid_v1.h5</code> and
+<code>roman_pilot_euclid_stars_v1.h5</code>, plus <code>tests/roman_pilot/sample_catalogue.parquet</code>.</p>
+<p><b>Code.</b> <code>scripts/roman_lib.py</code> (pure helpers and the MAST download),
+<code>scripts/run_roman_pilot.py</code>, <code>scripts/roman_xmatch.py</code> and
+<code>tests/test_roman_pilot.py</code>. Each step is resumable:</p>
+<pre>python scripts/run_roman_pilot.py select | roman | merge | euclid | checks | depth | catalogs | xmatch
+python reports/roman-euclid-pilot-2026-12-14/scripts/make_report.py
+python reports/roman-euclid-pilot-2026-12-14/scripts/make_page.py</pre>
+<p>Packages added (optional extra <code>roman</code>): asdf 6.0.0, roman_datamodels 1.2.0 and gwcs
+1.0.4. numpy, astropy and scipy were unchanged. Data tables: <a href="data/">data/</a>.</p>
+
+<h2>14. Fainter galaxies in the same patch: VIS 22.5–24</h2>
+<p>A second 1,000 galaxies were added in exactly the pilot's 13 skycells. They pass the same MER galaxy
+cut and the same six-filter coverage rule, at 22.5 ≤ VIS &lt; 24, split 334 / 333 / 333 over the
+half-magnitude bins (seed 42). The local Q1 table stopped at VIS 23.5. The patch had already been queried
+from IRSA without a magnitude cut (anonymous TAP); the VIS flux errors and Sérsic fluxes were added by one
+more anonymous query of the same box. No bin was short, so the area was not grown. The faint set is kept
+apart from the pilot: <code>tests/roman_pilot/faint/</code> holds it (sample.parquet with
+<code>mag_bin</code> and <code>sample</code> columns), and its Euclid stamps are in
+<code>cutouts/roman_pilot_faint_euclid_v1.h5</code>.</p>
+<table class="l"><tr><th class="">VIS bin</th><th class="n">galaxy cut, in the patch</th><th class="n">with six filters</th><th class="n">target</th><th class="n">taken</th></tr><tr><td class="">22.5-23</td><td class="n">556</td><td class="n">538</td><td class="n">334</td><td class="n">334</td></tr><tr><td class="">23-23.5</td><td class="n">897</td><td class="n">851</td><td class="n">333</td><td class="n">333</td></tr><tr><td class="">23.5-24</td><td class="n">1,444</td><td class="n">1,393</td><td class="n">333</td><td class="n">333</td></tr></table>
+<figure><a href="figures/12_faint_sample.png"><img src="figures/12_faint_sample.png" alt="The two samples in the patch, and the galaxies available and taken per faint bin." loading="lazy"></a><figcaption>The two samples in the patch, and the galaxies available and taken per faint bin.</figcaption></figure>
+
+<p><b>Roman stamps.</b> The pilot deleted each coadd after cutting it, so the same 312 coadds were
+streamed again with the pilot's method: anonymous range requests for the data and err blocks, 3 in
+parallel, each coadd deleted after cutting. The stamps went into their own file,
+<code>cutouts/roman_pilot_faint_v1.h5</code>, in the same layout as the bright set (per visit and
+combined). The run hit its free-disk guard (4 GB) at 306 coadds and stopped cleanly. After space was
+freed, the remaining 6 coadds were fetched one at a time with a 3 GB guard.</p>
+<ul>
+<li>312/312 coadds, 0 failures, 50.4 GB fetched, 55 min
+of streaming.</li>
+<li>Peak scratch 595 MB. The file is 3.19 GB, or 3.19 MB per object.</li>
+<li>The pilot's figure of 2.76 MB per object counted dataset bytes only; the file on disk is 1.15× that.
+The 10k projection in section 11 now uses the measured file size.</li>
+</ul>
+<p>Lesson for the 10k run: choose every magnitude bin before the stream. One pass then serves them all,
+with no second download.</p>
+<table class="l"><tr><th class="">VIS bin</th><th class="n">objects</th><th class="n">F062</th><th class="n">F087</th><th class="n">F106</th><th class="n">F129</th><th class="n">F158</th><th class="n">F184</th><th class="n">all six filters</th><th class="n">median exposure F106 (s)</th></tr><tr><td class=""><22.5</td><td class="n">1,000</td><td class="n">2.97</td><td class="n">2.99</td><td class="n">2.98</td><td class="n">2.96</td><td class="n">2.99</td><td class="n">2.98</td><td class="n">992</td><td class="n">1,840</td></tr><tr><td class="">22.5-23</td><td class="n">334</td><td class="n">2.97</td><td class="n">2.96</td><td class="n">2.93</td><td class="n">2.95</td><td class="n">2.98</td><td class="n">2.96</td><td class="n">331</td><td class="n">1,840</td></tr><tr><td class="">23-23.5</td><td class="n">333</td><td class="n">3.01</td><td class="n">3.01</td><td class="n">3.00</td><td class="n">3.02</td><td class="n">3.02</td><td class="n">3.03</td><td class="n">326</td><td class="n">1,840</td></tr><tr><td class="">23.5-24</td><td class="n">333</td><td class="n">2.96</td><td class="n">3.00</td><td class="n">2.96</td><td class="n">2.94</td><td class="n">2.96</td><td class="n">2.96</td><td class="n">331</td><td class="n">1,840</td></tr></table>
+<p>Visits per filter with a fully valid central 0.88″, mean per bin, from the merge step. Coverage does
+not depend on magnitude: 2.93–3.03 visits per filter, and 98–99% of each bin has all six
+filters.</p>
+
+<p><b>Euclid stamps.</b> 1,000/1,000 with all four bands
+in one pass (4.6 min), plus 144 catalogue columns
+(81 s); 0 failures.</p>
+<figure><a href="figures/12_faint_gallery.png"><img src="figures/12_faint_gallery.png" alt="Six random objects per bin, VIS magnitude at left: Euclid VIS/Y/J/H next to Roman F087, F106 and F158 (visits combined)," loading="lazy"></a><figcaption>Six random objects per bin, VIS magnitude at left: Euclid VIS/Y/J/H next to Roman F087, F106 and F158 (visits combined), on the same 6.4″ field. Each stamp is stretched to its own noise. At VIS 23.5–24 Roman still shows structure (knots, spiral arms, close pairs) that the Euclid NIR stamps do not.</figcaption></figure>
+
+<h3>Roman detection and S/N per bin</h3>
+<p>The Roman catalogue rows were matched to the nearest MER source of the patch within the pilot's
+0.24″. Every galaxy-cut source in the patch with VIS &lt; 24 and six filters is in
+<code>faint/matched_patch.parquet</code> (3,804 objects; the two samples are marked).</p>
+<table class="l"><tr><th class="">VIS bin</th><th class="n">n</th><th class="n">F062</th><th class="n">F087</th><th class="n">F106</th><th class="n">F129</th><th class="n">F158</th><th class="n">F184</th><th class="n">all six</th><th class="n">none</th></tr><tr><td class=""><22.5</td><td class="n">1,000</td><td class="n">0.977</td><td class="n">0.974</td><td class="n">0.972</td><td class="n">0.969</td><td class="n">0.969</td><td class="n">0.969</td><td class="n">0.962</td><td class="n">0.019</td></tr><tr><td class="">22.5-23</td><td class="n">334</td><td class="n">0.961</td><td class="n">0.958</td><td class="n">0.931</td><td class="n">0.934</td><td class="n">0.928</td><td class="n">0.928</td><td class="n">0.922</td><td class="n">0.033</td></tr><tr><td class="">23-23.5</td><td class="n">333</td><td class="n">0.952</td><td class="n">0.943</td><td class="n">0.925</td><td class="n">0.913</td><td class="n">0.922</td><td class="n">0.922</td><td class="n">0.886</td><td class="n">0.039</td></tr><tr><td class="">23.5-24</td><td class="n">333</td><td class="n">0.964</td><td class="n">0.940</td><td class="n">0.934</td><td class="n">0.919</td><td class="n">0.916</td><td class="n">0.901</td><td class="n">0.889</td><td class="n">0.027</td></tr></table>
+<p>Fraction detected in at least one visit, per filter, for the two samples. "All six" and "none" count
+filters with a detection.</p>
+<figure><a href="figures/12_faint_detection.png"><img src="figures/12_faint_detection.png" alt="Left: detected in at least one visit, per filter and bin. Middle and right: detected visits per covered visit, by bin an" loading="lazy"></a><figcaption>Left: detected in at least one visit, per filter and bin. Middle and right: detected visits per covered visit, by bin and against VIS for every galaxy of the patch.</figcaption></figure>
+<details><summary>Detected visits / covered visits per bin</summary><table class="l"><tr><th class="">VIS bin</th><th class="n">F062</th><th class="n">F087</th><th class="n">F106</th><th class="n">F129</th><th class="n">F158</th><th class="n">F184</th></tr><tr><td class=""><22.5</td><td class="n">0.991</td><td class="n">0.995</td><td class="n">0.995</td><td class="n">0.991</td><td class="n">0.989</td><td class="n">0.992</td></tr><tr><td class="">22.5-23</td><td class="n">0.994</td><td class="n">0.988</td><td class="n">0.966</td><td class="n">0.972</td><td class="n">0.968</td><td class="n">0.966</td></tr><tr><td class="">23-23.5</td><td class="n">0.954</td><td class="n">0.942</td><td class="n">0.921</td><td class="n">0.910</td><td class="n">0.919</td><td class="n">0.917</td></tr><tr><td class="">23.5-24</td><td class="n">0.955</td><td class="n">0.944</td><td class="n">0.944</td><td class="n">0.923</td><td class="n">0.920</td><td class="n">0.904</td></tr></table></details>
+<table class="l"><tr><th class="">VIS bin</th><th class="n">F062</th><th class="n">F087</th><th class="n">F106</th><th class="n">F129</th><th class="n">F158</th><th class="n">F184</th></tr><tr><td class=""><22.5</td><td class="n">261 / 143</td><td class="n">370 / 201</td><td class="n">459 / 251</td><td class="n">533 / 296</td><td class="n">608 / 337</td><td class="n">591 / 332</td></tr><tr><td class="">22.5-23</td><td class="n">127 / 72</td><td class="n">185 / 100</td><td class="n">227 / 126</td><td class="n">253 / 142</td><td class="n">275 / 155</td><td class="n">264 / 148</td></tr><tr><td class="">23-23.5</td><td class="n">93 / 50</td><td class="n">129 / 71</td><td class="n">155 / 88</td><td class="n">174 / 97</td><td class="n">190 / 107</td><td class="n">177 / 99</td></tr><tr><td class="">23.5-24</td><td class="n">62 / 36</td><td class="n">83 / 46</td><td class="n">102 / 58</td><td class="n">115 / 66</td><td class="n">127 / 72</td><td class="n">118 / 68</td></tr></table>
+<p>Median S/N in a 0.4″ aperture: visits combined / one visit (median over the detected visits), for the
+detected objects of each bin.</p>
+<figure><a href="figures/12_faint_snr.png"><img src="figures/12_faint_snr.png" alt="S/N against VIS for every galaxy of the patch, visits combined (left) and one visit (right). Dashed: S/N 5; dotted: S/N " loading="lazy"></a><figcaption>S/N against VIS for every galaxy of the patch, visits combined (left) and one visit (right). Dashed: S/N 5; dotted: S/N 10. The shaded bands are the three faint bins.</figcaption></figure>
+<p>The catalogue S/N above uses only the visits with a detection, so it is biased high at the faint end.
+The stamps measure it directly.</p>
+
+<h3>Forced photometry on the stamps, at the Euclid positions</h3>
+<p>Every stamp, Roman per visit and combined plus Euclid, is measured in a fixed circular aperture
+centred on the MER position, with no recentring. The S/N uses the measured noise of random empty
+apertures on the stamps (section 7), per band and number of visits. A one-visit value counts only
+visit stamps with a fully valid centre. As a check, the forced 0.4″ fluxes reproduce the catalogue's
+0.4″ aperture fluxes (median ratio 0.99994 on the bright set).
+Per-object table: <code>tests/roman_pilot/faint/forced_photometry.parquet</code>.</p>
+<table class="l"><tr><th class="">VIS bin</th><th class="n">F062</th><th class="n">F087</th><th class="n">F106</th><th class="n">F129</th><th class="n">F158</th><th class="n">F184</th><th class="n">Euclid VIS / Y / J / H</th><th class="n">visit stamps S/N &gt; 10</th></tr><tr><td class=""><22.5</td><td class="n">217 / 157</td><td class="n">330 / 240</td><td class="n">405 / 305</td><td class="n">446 / 350</td><td class="n">401 / 342</td><td class="n">397 / 322</td><td class="n">173 / 121 / 152 / 171</td><td class="n">100–100%</td></tr><tr><td class="">22.5-23</td><td class="n">82 / 60</td><td class="n">114 / 85</td><td class="n">129 / 98</td><td class="n">129 / 104</td><td class="n">106 / 93</td><td class="n">99 / 81</td><td class="n">64 / 38 / 44 / 44</td><td class="n">97–97%</td></tr><tr><td class="">23-23.5</td><td class="n">53 / 38</td><td class="n">71 / 52</td><td class="n">82 / 62</td><td class="n">78 / 62</td><td class="n">65 / 56</td><td class="n">61 / 48</td><td class="n">40 / 25 / 28 / 28</td><td class="n">94–96%</td></tr><tr><td class="">23.5-24</td><td class="n">35 / 26</td><td class="n">42 / 31</td><td class="n">50 / 37</td><td class="n">48 / 38</td><td class="n">39 / 33</td><td class="n">36 / 29</td><td class="n">25 / 15 / 17 / 16</td><td class="n">91–94%</td></tr></table>
+<p>Median S/N in r = 0.4″: Roman visits combined / one visit; Euclid; and the share of one-visit stamps
+above S/N 10 (range over the six filters).</p>
+<figure><a href="figures/13_forced_snr.png"><img src="figures/13_forced_snr.png" alt="Measured S/N per bin: visits combined with Euclid dashed (left), one visit (middle), and the share of one-visit stamps a" loading="lazy"></a><figcaption>Measured S/N per bin: visits combined with Euclid dashed (left), one visit (middle), and the share of one-visit stamps above S/N 10 (right).</figcaption></figure>
+<figure><a href="figures/13_forced_snr_mag.png"><img src="figures/13_forced_snr_mag.png" alt="Forced S/N against VIS for F062 and F158, per visit (sand, black median) and combined (colour)." loading="lazy"></a><figcaption>Forced S/N against VIS for F062 and F158, per visit (sand, black median) and combined (colour).</figcaption></figure>
+<p><b>Where the per-visit data stop being useful: not within VIS &lt; 24 (measured).</b></p>
+<ul>
+<li>At 23.5–24, one visit gives a median S/N of 26 (F062) to
+38 (F129) in 0.4″. The 16th percentile is still
+15–21.</li>
+<li>91–94% of the
+one-visit stamps are above S/N 10, and
+97–99%
+above S/N 5.</li>
+<li>Visits combined gives 35–50.
+Euclid in the same aperture gives VIS 25 and
+Y/J/H 15–17.</li>
+<li>So a single Roman visit is still about as deep as Euclid VIS, and 1.5–2.5× deeper than Euclid NIR, at
+VIS 24.</li>
+<li>1–3% of the one-visit stamps at 23.5–24 are below S/N 5; they were not inspected. From the median
+trend (×2.2–2.5 per magnitude), one visit would reach S/N 10 near VIS 25; this
+is outside the measured range.</li>
+</ul>
+<p>Single visits are therefore usable for per-visit work (PSF, astrometry, variability checks) across all
+four bins. The combined stamps matter for morphology of the faint bins, where S/N per pixel is what
+counts.</p>
+<p>Detection fails for a few percent in every bin: 1.9% of the pilot galaxies and 2.7–3.7% of the faint
+ones have no Roman row in any filter. The bright ones include saturated stars that passed the galaxy cut.
+The faint ones were not inspected one by one; blends with a brighter neighbour within 0.24″ and
+deblending differences between the two pipelines are possible causes. The S/N above says they are not
+too faint.</p>
+
+<h3>Photometry against Euclid per bin</h3>
+<table class="l"><tr><th class="">comparison</th><th class="n">&lt;22.5</th><th class="n">22.5-23</th><th class="n">23-23.5</th><th class="n">23.5-24</th></tr><tr><td class="">F106 Kron − Y TPHOT</td><td class="n">+0.13 ± 0.07</td><td class="n">+0.13 ± 0.09</td><td class="n">+0.12 ± 0.12</td><td class="n">+0.13 ± 0.14</td></tr><tr><td class="">F129 Kron − J TPHOT</td><td class="n">+0.20 ± 0.07</td><td class="n">+0.21 ± 0.08</td><td class="n">+0.19 ± 0.10</td><td class="n">+0.20 ± 0.13</td></tr><tr><td class="">F158 Kron − H TPHOT</td><td class="n">+0.22 ± 0.07</td><td class="n">+0.22 ± 0.10</td><td class="n">+0.22 ± 0.11</td><td class="n">+0.20 ± 0.15</td></tr><tr><td class="">F062 Kron − VIS Sérsic (MER)</td><td class="n">+0.33 ± 0.24</td><td class="n">+0.29 ± 0.23</td><td class="n">+0.28 ± 0.23</td><td class="n">+0.24 ± 0.23</td></tr></table>
+<p>Median Roman − Euclid ± NMAD (mag), visits-combined catalogue fluxes against MER (TPHOT for Y/J/H,
+the Sérsic total for VIS).</p>
+<figure><a href="figures/12_faint_photometry.png"><img src="figures/12_faint_photometry.png" alt="Roman − Euclid against VIS for every galaxy of the patch; black: running median, band: ±NMAD." loading="lazy"></a><figcaption>Roman − Euclid against VIS for every galaxy of the patch; black: running median, band: ±NMAD.</figcaption></figure>
+<p>The offsets do not change with magnitude: F106 − Y +0.13, F129 − J +0.20, F158 − H +0.22 in every bin.
+So the offset is not a background or non-linearity problem. The scatter grows from 0.07 to 0.13–0.15 mag
+at 23.5–24, which is mostly Euclid NIR noise: the median TPHOT S/N in Y/J/H is 17–22 at 23.5–24, against
+Roman's 60–130 visits combined. F062 − VIS (Kron against the Sérsic total) has a flat scatter of 0.23 mag, which is set
+by the two total-flux methods, not by noise. The VIS photometry itself is not what limits it.</p>
+
+<h3>How reliable are the Euclid flags and VIS photometry near the limit?</h3>
+<table class="l"><tr><th class="">VIS bin</th><th class="n">galaxy cut</th><th class="n">VIS S/N (median)</th><th class="n">σ(VIS) mag</th><th class="n">point_like_prob &gt; 0.5</th><th class="n">of which point-like in Roman</th><th class="n">p ≤ 0.5: extended in Roman</th><th class="n">no Roman detection</th></tr><tr><td class=""><22.5</td><td class="n">1,022</td><td class="n">109</td><td class="n">0.010</td><td class="n">0.188</td><td class="n">0.984</td><td class="n">1.000</td><td class="n">0.019</td></tr><tr><td class="">22.5-23</td><td class="n">538</td><td class="n">47</td><td class="n">0.023</td><td class="n">0.132</td><td class="n">0.958</td><td class="n">0.998</td><td class="n">0.026</td></tr><tr><td class="">23-23.5</td><td class="n">851</td><td class="n">31</td><td class="n">0.035</td><td class="n">0.086</td><td class="n">0.986</td><td class="n">0.991</td><td class="n">0.032</td></tr><tr><td class="">23.5-24</td><td class="n">1,393</td><td class="n">19</td><td class="n">0.056</td><td class="n">0.050</td><td class="n">0.957</td><td class="n">0.995</td><td class="n">0.037</td></tr></table>
+<figure><a href="figures/12_faint_flags.png"><img src="figures/12_faint_flags.png" alt="Left: VIS S/N of the galaxy-cut objects per bin. Middle: their MER point_like_prob. Right: the share with point_like_pro" loading="lazy"></a><figcaption>Left: VIS S/N of the galaxy-cut objects per bin. Middle: their MER point_like_prob. Right: the share with point_like_prob > 0.5 and how many of those Roman calls point-like, the share Roman calls point-like, and the share Roman never detects.</figcaption></figure>
+<ul>
+<li><b>VIS photometry.</b> At 23.5–24 the median VIS S/N in the 2FWHM aperture is
+19, or σ ≈ 0.056 mag; 84% of the
+objects have S/N above 16. Bin membership is reliable: a 0.06 mag error
+moves few objects across a 0.5 mag bin. VIS 24 is well above the 5σ point-source limit of the VIS
+stamps here (26.8, section 7), so the selection is not at the detection limit.</li>
+<li><b>Star/galaxy flags.</b> Roman, with a 0.17″ PSF and 2 mag more depth, is a direct test of the MER
+classification. The galaxy cut uses <code>point_like_flag</code> (0 or null) and lets through objects
+whose <code>point_like_prob</code> is above 0.5. Those are 19% of the
+galaxy-cut objects at VIS &lt; 22.5 and 5% at 23.5–24. Roman
+finds 96–98%
+of them point-like in every bin. Objects with point_like_prob ≤ 0.5 are extended in Roman in
+99.1–100% of cases. So <code>point_like_prob</code> stays
+reliable down to VIS 24. The flag alone is not enough: <b>19%
+of the pilot's 1,000 "galaxies" are point-like</b> (stars or unresolved compact objects), and 12%, 8% and 6%
+of the faint bins. Adding <code>point_like_prob &lt; 0.5</code> to the galaxy cut would remove them.</li>
+</ul>
+
+<h3>Point-like in Roman per bin (from the stamps)</h3>
+<p>On the F106 visits-combined stamps, the concentration flux(0.2″)/flux(0.8″) at the MER position is
+compared with that of the 266 Euclid stars on the same stamps. Stars have a median of
+0.754 and an NMAD of 0.012. An object counts as
+point-like above the star median − 5 NMAD = 0.70.</p>
+<table class="l"><tr><th class="">VIS bin</th><th class="n">n</th><th class="n">point-like in Roman</th><th class="n">point_like_prob &gt; 0.5</th><th class="n">Roman point-like | p &gt; 0.5</th><th class="n">Roman point-like | p ≤ 0.5</th><th class="n">agrees with catalogue is_extended</th></tr><tr><td class=""><22.5</td><td class="n">992</td><td class="n">0.207</td><td class="n">0.190</td><td class="n">0.957</td><td class="n">0.031</td><td class="n">0.989</td></tr><tr><td class="">22.5-23</td><td class="n">332</td><td class="n">0.108</td><td class="n">0.117</td><td class="n">0.923</td><td class="n">0.000</td><td class="n">0.990</td></tr><tr><td class="">23-23.5</td><td class="n">330</td><td class="n">0.076</td><td class="n">0.076</td><td class="n">0.960</td><td class="n">0.003</td><td class="n">0.993</td></tr><tr><td class="">23.5-24</td><td class="n">330</td><td class="n">0.052</td><td class="n">0.058</td><td class="n">0.789</td><td class="n">0.006</td><td class="n">0.990</td></tr></table>
+<figure><a href="figures/13_pointlike.png"><img src="figures/13_pointlike.png" alt="Left: concentration against VIS, galaxy-cut objects coloured by MER point_like_prob, stars as black stars. Right: share " loading="lazy"></a><figcaption>Left: concentration against VIS, galaxy-cut objects coloured by MER point_like_prob, stars as black stars. Right: share point-like in Roman and share with point_like_prob > 0.5, per bin.</figcaption></figure>
+<p>The stamp measure agrees with the catalogue's <code>is_extended</code> for 99% of the objects. It
+confirms the catalogue result:</p>
+<ul>
+<li>21% of the pilot's galaxies are point-like in Roman, and
+11%, 8% and
+5% of the faint bins.</li>
+<li>Almost all of them are the objects with point_like_prob &gt; 0.5. Among objects with
+point_like_prob ≤ 0.5, at most 3.1% are point-like.</li>
+<li>At 23.5–24 only 79% of the point_like_prob &gt; 0.5 objects
+pass the stamp threshold. These are only 19 objects, so the MER probability may be slightly less clean
+there; the failing ones were not inspected.</li>
+</ul>
+
+<h3>Time and disk per object</h3>
+<table class="l"><tr><th class="">step</th><th class="n">s / object (bright)</th><th class="n">s / object (faint)</th><th class="n">kB / object (bright)</th><th class="n">kB / object (faint)</th></tr><tr><td class="">Euclid stamps</td><td class="n">0.24</td><td class="n">0.28</td><td class="n">72</td><td class="n">71</td></tr><tr><td class="">Euclid catalogue columns</td><td class="n">0.09</td><td class="n">0.08</td><td class="n">—</td><td class="n">—</td></tr><tr><td class="">Roman stamps (stream 312 coadds)</td><td class="n">5.20</td><td class="n">3.28</td><td class="n">2,764</td><td class="n">3,189</td></tr></table>
+<p>The Roman stamp time is the 312-coadd stream divided by 1,000. The bright stream includes about 20 min
+of laptop sleep; the faint one does not, which gives 10.5 s per coadd against
+16.7 s. The same stream serves any number of objects in these cells.</p>
+<ul>
+<li>Bright set: 2.76 MB per object of datasets, with the 266 stars kept besides.</li>
+<li>Faint set: 3.19 MB per object, galaxies only, as the file size on disk.</li>
+<li>The Roman catalogue step needs no download: the cross-match of all 894,589 patch rows takes seconds.</li>
+</ul>
+
+</body>
+</html>

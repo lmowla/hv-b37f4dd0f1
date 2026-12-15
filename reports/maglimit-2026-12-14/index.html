@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>How faint can the UMAP go? VIS limits on Euclid Q1</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css">
+<style>
+.lede { color: var(--soft); max-width: 860px; font-size: 17px; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; margin: 24px 0 8px; }
+.card { flex: 1 1 230px; background: var(--white); border: 1px solid var(--greige); border-radius: 10px;
+  padding: 14px 18px; font-size: 14.5px; }
+.card b.big { display: block; font-size: 24px; line-height: 1.2; margin-bottom: 2px; }
+.card.e { border-top: 3px solid var(--terra); } .card.r { border-top: 3px solid #5B7C99; }
+.card.b { border-top: 3px solid var(--ochre); } .card.u { border-top: 3px solid #5FA583; }
+table.l td, table.l th { text-align: left; }
+table.l td.n, table.l th.n { text-align: right; }
+table.l th { text-transform: none; letter-spacing: .02em; font-size: 12.5px; }
+details { margin: 8px 0 18px; } summary { cursor: pointer; color: var(--soft); }
+ul li { margin: 4px 0; }
+pre { background: var(--white); border: 1px solid var(--greige); border-radius: 6px; padding: 10px 14px;
+  font-size: 13px; overflow-x: auto; }
+</style>
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><a href="../smoothness-kernel-fix-2026-12-14/index.html" title="Smoothness kernel fix: S, and the 5k and 10k maps rebuilt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>S kernel fix</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><a href="../explorer-linked-plots-2026-12-14/index.html" title="Explorer: two linked plots, side by side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Linked plots</a><a href="../explorer-dark-2026-12-14/index.html" title="Explorer: dark theme, plots across the whole width"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Dark explorer</a><a href="../explorer-map-ve-2026-12-14/index.html" title="Explorer map: V-e, the map without total brightness"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Map V-e</a><a href="../explorer-sed-panel-2026-12-14/index.html" title="Explorer: an SED in the side bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>SED panel</a><a href="../typemap-2026-12-14/index.html" title="A map of galaxy types: do intrinsic properties organise it?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Type map</a><a href="../typemap-faint-2026-12-14/index.html" title="The type map on faint galaxies: a real sample to VIS 24"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Type map, faint</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><a href="../viz-10k-2026-12-12/index.html" title="The visualizer on the 10k run"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer 10k</a><a href="../koyama-architecture-2026-12-14/index.html" title="The full-Euclid run: architecture for Koyama and the explorer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Full-run design</a><a class="here" aria-current="page" href="../maglimit-2026-12-14/index.html" title="How faint can the UMAP go? VIS limits on Euclid Q1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Mag limits</a><i></i><a href="../roman-euclid-comparison-2026-12-14/index.html" title="Roman, Euclid and Rubin compared"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Roman · Euclid · Rubin</a><a href="../roman-euclid-pilot-2026-12-14/index.html" title="Roman + Euclid pilot: 1,000 galaxies in the commissioning field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Roman pilot</a><a href="../roman-fits-2026-12-14/index.html" title="Roman morphology fits on the pilot&#x27;s 2,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Roman fits</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
+
+<h1>How faint can the UMAP go? VIS limits on Euclid Q1</h1>
+<p class="lede">How faint can the image-based UMAP go on Euclid Q1 VIS before it stops sorting galaxies by their structure, and how far can MER's own morphology columns be trusted? Tested on 2,853 real galaxies from VIS 18 to 26.5 in one patch of the Euclid Deep Field South (Roman stamps for the 1,603 brighter than 24), and on 300 bright galaxies and 100 point sources made artificially fainter, to VIS 26. Built 2026-12-14 on a laptop. Public data only (Euclid Q1 from IRSA, Roman commissioning data from MAST).</p>
+
+<div class="cards">
+<div class="card e"><b class="big">VIS 23.3 / 24.3 / 25.3</b>v3
+conservative / usable / hard limits for a map fitted at that depth. Conservative from real galaxies with Roman
+labels; usable and hard from degraded copies (real truth stops at VIS 24).</div>
+<div class="card r"><b class="big">VIS 22.7</b>usable limit for projecting faint galaxies
+into the existing 10k map (fitted on bright galaxies). From about VIS 24 realistic-size copies all land in
+the point-source island.</div>
+<div class="card b"><b class="big">R²(mag) ≈ 0.88</b>on fresh
+maps of all magnitudes, every variant sorts by magnitude first; VIS magnitude is the first principal axis
+(Spearman 0.86 for v3).</div>
+<div class="card u"><b class="big">48 ms</b>features per object on one core; the stamps cost
+0.24 s wall and 71 kB per object. About 608 core-hours of features for
+40 M objects.</div>
+</div>
+
+<div class="warn"><b>The scope changed mid-run.</b> The test was first planned for both our own
+Sérsic + non-parametric morphology catalogue and the UMAP. Partway through, the plan changed: Euclid
+morphology will come from MER's catalogue, not from our own fits, and only the UMAP will be built in-house
+(Roman morphology fits will be a separate task). So these parts were <b>dropped</b>: our AstroPhot Sérsic and
+non-parametric fits of the real ladder, and those fits of the degraded copies (test B), with their
+separation-power and S/N–size tables. A 34-object pilot of our fits had already run; it is mentioned only as
+context at the end. What remains: MER's own morphology columns against magnitude (with Roman as truth), and
+the UMAP in five variants.</div>
+
+<h2>Recommendation: magnitude limits of the UMAP</h2>
+<p>Limits per feature variant, in VIS magnitude, for a map fitted on a sample that reaches that depth.
+Each is where the kNN classification skill (balanced accuracy − 0.5, prior-corrected vote, k = 10) has fallen to
+75% (conservative), 50% (usable) and 25% (hard) of its bright value. Two tests feed it:</p>
+<ul>
+<li><b>Real ladder</b> (real galaxies, labels from Roman: n ≥ 2 from our Roman fit and red F062 − F158, kNN within
+each 0.5-mag bin). It decides wherever it reaches a limit, but Roman stamps stop at VIS 24, so "&gt; 24" means
+"still working at the last bin".</li>
+<li><b>Degraded copies</b> (bright 10k galaxies made fainter; labels n ≥ 2, Zoobot featured, red VIS − H; kNN
+among the copies at the same magnitude). Used beyond VIS 24, taking the more pessimistic of "dimmed only" and
+"dimmed + shrunk". The catalogue variants cannot be tested this way: copies have no MER values.</li>
+</ul>
+<p>The last column is a different question: placing faint galaxies into the <i>existing</i> 10k map, which was
+fitted on bright galaxies only. That fails much earlier.</p>
+<table class="l"><tr><th class="">variant</th><th class="n">conservative</th><th class="n">usable</th><th class="n">hard</th><th class="n">from</th><th class="n">real ladder: cons. / usable</th><th class="n">copies at depth, dimmed: usable / hard</th><th class="n">copies at depth, dimmed + shrunk: usable / hard</th><th class="n">into the bright 10k map: usable / hard</th></tr><tr><td class="">v3</td><td class="n">23.3</td><td class="n">24.3</td><td class="n">25.3</td><td class="n">real ladder; degraded copies</td><td class="n">23.3 / &gt; 24</td><td class="n">24.3 / 25.3</td><td class="n">25.5 / &gt; 26</td><td class="n">22.7 / 23.7</td></tr><tr><td class="">image + catalogue</td><td class="n">23.6</td><td class="n">&gt; 24 (real); no copies</td><td class="n">&gt; 24 (real); no copies</td><td class="n">real ladder</td><td class="n">23.6 / &gt; 24</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td class="">image only</td><td class="n">23.2</td><td class="n">23.7</td><td class="n">24.9</td><td class="n">real ladder; degraded copies</td><td class="n">23.2 / 23.7</td><td class="n">23.9 / 24.9</td><td class="n">24.1 / 25.3</td><td class="n">22.3 / 23.9</td></tr><tr><td class="">catalogue only</td><td class="n">23.5</td><td class="n">&gt; 24 (real); no copies</td><td class="n">&gt; 24 (real); no copies</td><td class="n">real ladder</td><td class="n">23.5 / &gt; 24</td><td class="n">n/a</td><td class="n">n/a</td><td class="n">n/a</td></tr><tr><td class="">VIS only</td><td class="n">22.7</td><td class="n">25.6</td><td class="n">&gt; 26</td><td class="n">real ladder; degraded copies</td><td class="n">22.7 / &gt; 24</td><td class="n">25.6 / &gt; 26</td><td class="n">&gt; 26 / &gt; 26</td><td class="n">22.2 / 23.1</td></tr></table>
+<p>The v3 limits in physical terms (median of the real ladder at that magnitude) and in Q1 counts
+(MER galaxy cut in this patch, all sources including the stars it lets through):</p>
+<table class="l"><tr><th class="">v3</th><th class="">limit</th><th class="n">VIS</th><th class="n">median MER VIS S/N</th><th class="n">median R_e / FWHM</th><th class="n">Q1 galaxy-cut objects per deg² brighter</th></tr><tr><td class="">map fitted at depth (recommended)</td><td class="">conservative</td><td class="n">23.3</td><td class="n">30</td><td class="n">2.45</td><td class="n">29,370</td></tr><tr><td class="">map fitted at depth (recommended)</td><td class="">usable</td><td class="n">24.3</td><td class="n">12</td><td class="n">1.81</td><td class="n">72,428</td></tr><tr><td class="">map fitted at depth (recommended)</td><td class="">hard</td><td class="n">25.3</td><td class="n">5</td><td class="n">1.14</td><td class="n">179,136</td></tr><tr><td class="">into the existing 10k map</td><td class="">conservative</td><td class="n">21.8</td><td class="n">101</td><td class="n">3.16</td><td class="n">8,058</td></tr><tr><td class="">into the existing 10k map</td><td class="">usable</td><td class="n">22.7</td><td class="n">47</td><td class="n">2.62</td><td class="n">17,729</td></tr><tr><td class="">into the existing 10k map</td><td class="">hard</td><td class="n">23.7</td><td class="n">20</td><td class="n">2.33</td><td class="n">42,422</td></tr></table>
+<p>How far MER's own morphology columns can be trusted. Truth: our quick Roman F062/F087 fits of the same
+galaxies, extended objects only, VIS &lt; 24 (bin upper edges given). Beyond 24, only MER's own quoted errors against
+the spread of each column at VIS 21–22 are available, and they are optimistic: for n the quoted error is about
+ten times smaller than the scatter against Roman. "+" means it still holds at the last bin tested.</p>
+<table class="l"><tr><th class="">column</th><th class="n">ρ ≥ 0.7 to</th><th class="n">ρ ≥ 0.5 to</th><th class="n">error ≥ 2× smaller than spread to</th><th class="n">≥ 1× to</th><th class="n">finite at 25–26</th></tr><tr><td class="">n</td><td class="n">23.5</td><td class="n">24.0+</td><td class="n">26.5+</td><td class="n">26.5+</td><td class="n">1.00</td></tr><tr><td class="">R_e</td><td class="n">24.0+</td><td class="n">24.0+</td><td class="n">26.5+</td><td class="n">26.5+</td><td class="n">1.00</td></tr><tr><td class="">q</td><td class="n">23.5</td><td class="n">24.0+</td><td class="n">26.5+</td><td class="n">26.5+</td><td class="n">1.00</td></tr><tr><td class="">C</td><td class="n">22.5</td><td class="n">23.5</td><td class="n">—</td><td class="n">24.0</td><td class="n">1.00</td></tr><tr><td class="">A</td><td class="n">—</td><td class="n">20.5</td><td class="n">26.5+</td><td class="n">26.5+</td><td class="n">1.00</td></tr><tr><td class="">S</td><td class="n">—</td><td class="n">—</td><td class="n">23.0</td><td class="n">24.0</td><td class="n">1.00</td></tr><tr><td class="">Gini</td><td class="n">—</td><td class="n">20.5</td><td class="n">—</td><td class="n">—</td><td class="n">1.00</td></tr><tr><td class="">M20</td><td class="n">22.0</td><td class="n">23.5</td><td class="n">—</td><td class="n">—</td><td class="n">0.91</td></tr></table>
+
+
+<h2>A. From a flux map to a morphology map</h2>
+<p>v3 sorts galaxies by brightness first. Flux enters it directly and through almost every block: the
+brightness family (VIS/Y/J/H magnitudes) holds an eighth of the 80% physical weight; the 44 radial-profile
+features are arcsinh surface brightness, not normalised by the total flux; the Fourier and rms features are
+divided by √(mean² + (3σ)²), so they scale with S/N; and Gini, M20, A, S and the sizes drift with S/N. The
+variants below take flux out, step by step, and are fitted afresh on the 10k sample
+(10,500 objects, 500 point-like controls; 1243 objects have filled
+saturated-core pixels, 117 of them controls), seeds 42, 1 and 2. The four-band stamps of
+the 10k were cut again for this (the streaming run had not kept them); the re-measured v3 features are identical
+to the 10k run's for 100.0% of objects.</p>
+<ul>
+<li><b>v3</b>: as built (reference).</li>
+<li><b>V-a no flux</b>: brightness family dropped; radial profiles divided by the flux inside r_tot (profile shape,
+not level); one explicit surface-brightness family added (mean VIS surface brightness within r50,
+mag/arcsec²). Size, compactness, colour, colour gradient, shape, asymmetry and clumpiness kept; 20/80 split kept.</li>
+<li><b>V-b magnitude-conditional</b>: V-a, then every feature rank-normalised within 20 equal-count VIS-magnitude
+bins, so each feature has the same distribution at every magnitude. This removes real physical trends too:
+fainter galaxies are smaller and bluer on average, and after V-b a "large" faint galaxy and a "large" bright one
+sit together although their sizes differ.</li>
+<li><b>V-c equal families</b>: V-a's features, no 20/80 split, nine families with one weight each: SED shape,
+colour gradient, shape, size, surface brightness, compactness (C, Gini, M20 and the normalised profiles),
+asymmetry, clumpiness (S and the rms features) and Fourier structure. The SED shape here is the four Euclid
+asinh magnitudes within r_tot minus their mean: for four bands this is only a re-parametrisation of v3's three
+colours (VIS−Y, Y−J, J−H), so it replaces the colour family rather than adding to it.</li>
+<li><b>V-d + spikes</b>: V-c plus a tenth family for bright stars: |Fourier m = 6| and |m = 12| of VIS in four
+outer annuli (7–30 px; Euclid VIS stars have six diffraction spikes) and the number of filled saturated-core pixels.</li>
+<li><b>V-e 9-band SED</b>: V-d with the SED shape from the PHZ uniform photometry of the Q1 photo-z table
+(DECam g r i z and Euclid VIS Y J H, short to long wavelength), asinh magnitudes softened by each band's error so
+faint NIR stays bounded, minus the mean of the four Euclid bands. DECam u is listed but every error is 0, so it is
+treated as missing; VIS has no error in that table and is softened at 0.01 µJy. A missing band is set to the
+sample median by the scaler. The colour-gradient family stays separate (it is spatial).</li>
+</ul>
+<p>Scores: kNN R² of each quantity from the 2-D map and from the weighted feature space (magnitude and S/N
+should be <i>unpredictable</i>, the morphology quantities predictable; MER values for the structural ones,
+PHZ median for photo-z); Zoobot labels by prior-corrected kNN balanced accuracy (featured vs smooth; edge-on among
+featured; spiral and bar among face-on featured); DBSCAN islands (eps 0.6, min_samples 20, as in docs section 13);
+neighbours kept across seeds. Stellar mass is not in the IRSA Q1 tables, so it was not scored.</p>
+<table class="l"><tr><th class="">variant</th><th class="n">R² mag (want low)</th><th class="n">R² S/N (want low)</th><th class="n">mean R² morphology</th><th class="n">R² Sérsic n</th><th class="n">R² log R_e</th><th class="n">R² SB within R_e</th><th class="n">R² C</th><th class="n">R² axis ratio</th><th class="n">R² VIS - H</th><th class="n">R² photo-z</th><th class="n">Zoobot bal. acc. (mean)</th><th class="n">islands</th><th class="n">point-source island</th><th class="n">seeds keep</th><th class="n">ladder: R² mag</th></tr><tr><td class="">v3</td><td class="n">0.83</td><td class="n">0.76</td><td class="n">0.50</td><td class="n">0.66</td><td class="n">0.63</td><td class="n">0.52</td><td class="n">0.61</td><td class="n">0.47</td><td class="n">0.48</td><td class="n">0.16</td><td class="n">0.71</td><td class="n">2</td><td class="n">536 objects, 497 controls, 124 saturated</td><td class="n">0.43</td><td class="n">0.86</td></tr><tr><td class="">V-a no flux</td><td class="n">0.65</td><td class="n">0.58</td><td class="n">0.52</td><td class="n">0.67</td><td class="n">0.64</td><td class="n">0.57</td><td class="n">0.62</td><td class="n">0.63</td><td class="n">0.40</td><td class="n">0.12</td><td class="n">0.72</td><td class="n">2</td><td class="n">526 objects, 496 controls, 121 saturated</td><td class="n">0.34</td><td class="n">0.85</td></tr><tr><td class="">V-b mag-conditional</td><td class="n">0.20</td><td class="n">0.16</td><td class="n">0.48</td><td class="n">0.66</td><td class="n">0.47</td><td class="n">0.56</td><td class="n">0.60</td><td class="n">0.62</td><td class="n">0.35</td><td class="n">0.07</td><td class="n">0.69</td><td class="n">2</td><td class="n">516 objects, 487 controls, 120 saturated</td><td class="n">0.40</td><td class="n">0.36</td></tr><tr><td class="">V-c equal families</td><td class="n">0.62</td><td class="n">0.55</td><td class="n">0.53</td><td class="n">0.65</td><td class="n">0.62</td><td class="n">0.55</td><td class="n">0.60</td><td class="n">0.67</td><td class="n">0.45</td><td class="n">0.13</td><td class="n">0.73</td><td class="n">2</td><td class="n">524 objects, 491 controls, 119 saturated</td><td class="n">0.23</td><td class="n">0.85</td></tr><tr><td class="">V-d + spikes</td><td class="n">0.56</td><td class="n">0.48</td><td class="n">0.48</td><td class="n">0.63</td><td class="n">0.59</td><td class="n">0.51</td><td class="n">0.57</td><td class="n">0.69</td><td class="n">0.29</td><td class="n">0.10</td><td class="n">0.74</td><td class="n">2</td><td class="n">523 objects, 491 controls, 119 saturated</td><td class="n">0.40</td><td class="n">0.85</td></tr><tr><td class="">V-e 9-band SED</td><td class="n">0.57</td><td class="n">0.50</td><td class="n">0.49</td><td class="n">0.60</td><td class="n">0.56</td><td class="n">0.50</td><td class="n">0.54</td><td class="n">0.65</td><td class="n">0.35</td><td class="n">0.22</td><td class="n">0.73</td><td class="n">2</td><td class="n">518 objects, 491 controls, 117 saturated</td><td class="n">0.38</td><td class="n">0.85</td></tr></table>
+<p><b>What we found.</b> Taking the flux out lowers the magnitude signal but does not remove it:
+on the 10k map, kNN R² of VIS magnitude falls from 0.83 (v3) to
+0.65 (V-a), 0.62 (V-c) and
+0.56 (V-d), and on the real VIS 18–26.5 ladder it stays at
+0.85 for every flux-free variant. The reason is arithmetic, not a leak:
+magnitude = surface brightness − 2.5 log₁₀(2π r50²), so any map that keeps both a size and a surface-brightness
+family can recover magnitude. On the 10k, the kNN R² of VIS magnitude from (log r50, μ_e) alone is 0.975 (from
+either alone: −0.05 and 0.25). Only V-b, which conditions every feature on magnitude, breaks this
+(0.20 on the 10k, 0.36 on the ladder),
+and it pays with size (0.47 against 0.63)
+and photo-z (0.07). The morphology itself is as good or better
+in every variant: Sérsic n 0.60–0.67,
+axis ratio up from 0.47 to 0.69 (V-d),
+Zoobot edge-on from 0.83 to 0.89 and bar from
+0.56 to 0.60. S/N here is MER's VIS aperture S/N; for 226 bright
+objects (mostly saturated cores) MER's error is inflated up to 10⁵×, and those are left out of the S/N score.</p>
+<p><b>Bright stars.</b> The 500 point-like controls form one island in every variant (487–497 of
+them, with 27–39 compact galaxies). There is no separate island for bright stars with spikes: adding |m = 6| and
+|m = 12| and the filled-core count (V-d) does not split it. Filled (saturated or masked) core pixels in at least one band are found for
+1,243 objects, 117 of them controls; most are NIR pixels (only 7
+controls have them in VIS), and ~1,100 are galaxies, so the flag is not a clean star marker. The 500 controls span
+VIS 17.2–22.5 (none brighter than 17), so few have strong spikes in a 6.5″ stamp; a test with true saturated stars (VIS &lt; 17) and larger
+stamps would be needed to settle the spike island.</p>
+<p><b>Verdicts</b> (does it turn a flux map into a morphology map?)</p>
+<ul>
+<li><b>v3</b>: no. Magnitude is the first thing the map knows (R² 0.83).</li>
+<li><b>V-a no flux</b>: partly. Magnitude R² 0.65, shape and edge-on better; on all
+magnitudes it still sorts by brightness through size + surface brightness.</li>
+<li><b>V-b magnitude-conditional</b>: yes for magnitude, at a cost. The only variant where magnitude is weak
+(0.20); it removes real trends (size, photo-z, spiral) along with the flux.
+Best choice if the map must hold galaxies of all magnitudes and be read as morphology only.</li>
+<li><b>V-c equal families</b>: partly. Best axis ratio and among the best Zoobot scores, but the least stable map
+across seeds (0.23 of neighbours kept).</li>
+<li><b>V-d + spikes</b>: partly, and the best morphology scores of the flux-free set (edge-on
+0.89, bar 0.60, spiral
+0.64); no star-spike island; colour weaker on the map.</li>
+<li><b>V-e 9-band SED</b>: partly. Same morphology as V-d, and the SED family carries photo-z best (map
+0.22, features 0.36,
+against 0.10 and 0.19
+with four bands). The recommended starting point: V-e for colour + structure, with V-b's magnitude conditioning
+applied if a mixed-depth map must not sort by brightness.</li>
+</ul>
+<figure><a href="figures/M2_r2.png"><img src="figures/M2_r2.png" alt="kNN R² of each quantity per variant: from the 2-D map (left) and the weighted features (right). Bold: VIS magnitude and " loading="lazy"></a><figcaption>kNN R² of each quantity per variant: from the 2-D map (left) and the weighted features (right). Bold: VIS magnitude and S/N, which a morphology map should not predict.</figcaption></figure>
+<figure><a href="figures/M3_zoobot.png"><img src="figures/M3_zoobot.png" alt="Zoobot labels per variant: kNN balanced accuracy (0.5 = chance) on the map and in feature space." loading="lazy"></a><figcaption>Zoobot labels per variant: kNN balanced accuracy (0.5 = chance) on the map and in feature space.</figcaption></figure>
+<figure><a href="figures/M1_maps_0.png"><img src="figures/M1_maps_0.png" alt="v3: the 10k sample&#x27;s fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title; bottom right: " loading="lazy"></a><figcaption>v3: the 10k sample's fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title; bottom right: point sources and saturated cores, and the DBSCAN islands.</figcaption></figure><figure><a href="figures/M1_maps_1.png"><img src="figures/M1_maps_1.png" alt="V-a no flux: the 10k sample&#x27;s fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title; botto" loading="lazy"></a><figcaption>V-a no flux: the 10k sample's fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title; bottom right: point sources and saturated cores, and the DBSCAN islands.</figcaption></figure><figure><a href="figures/M1_maps_2.png"><img src="figures/M1_maps_2.png" alt="V-b mag-conditional: the 10k sample&#x27;s fresh map coloured by each quantity, with the kNN R² from the 2-D map in each titl" loading="lazy"></a><figcaption>V-b mag-conditional: the 10k sample's fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title; bottom right: point sources and saturated cores, and the DBSCAN islands.</figcaption></figure><figure><a href="figures/M1_maps_3.png"><img src="figures/M1_maps_3.png" alt="V-c equal families: the 10k sample&#x27;s fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title" loading="lazy"></a><figcaption>V-c equal families: the 10k sample's fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title; bottom right: point sources and saturated cores, and the DBSCAN islands.</figcaption></figure><figure><a href="figures/M1_maps_4.png"><img src="figures/M1_maps_4.png" alt="V-d + spikes: the 10k sample&#x27;s fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title; bott" loading="lazy"></a><figcaption>V-d + spikes: the 10k sample's fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title; bottom right: point sources and saturated cores, and the DBSCAN islands.</figcaption></figure><figure><a href="figures/M1_maps_5.png"><img src="figures/M1_maps_5.png" alt="V-e 9-band SED: the 10k sample&#x27;s fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title; bo" loading="lazy"></a><figcaption>V-e 9-band SED: the 10k sample's fresh map coloured by each quantity, with the kNN R² from the 2-D map in each title; bottom right: point sources and saturated cores, and the DBSCAN islands.</figcaption></figure>
+<h3>The real ladder (VIS 18–26.5)</h3>
+<p>The same variants fitted afresh on the 2,853 real galaxies of all magnitudes (one seed). This is
+where magnitude dominance matters most.</p>
+<figure><a href="figures/M4_ladder.png"><img src="figures/M4_ladder.png" alt="Fresh maps of the real ladder per variant, coloured by VIS magnitude, and the kNN R² of magnitude, S/N, n (Roman, extend" loading="lazy"></a><figcaption>Fresh maps of the real ladder per variant, coloured by VIS magnitude, and the kNN R² of magnitude, S/N, n (Roman, extended, VIS &lt; 24), size, colour and photo-z.</figcaption></figure>
+<h3>SED coverage and the Roman preview</h3>
+<table class="l"><tr><th class="">band</th><th class="n">fraction of the 10k with a measurement</th><th class="n">ladder</th></tr><tr><td class="">u</td><td class="n">0.00</td><td class="n">0.00</td></tr><tr><td class="">g</td><td class="n">0.99</td><td class="n">1.00</td></tr><tr><td class="">r</td><td class="n">0.96</td><td class="n">0.99</td></tr><tr><td class="">vis</td><td class="n">1.00</td><td class="n">1.00</td></tr><tr><td class="">i</td><td class="n">0.94</td><td class="n">0.99</td></tr><tr><td class="">z</td><td class="n">0.97</td><td class="n">1.00</td></tr><tr><td class="">y</td><td class="n">1.00</td><td class="n">0.99</td></tr><tr><td class="">j</td><td class="n">0.99</td><td class="n">0.99</td></tr><tr><td class="">h</td><td class="n">1.00</td><td class="n">1.00</td></tr></table>
+<p>For the pilot's 2,000 with Roman forced photometry (r = 0.4″ at the MER positions, visits combined), the
+SED shape from the six Roman filters, from Euclid, and from both, as a preview for the Roman run. No map; only
+how well each SED alone predicts the PHZ photo-z. The 0.4″ aperture loses more NIR light than VIS light (PSF
+0.5″ against 0.2″), an offset per band that the shape absorbs.</p>
+<table class="l"><tr><th class="">SED from</th><th class="n">n</th><th class="n">kNN R² of photo-z</th></tr><tr><td class="">Euclid VIS Y J H</td><td class="n">2000</td><td class="n">0.16</td></tr><tr><td class="">Roman six filters</td><td class="n">1980</td><td class="n">0.25</td></tr><tr><td class="">Roman + Euclid (10)</td><td class="n">1980</td><td class="n">0.22</td></tr><tr><td class="">PHZ DECam + Euclid (9, missing = median)</td><td class="n">1950</td><td class="n">0.29</td></tr></table>
+<figure><a href="figures/M5_roman_sed.png"><img src="figures/M5_roman_sed.png" alt="Median SED shape per photo-z bin (Roman and Euclid bands by wavelength), and the kNN R² of photo-z from each SED." loading="lazy"></a><figcaption>Median SED shape per photo-z bin (Roman and Euclid bands by wavelength), and the kNN R² of photo-z from each SED.</figcaption></figure>
+<p><b>For the pretrained-network follow-up</b> (not done here): the 10k four-band stamps are now on disk
+(65 × 65 px at 0.1″, 6.5″ on a side, VIS/Y/J/H MER-mosaic counts with the zero point stored per stamp); Zoobot's Euclid encoders take larger,
+object-scaled cut-outs (typically 224 px, resampled from a field a few Petrosian radii wide), so stamps of
+about 20″ per object would be needed for the larger galaxies, with a per-object asinh or flux normalisation.
+The features, the extras and the labels are saved together for reuse in
+<code>tests/maglimit/morphmap_features_labels_10k.parquet</code>.</p>
+
+
+<h2>1. The samples</h2>
+<p><b>Real ladder.</b> MER galaxy-cut objects in the 13 Roman skycells of the earlier pilot: the pilot's 1,000
+and the faint set's 1,000 (both with Roman stamps, VIS &lt; 24), filled to at most 250 per 0.5-mag bin,
+plus 1,250 new draws at VIS 24–26.5 (250 per bin, no Roman stamps), seed 42. The bright bins are short
+because the patch is small. Every object has a four-band 6.4″ stamp (VIS/Y/J/H) from the ESA cutout service
+and a VIS own-tile stamp with its MER segmap.</p>
+<table class="l"><tr><th class="">VIS bin</th><th class="n">real galaxies</th><th class="n">with Roman stamps</th><th class="n">Roman fit used (extended)</th><th class="n">median VIS S/N</th><th class="n">median H S/N</th><th class="n">median MER R_e (″)</th></tr><tr><td class="">18-18.5</td><td class="n">13</td><td class="n">13</td><td class="n">0</td><td class="n">773</td><td class="n">330.6</td><td class="n">0.00</td></tr><tr><td class="">18.5-19</td><td class="n">19</td><td class="n">19</td><td class="n">0</td><td class="n">596</td><td class="n">279.0</td><td class="n">0.00</td></tr><tr><td class="">19-19.5</td><td class="n">31</td><td class="n">31</td><td class="n">9</td><td class="n">486</td><td class="n">237.7</td><td class="n">0.00</td></tr><tr><td class="">19.5-20</td><td class="n">49</td><td class="n">49</td><td class="n">29</td><td class="n">393</td><td class="n">281.8</td><td class="n">0.66</td></tr><tr><td class="">20-20.5</td><td class="n">54</td><td class="n">54</td><td class="n">31</td><td class="n">285</td><td class="n">228.1</td><td class="n">0.75</td></tr><tr><td class="">20.5-21</td><td class="n">98</td><td class="n">98</td><td class="n">64</td><td class="n">217</td><td class="n">182.8</td><td class="n">0.63</td></tr><tr><td class="">21-21.5</td><td class="n">130</td><td class="n">130</td><td class="n">109</td><td class="n">154</td><td class="n">138.3</td><td class="n">0.73</td></tr><tr><td class="">21.5-22</td><td class="n">209</td><td class="n">209</td><td class="n">179</td><td class="n">105</td><td class="n">103.2</td><td class="n">0.61</td></tr><tr><td class="">22-22.5</td><td class="n">250</td><td class="n">250</td><td class="n">206</td><td class="n">68</td><td class="n">76.8</td><td class="n">0.57</td></tr><tr><td class="">22.5-23</td><td class="n">250</td><td class="n">250</td><td class="n">198</td><td class="n">46</td><td class="n">49.2</td><td class="n">0.50</td></tr><tr><td class="">23-23.5</td><td class="n">250</td><td class="n">250</td><td class="n">198</td><td class="n">31</td><td class="n">36.5</td><td class="n">0.48</td></tr><tr><td class="">23.5-24</td><td class="n">250</td><td class="n">250</td><td class="n">189</td><td class="n">19</td><td class="n">23.7</td><td class="n">0.45</td></tr><tr><td class="">24-24.5</td><td class="n">250</td><td class="n">0</td><td class="n">0</td><td class="n">13</td><td class="n">15.2</td><td class="n">0.35</td></tr><tr><td class="">24.5-25</td><td class="n">250</td><td class="n">0</td><td class="n">0</td><td class="n">8</td><td class="n">9.7</td><td class="n">0.32</td></tr><tr><td class="">25-25.5</td><td class="n">250</td><td class="n">0</td><td class="n">0</td><td class="n">5</td><td class="n">7.1</td><td class="n">0.22</td></tr><tr><td class="">25.5-26</td><td class="n">250</td><td class="n">0</td><td class="n">0</td><td class="n">3</td><td class="n">5.1</td><td class="n">0.20</td></tr><tr><td class="">26-26.5</td><td class="n">250</td><td class="n">0</td><td class="n">0</td><td class="n">2</td><td class="n">4.4</td><td class="n">0.18</td></tr></table>
+<p><b>Degraded set.</b> 300 galaxies from the 10k run with VIS &lt; 20.5 and good fits (75 per Sérsic n bin
+0.3–1, 1–2, 2–3.5, 3.5–5.5), plus 100 point-like controls, all in the 10k map. Each was dimmed to VIS
+21–26 in 0.5-mag steps. In "dimmed + shrunk" it was also shrunk to the median MER size of real galaxies at the
+target magnitude. Noise is topped up to the real sky level, per band, with the measured pixel correlation, and
+the PSF is restored. Four noise realisations were made per level; the analysis uses the first
+(35,600 copies in all).</p>
+<figure><a href="figures/01_sample.png"><img src="figures/01_sample.png" alt="Left: the real ladder per 0.5 mag, by source. Right: Q1 galaxy-cut counts in the patch per 0.5 mag; the catalogue turns " loading="lazy"></a><figcaption>Left: the real ladder per 0.5 mag, by source. Right: Q1 galaxy-cut counts in the patch per 0.5 mag; the catalogue turns over at VIS 25.5–26.</figcaption></figure>
+<figure><a href="figures/02_gallery_real.png"><img src="figures/02_gallery_real.png" alt="Real galaxies down the ladder, seven per bin, VIS channel of the four-band stamps (6.4″, same asinh stretch throughout)." loading="lazy"></a><figcaption>Real galaxies down the ladder, seven per bin, VIS channel of the four-band stamps (6.4″, same asinh stretch throughout).</figcaption></figure>
+<figure><a href="figures/03_gallery_degraded.png"><img src="figures/03_gallery_degraded.png" alt="Three bright galaxies (n &amp;lt; 1, 2–3.5 and ≥ 3.5) degraded as in the test: dimmed only (upper row of each pair) and dimm" loading="lazy"></a><figcaption>Three bright galaxies (n &lt; 1, 2–3.5 and ≥ 3.5) degraded as in the test: dimmed only (upper row of each pair) and dimmed + shrunk to the size–magnitude relation (lower row). VIS channel, same stretch. Large galaxies shrunk by a little show the edge of the original stamp as a faint square (third galaxy at VIS 21); the features are measured inside it.</figcaption></figure>
+
+<h2>2. MER's morphology columns down the ladder</h2>
+<p>MER's VIS Sérsic fit (index, radius, axis ratio) and its non-parametric C, A, S, Gini and M20, as
+delivered in the Q1 catalogue. The truth is our quick Roman measurement of the same galaxies: the project's
+Sérsic fit and non-parametric code on the visits-combined F062 and F087 stamps (0.055″ pixels, PSF
+0.17–0.19″, 2–3 mag deeper than VIS), with an empirical PSF from 187 stars, averaged over the two filters.
+2,835 of 3,206 filter fits converged with χ²<sub>ν</sub> &lt; 10. Only objects that are
+extended in the Roman catalogue (F106 <code>is_extended</code>) are compared. The two Roman filters agree on n to
+0.14 (relative NMAD), on R_e to 0.08, and on q to 0.03.
+This measurement was kept minimal: a full Roman morphology catalogue is a separate task.</p>
+<figure><a href="figures/04_mer_health.png"><img src="figures/04_mer_health.png" alt="MER columns per bin: fraction finite (left); parameters on their bounds, R_e below half the PSF FWHM and flags (middle; " loading="lazy"></a><figcaption>MER columns per bin: fraction finite (left); parameters on their bounds, R_e below half the PSF FWHM and flags (middle; dashed: the 10k run's bins); median R_e against the VIS PSF (right).</figcaption></figure>
+<figure><a href="figures/05_mer_roman.png"><img src="figures/05_mer_roman.png" alt="MER against Roman, extended objects, VIS &amp;lt; 24: Spearman ρ per column (left), scatter and offset of n, R_e and q (midd" loading="lazy"></a><figcaption>MER against Roman, extended objects, VIS &lt; 24: Spearman ρ per column (left), scatter and offset of n, R_e and q (middle), and whether MER puts n on the right side of 2 (right).</figcaption></figure>
+<figure><a href="figures/05b_mer_errors.png"><img src="figures/05b_mer_errors.png" alt="MER&#x27;s own quoted errors against the spread of each column among VIS 21–22 galaxies. Above 2 (dotted) a value separates g" loading="lazy"></a><figcaption>MER's own quoted errors against the spread of each column among VIS 21–22 galaxies. Above 2 (dotted) a value separates galaxies; at 1 (dashed) the error is as large as the population spread.</figcaption></figure>
+<figure><a href="figures/06_mer_scatter.png"><img src="figures/06_mer_scatter.png" alt="MER VIS against Roman per bin for extended objects: n (top) and R_e (bottom)." loading="lazy"></a><figcaption>MER VIS against Roman per bin for extended objects: n (top) and R_e (bottom).</figcaption></figure>
+<figure><a href="figures/07_snr.png"><img src="figures/07_snr.png" alt="Left: median MER S/N per band down the ladder (VIS 2-FWHM aperture; Y/J/H template fits). Right: point-like objects in t" loading="lazy"></a><figcaption>Left: median MER S/N per band down the ladder (VIS 2-FWHM aperture; Y/J/H template fits). Right: point-like objects in the galaxy cut, from Roman and from MER's point_like_prob.</figcaption></figure>
+
+<h2>3. The UMAP: degraded copies on the v3 map</h2>
+<p>The degraded copies go through the same v3 pipeline as the 10k run: cleaning, the 132 features with the
+10k embedder's frozen softenings, its scaler and block weights, and <code>.transform</code> into the fitted 10k map.
+With realistic sizes the copies keep spread out on the map to about VIS 23.5; from
+VIS 24 they all land in one place, the point-source island. Dimmed-only copies stay spread out to VIS 25
+but drift towards the faint, compact side of the map.</p>
+<figure><a href="figures/08_tracks.png"><img src="figures/08_tracks.png" alt="Tracks of 14 bright galaxies on the v3 10k map as they are made fainter (o: original, ×: VIS 26), with the median of all" loading="lazy"></a><figcaption>Tracks of 14 bright galaxies on the v3 10k map as they are made fainter (o: original, ×: VIS 26), with the median of all 400 copies per level (black).</figcaption></figure>
+<figure><a href="figures/09_levels.png"><img src="figures/09_levels.png" alt="All copies at five levels (top two rows) and the real galaxies of the same 0.5-mag bins placed on the same map (bottom)." loading="lazy"></a><figcaption>All copies at five levels (top two rows) and the real galaxies of the same 0.5-mag bins placed on the same map (bottom).</figcaption></figure>
+
+<h2>4. Five feature variants</h2>
+<ul>
+<li><b>v3</b>: the map as built (115 image features at 20%, 17 physical at 80%).</li>
+<li><b>image + catalogue</b>: the image block, with MER catalogue columns in place of the physical block, at
+the same 80% (log R_e, VIS/Y/J/H aperture magnitudes, three colours, C, Gini, M20, n, S, A, q, in the v3 families).</li>
+<li><b>image only</b>: the 115 image features alone.</li>
+<li><b>catalogue only</b>: the MER columns alone.</li>
+<li><b>VIS only</b>: every feature that uses only the VIS image.</li>
+</ul>
+<p>Each variant gets its own map, fitted on the 10k sample with the v3 settings (30 neighbours, min_dist 0.1,
+seed 42). Degraded copies and real galaxies are placed into it. The catalogue variants are tested on the
+real ladder only, because degraded copies have no MER values.</p>
+<table class="l"><tr><th class="">variant</th><th class="n">fit on 10,500 (s)</th><th class="n">transform, ms per object</th></tr><tr><td class="">v3</td><td class="n">(existing)</td><td class="n">1.52</td></tr><tr><td class="">image + catalogue</td><td class="n">10</td><td class="n">0.49</td></tr><tr><td class="">image only</td><td class="n">9</td><td class="n">0.54</td></tr><tr><td class="">catalogue only</td><td class="n">10</td><td class="n">0.48</td></tr><tr><td class="">VIS only</td><td class="n">8</td><td class="n">0.30</td></tr></table>
+<p><b>Neighbour retention.</b> Retention against the bright 10k neighbours is close to zero from the first
+level, for every variant (0.5 mag of dimming already moves the brightness and surface-brightness features). So it
+is measured among the copies instead: for each galaxy copy at a level, how many of its 10 nearest copies are
+also among its original's 10 nearest originals (300 galaxies; random gives 0.03).</p>
+<figure><a href="figures/10_variant_curves.png"><img src="figures/10_variant_curves.png" alt="Per variant, dimmed only (top) and dimmed + shrunk (bottom): neighbours kept among the copies in feature space (left) an" loading="lazy"></a><figcaption>Per variant, dimmed only (top) and dimmed + shrunk (bottom): neighbours kept among the copies in feature space (left) and on the 2-D map (middle); distance moved from the bright position and the spread of all copies (right).</figcaption></figure>
+<p><b>Classification.</b> Labels from the bright originals: Sérsic n ≥ 2 (our 10k fits), Zoobot featured
+fraction &gt; 0.5, VIS − H redder than the 10k median, and point source (the controls). Balanced
+accuracy, so 0.5 is chance.</p>
+<figure><a href="figures/11_variant_class_degraded.png"><img src="figures/11_variant_class_degraded.png" alt="kNN (k = 10) balanced accuracy of the degraded copies per label, variant and level." loading="lazy"></a><figcaption>kNN (k = 10) balanced accuracy of the degraded copies per label, variant and level.</figcaption></figure>
+<figure><a href="figures/12_variant_class_real.png"><img src="figures/12_variant_class_real.png" alt="Real galaxies, labels from Roman (point-like from F106 is_extended; n ≥ 2 from our Roman fit; red from F062 − F158 again" loading="lazy"></a><figcaption>Real galaxies, labels from Roman (point-like from F106 is_extended; n ≥ 2 from our Roman fit; red from F062 − F158 against the bin median). kNN within each bin (leave one out) or against the 10k map's controls. Solid: feature space; dotted: 2-D map. Bins with fewer than 30 labelled objects are left out.</figcaption></figure>
+<figure><a href="figures/13_blocks.png"><img src="figures/13_blocks.png" alt="How much each v3 block still says about the galaxy: 1 − median |copy − original| / median distance between random origin" loading="lazy"></a><figcaption>How much each v3 block still says about the galaxy: 1 − median |copy − original| / median distance between random originals, per feature family, in the 10k embedder's weighted space.</figcaption></figure>
+
+<h2>5. Fresh maps over all magnitudes</h2>
+<p>A new map per variant of 4,021 real galaxies (the ladder, with the short bright bins filled to
+250 from the 10k run: 1,168 added), seeds 42, 1 and 2. The question is whether magnitude or
+S/N becomes the main axis. kNN R² says how well a quantity is predicted by an object's 10 map neighbours
+(1: fully). S/N is MER's VIS aperture S/N; it is missing for the objects from the 10k run.</p>
+<table class="l"><tr><th class="">variant</th><th class="n">R² VIS mag (map)</th><th class="n">R² log S/N</th><th class="n">R² Sérsic n</th><th class="n">R² point-like</th><th class="n">ρ(PC1, mag)</th><th class="n">seeds: neighbours kept</th></tr><tr><td class="">v3</td><td class="n">0.90</td><td class="n">0.29</td><td class="n">0.60</td><td class="n">0.72</td><td class="n">0.86</td><td class="n">0.60</td></tr><tr><td class="">image + catalogue</td><td class="n">0.87</td><td class="n">0.27</td><td class="n">0.60</td><td class="n">0.74</td><td class="n">0.76</td><td class="n">0.61</td></tr><tr><td class="">image only</td><td class="n">0.89</td><td class="n">0.26</td><td class="n">0.35</td><td class="n">0.59</td><td class="n">0.86</td><td class="n">0.54</td></tr><tr><td class="">catalogue only</td><td class="n">0.82</td><td class="n">0.26</td><td class="n">0.61</td><td class="n">0.72</td><td class="n">0.72</td><td class="n">0.55</td></tr><tr><td class="">VIS only</td><td class="n">0.92</td><td class="n">0.32</td><td class="n">0.55</td><td class="n">0.72</td><td class="n">0.91</td><td class="n">0.70</td></tr></table>
+<figure><a href="figures/14_fresh_maps.png"><img src="figures/14_fresh_maps.png" alt="Fresh maps per variant, seed 42, coloured by VIS magnitude (top) and Sérsic n (bottom; Roman for the ladder, our VIS fit" loading="lazy"></a><figcaption>Fresh maps per variant, seed 42, coloured by VIS magnitude (top) and Sérsic n (bottom; Roman for the ladder, our VIS fit for the 10k objects; grey: none).</figcaption></figure>
+<figure><a href="figures/15_fresh_stability.png"><img src="figures/15_fresh_stability.png" alt="Per bin: neighbours kept across seeds (left) and neighbours from the same 0.5-mag bin (right; dotted: random)." loading="lazy"></a><figcaption>Per bin: neighbours kept across seeds (left) and neighbours from the same 0.5-mag bin (right; dotted: random).</figcaption></figure>
+<figure><a href="figures/16_fresh_r2.png"><img src="figures/16_fresh_r2.png" alt="kNN R² of magnitude, S/N, n and point-likeness, on the 2-D maps and in the weighted feature space." loading="lazy"></a><figcaption>kNN R² of magnitude, S/N, n and point-likeness, on the 2-D maps and in the weighted feature space.</figcaption></figure>
+
+<h2>6. Throughput of the UMAP-only pipeline</h2>
+<p>Measured on this laptop, one core per step, 332 real objects (20 per bin); stamp cutting
+from the 1,250-object fetch of the new draws.</p>
+<table class="l"><tr><th class="">step</th><th class="n">per object</th><th class="n">disk per object</th></tr><tr><td class="">four-band 6.4″ stamps (cutout service, 6 threads)</td><td class="n">0.24 s wall</td><td class="n">71 kB</td></tr><tr><td class="">read stamps from HDF5</td><td class="n">6.3 ms</td><td class="n"></td></tr><tr><td class="">clean (saturated cores, holes)</td><td class="n">2.9 ms</td><td class="n"></td></tr><tr><td class="">sky, segmentation, masks, moments</td><td class="n">13.6 ms</td><td class="n"></td></tr><tr><td class="">image block (115 rotation-invariant features)</td><td class="n">3.8 ms</td><td class="n"></td></tr><tr><td class="">physical block (17 features)</td><td class="n">27.3 ms</td><td class="n"></td></tr><tr><td class="">transform into a fitted map</td><td class="n">0.88 ms</td><td class="n">528 B (132 float32)</td></tr></table>
+<p>UMAP fit (scaler + UMAP, v3 settings) against N, each in a fresh process. The 20,000 sample repeats the
+10k rows with a little jitter.</p>
+<table class="l"><tr><th class="n">objects</th><th class="n">fit (s)</th><th class="n">peak RSS (MB)</th><th class="n">UMAP model (MB)</th></tr><tr><td class="n">2,500</td><td class="n">14.7</td><td class="n">771</td><td class="n">2.2</td></tr><tr><td class="n">5,000</td><td class="n">13.8</td><td class="n">780</td><td class="n">10.2</td></tr><tr><td class="n">10,500</td><td class="n">13.3</td><td class="n">820</td><td class="n">21.4</td></tr><tr><td class="n">20,000</td><td class="n">26.8</td><td class="n">845</td><td class="n">40.6</td></tr></table>
+<figure><a href="figures/17_throughput.png"><img src="figures/17_throughput.png" alt="Per-object cost of each step (left), and UMAP fit time and memory against N." loading="lazy"></a><figcaption>Per-object cost of each step (left), and UMAP fit time and memory against N.</figcaption></figure>
+<ul>
+<li>At 40 M objects the features cost about 608 core-hours. The stamps dominate: 0.24 s wall per object
+from the cutout service at 6 threads, and 0.0 TB for four-band stamps of 40 M
+objects (the features alone: 21 GB).</li>
+<li>Transform into a fitted map costs 0.88 ms per object, so the existing-map route is
+cheap. Fitting one map on all 40 M objects was not tested; the fit memory grew by
+129 MB at 20,000.</li>
+</ul>
+<figure><a href="figures/18_counts.png"><img src="figures/18_counts.png" alt="Q1 objects per deg² brighter than each VIS limit in the patch, with the v3 limits for a map fitted at depth." loading="lazy"></a><figcaption>Q1 objects per deg² brighter than each VIS limit in the patch, with the v3 limits for a map fitted at depth.</figcaption></figure>
+
+<h2>7. Method notes and caveats</h2>
+<ul>
+<li><b>Real versus artificial.</b> Real faint galaxies: the MER-column tests (section 2), the real-ladder
+classification and maps (figures 9, 12, 14–16), S/N, counts. Artificial degradation: the copies in sections 3
+and 4 (figures 3, 8–11, 13) and the degraded-copy columns of the recommendation.</li>
+<li><b>Degradation.</b> Flux × 10<sup>−0.4 (T − m0)</sup>; correlated Gaussian noise added to the real
+sky σ per band (VIS lag-1 correlation 0.24 from own-tile stamps; Y/J/H 0.87–0.91), PSF restored after
+shrinking. Source shot noise is not added; it is small next to the sky at these magnitudes. Neighbours in the
+stamp are dimmed with the target.</li>
+<li><b>Limits rule.</b> The 75 / 50 / 25% thresholds are a choice. The skill is the mean over n ≥ 2,
+featured and red; the controls are left out of it (point sources stay separable to VIS 26 in the copies,
+which is likely optimistic).</li>
+<li><b>Roman truth</b> exists to VIS 24 only. Fainter, the MER columns are judged by their own quoted errors.</li>
+<li><b>Dropped work.</b> Before the scope change a 34-object pilot of our own Euclid fits ran (Sérsic with
+formal errors and non-parametric with Lotz-style resolution and S/N cuts). It is not used here.</li>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>The full-Euclid run: architecture for Koyama and the explorer</title>
+<link rel="stylesheet" href="../pipeline-report-2026-12-11/report.css">
+<style>
+.lede { color: var(--soft); max-width: 860px; font-size: 17px; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; margin: 24px 0 8px; }
+.card { flex: 1 1 230px; background: var(--white); border: 1px solid var(--greige); border-radius: 10px;
+  padding: 14px 18px; font-size: 14.5px; }
+.card b.big { display: block; font-size: 24px; line-height: 1.2; margin-bottom: 2px; }
+.card.e { border-top: 3px solid var(--terra); } .card.r { border-top: 3px solid #5B7C99; }
+.card.b { border-top: 3px solid var(--ochre); } .card.u { border-top: 3px solid #5FA583; }
+table.l td, table.l th { text-align: left; } table.l td.n, table.l th.n { text-align: right; }
+table.l th { text-transform: none; letter-spacing: .02em; font-size: 12.5px; }
+ul li, ol li { margin: 4px 0; }
+.est { color: var(--soft); font-size: 12.5px; }
+.flow { width: 100%; max-width: 980px; height: auto; margin: 10px 0 4px; }
+.flow text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+</style>
+</head>
+<body><!--ehive-nav--><style>
+.ehn{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;
+margin:0 0 28px;padding:10px 0;background:#EFEAE0;border-bottom:1px solid #D8D0C0;
+font:13px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.ehn a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+color:#6E665D;text-decoration:none;white-space:nowrap;margin:0}
+.ehn a:hover{background:#E4DCCB;color:#2E2925}
+.ehn a.home{background:#C4573D;color:#FBF9F4;font-weight:600;margin-right:8px}
+.ehn a.home:hover{background:#A9472F;color:#FBF9F4}
+.ehn a.here{color:#A9472F;font-weight:600;box-shadow:inset 0 0 0 1px #C4573D}
+.ehn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
+stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ehn svg .f{fill:currentColor;stroke:none}
+.ehn .sp{flex:1 1 12px}
+.ehn a.site{color:#A9472F}
+.ehn i{flex:none;width:1px;height:18px;background:#D8D0C0;margin:0 6px}
+</style><nav class="ehn" aria-label="Reports"><a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/></svg>All reports</a><a href="../pipeline-report-2026-12-11/morph_procedure.html" title="Morphology fits: inputs and procedure"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" class="f"/></svg>Fit procedure</a><a href="../pipeline-report-2026-12-11/morph_results.html" title="Morphology fits: statistics and comparison with MER"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Fit results</a><a href="../pipeline-report-2026-12-11/clumps.html" title="Sparkly candidates and the clump finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Sparkly clumps</a><a href="../pipeline-report-2026-12-11/umap.html" title="UMAP and the MAE benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP</a><i></i><a href="../nonparam-investigation-2026-12-11/index.html" title="Non-parametric statistics: investigation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Non-parametric</a><a href="../nonparam-fix-2026-12-11/index.html" title="Asymmetry and smoothness: the fix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>A and S fix</a><a href="../smoothness-elliptical-2026-12-11/index.html" title="Smoothness with an elliptical blur"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5"/><circle cx="8.5" cy="11" r="1.2" class="f"/><circle cx="14.5" cy="13" r="1.2" class="f"/></svg>Elliptical S</a><i></i><a href="../clump-finder-work-2026-12-11/index.html" title="Clump finder: lens subtraction and target knots"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Lens subtraction</a><a href="../clump-finder-mge-2026-12-11/index.html" title="Clump finder: MGE lens model and knots in lens light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2" class="f"/><path d="M5 11a8 8 0 0 1 12-5"/><path d="M19 15a8 8 0 0 1-9 5"/></svg>Finder: MGE build</a><i></i><a href="../umap-rotation-2026-12-11/index.html" title="UMAP without orientation, with neighbour masking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP, no rotation</a><a href="../umap-v3-build-2026-12-11/index.html" title="UMAP v3: the rotation-invariant map in the pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>UMAP v3 build</a><a href="../smoothness-kernel-fix-2026-12-14/index.html" title="Smoothness kernel fix: S, and the 5k and 10k maps rebuilt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></svg>S kernel fix</a><i></i><a href="../planner-redesign-2026-12-11/index.html" title="Follow-up planner redesign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Planner</a><a href="../viz-image-grid-2026-12-11/index.html" title="Visualizer: image grid and restyle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer</a><a href="../sky-map-2026-12-11/index.html" title="Sky map: the explorer&#x27;s galaxies on the Euclid mosaic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Sky map</a><a href="../explorer-linked-plots-2026-12-14/index.html" title="Explorer: two linked plots, side by side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Linked plots</a><a href="../explorer-dark-2026-12-14/index.html" title="Explorer: dark theme, plots across the whole width"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Dark explorer</a><a href="../explorer-map-ve-2026-12-14/index.html" title="Explorer map: V-e, the map without total brightness"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Map V-e</a><a href="../explorer-sed-panel-2026-12-14/index.html" title="Explorer: an SED in the side bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>SED panel</a><a href="../typemap-2026-12-14/index.html" title="A map of galaxy types: do intrinsic properties organise it?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Type map</a><a href="../typemap-faint-2026-12-14/index.html" title="The type map on faint galaxies: a real sample to VIS 24"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Type map, faint</a><i></i><a href="../run-10k-2026-12-11/index.html" title="The 10k run: morphology and UMAP of 10,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>10k run</a><a href="../viz-10k-2026-12-12/index.html" title="The visualizer on the 10k run"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Visualizer 10k</a><a class="here" aria-current="page" href="../koyama-architecture-2026-12-14/index.html" title="The full-Euclid run: architecture for Koyama and the explorer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Full-run design</a><a href="../maglimit-2026-12-14/index.html" title="How faint can the UMAP go? VIS limits on Euclid Q1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Mag limits</a><i></i><a href="../roman-euclid-comparison-2026-12-14/index.html" title="Roman, Euclid and Rubin compared"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Roman · Euclid · Rubin</a><a href="../roman-euclid-pilot-2026-12-14/index.html" title="Roman + Euclid pilot: 1,000 galaxies in the commissioning field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" class="f"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" class="f"/></svg>Roman pilot</a><a href="../roman-fits-2026-12-14/index.html" title="Roman morphology fits on the pilot&#x27;s 2,000 galaxies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5M4 20h16"/><path d="M8 20v-6M12 20V9M16 20v-9"/></svg>Roman fits</a><span class="sp"></span><a class="site" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.3" class="f"/><circle cx="12" cy="6" r="1.3"/><circle cx="16" cy="10" r="1.3" class="f"/><circle cx="9" cy="13" r="1.3"/><circle cx="14" cy="16" r="1.3" class="f"/><circle cx="7" cy="18" r="1.3"/><circle cx="18" cy="17" r="1.3"/></svg>Visualizer ↗</a><a class="site" href="../../observe.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Observing planner ↗</a><a class="site" href="../../sky.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l9-5 2 3.5-9 5z"/><path d="M14 9l3-1.5 2 3.5-3 1.5"/><path d="M10 15.5l-2 5M10 15.5l3 5"/></svg>Sky map ↗</a></nav><!--/ehive-nav-->
+<h1>The full-Euclid run: architecture for Koyama and the explorer</h1>
+<p class="lede">A design, not a result. Processing happens on Koyama; the explorer is served from somewhere else. Numbers marked
+<span class="est">measured</span> come from the laptop tests; numbers marked <span class="est">estimate</span> are projections to check in the first
+tests on Koyama before the full run starts.</p>
+
+<div class="cards">
+<div class="card e"><b class="big">270 / 90 / 19 million</b>galaxies in Euclid DR1 with S/N above 10, 30 and 100 in at least one band. Stamps for the first; the map starts on the last. Morphology comes from Euclid's own catalogue.</div>
+<div class="card b"><b class="big">64 cores, 256 GB</b>Koyama: two 32-core processors (128 threads), 256 GB of memory, 40 TB of data disk, 14 TB of fast disk, one 16 GB graphics card.</div>
+<div class="card r"><b class="big">download-bound</b>Measuring all 270 million galaxies takes about four days of Koyama's processors. Fetching the images takes one to three weeks. <span class="est">estimate</span></div>
+<div class="card u"><b class="big">tiles, not points</b>The explorer loads a pyramid of small pre-drawn tiles, so it never holds more than a few thousand points at once.</div>
+</div>
+
+<h2>1. Selection (decided 2026-12-14)</h2>
+<table class="l">
+<tr><th>Tier</th><th>Cut: S/N in at least one of VIS, Y, J, H</th><th class="n">Per deg&sup2;</th><th class="n">DR1</th><th>Used for</th></tr>
+<tr><td>Stamps</td><td>above 10</td><td class="n">142,000</td><td class="n">about 270 million</td><td>cut out and kept; features measured</td></tr>
+<tr><td>Map, second step</td><td>above 30</td><td class="n">47,000</td><td class="n">about 90 million</td><td>once the first map works</td></tr>
+<tr><td>Map, first step</td><td>above 100</td><td class="n">10,000</td><td class="n">about 19 million</td><td>the first UMAP</td></tr>
+</table>
+<ul>
+<li>The counts are <span class="est">estimates</span>: the fraction passing in each half-magnitude bin of our test sample (about 250 galaxies per bin, catalogue flux over error in an aperture of twice the PSF width), weighted by the galaxy counts of a 0.21 deg&sup2; patch. Allow about 20% either way. An exact count needs a query of the full DR1 catalogue.</li>
+<li>S/N above 100 reaches about VIS 21.7 (half of the galaxies pass at 21.5&ndash;22); above 30 reaches about 23.4; above 10 about 24.7, each with a tail of fainter galaxies that pass in the near-infrared only.</li>
+<li>The laptop tests put the map's conservative limit at a median S/N of 30 and its hard limit near 5, so the first step is well inside the tested range and the stamps tier leaves room to go deeper without downloading again.</li>
+</ul>
+
+<h2>2. What the run does</h2>
+<svg class="flow" viewBox="0 0 980 150" role="img" aria-label="Pipeline stages">
+<g font-size="13" fill="#2E2925">
+<g><rect x="4" y="30" width="170" height="78" rx="10" fill="#FBF9F4" stroke="#C4573D"/><text x="89" y="58" text-anchor="middle" font-weight="600">1 Select</text><text x="89" y="78" text-anchor="middle" font-size="11.5" fill="#6E665D">catalogue per tile,</text><text x="89" y="94" text-anchor="middle" font-size="11.5" fill="#6E665D">galaxy cut, VIS limit</text></g>
+<g><rect x="204" y="30" width="170" height="78" rx="10" fill="#FBF9F4" stroke="#C4573D"/><text x="289" y="58" text-anchor="middle" font-weight="600">2 Fetch and cut</text><text x="289" y="78" text-anchor="middle" font-size="11.5" fill="#6E665D">four-band tile images,</text><text x="289" y="94" text-anchor="middle" font-size="11.5" fill="#6E665D">stamps, then delete tile</text></g>
+<g><rect x="404" y="30" width="170" height="78" rx="10" fill="#FBF9F4" stroke="#C4573D"/><text x="489" y="58" text-anchor="middle" font-weight="600">3 Measure</text><text x="489" y="78" text-anchor="middle" font-size="11.5" fill="#6E665D">map features and a</text><text x="489" y="94" text-anchor="middle" font-size="11.5" fill="#6E665D">64 px colour thumbnail</text></g>
+<g><rect x="604" y="30" width="170" height="78" rx="10" fill="#FBF9F4" stroke="#5B7C99"/><text x="689" y="58" text-anchor="middle" font-weight="600">4 Map</text><text x="689" y="78" text-anchor="middle" font-size="11.5" fill="#6E665D">fit on 1&ndash;2 million,</text><text x="689" y="94" text-anchor="middle" font-size="11.5" fill="#6E665D">place the rest</text></g>
+<g><rect x="804" y="30" width="170" height="78" rx="10" fill="#FBF9F4" stroke="#5FA583"/><text x="889" y="58" text-anchor="middle" font-weight="600">5 Explorer tiles</text><text x="889" y="78" text-anchor="middle" font-size="11.5" fill="#6E665D">pyramid, thumbnails,</text><text x="889" y="94" text-anchor="middle" font-size="11.5" fill="#6E665D">subsample table</text></g>
+<g stroke="#A89F90" stroke-width="1.5" fill="none"><path d="M176 69h24m-6-5l6 5-6 5"/><path d="M376 69h24m-6-5l6 5-6 5"/><path d="M576 69h24m-6-5l6 5-6 5"/><path d="M776 69h24m-6-5l6 5-6 5"/></g>
+<text x="289" y="130" text-anchor="middle" font-size="11.5" fill="#6E665D">steps 2 and 3 run tile by tile, resumable from a ledger</text>
+</g></svg>
+<ul>
+<li><b>Unit of work: one Euclid tile.</b> DR1 has about 8,400 tiles, so about 32,000 selected galaxies each. A tile is fetched, cut into stamps, measured and deleted before the next; a ledger records each finished tile, so the run can stop and resume at any point. This is the 10k run's design, with tiles in place of 27 batches.</li>
+<li><b>Whole tile images instead of per-object cut-outs.</b> The laptop runs asked the archive for one cut-out per object: 0.24 s each <span class="est">measured</span>, which is about two years for 270 million. A tile's four images are about 6 GB <span class="est">estimate</span>; at 32,000 galaxies per tile that is the only practical route, and far fewer requests on the archive.</li>
+<li><b>What is kept per galaxy:</b> the map features (about 600 bytes), a 64 px colour thumbnail (about 1 kB), and the catalogue columns. The stamps are kept (71 kB each <span class="est">measured</span>, about 19 TB for 270 million: half of the data disk; smaller stamps for the faintest galaxies would cut this).</li>
+<li><b>The map (V-e):</b> no total flux, nine equal-weight feature families, nine-band SED shape. The ground-based g, r, i, z fluxes come from Euclid's catalogue; where they are missing the SED family falls back to the four Euclid bands.</li>
+<li><b>Fitting tens of millions:</b> UMAP is fitted on a random 1&ndash;2 million and the remaining galaxies are placed into that fixed map in parallel chunks. The fit of 20,000 took 27 s and 0.85 GB <span class="est">measured</span>; the cost at 1&ndash;2 million and the per-object placing time are to be measured on Koyama.</li>
+</ul>
+
+<h2>3. Budget on Koyama</h2>
+<table class="l">
+<tr><th>Stage</th><th class="n">Per object</th><th class="n">270 million (stamps tier)</th><th>Limited by</th><th>Basis</th></tr>
+<tr><td>Fetch tile images</td><td class="n">about 1.3 MB</td><td class="n">about 50 TB passing through; 6 days at 100 MB/s, 19 days at 30 MB/s</td><td>network and the archive</td><td class="est">estimate</td></tr>
+<tr><td>Cut and measure</td><td class="n">55 ms of one core</td><td class="n">4,100 core-hours: about 3.6 days on 48 cores</td><td>processors</td><td class="est">measured on the laptop; Koyama's cores may be slower each</td></tr>
+<tr><td>Features table</td><td class="n">0.6 kB</td><td class="n">about 155 GB</td><td>disk</td><td class="est">measured</td></tr>
+<tr><td>Thumbnails</td><td class="n">about 1 kB</td><td class="n">about 270 GB (19 GB for the first map)</td><td>disk</td><td class="est">measured on the 10k sheets</td></tr>
+<tr><td>Stamps</td><td class="n">71 kB</td><td class="n">about 19 TB</td><td>disk</td><td class="est">measured</td></tr>
+<tr><td>Map fit and placing</td><td class="n">&mdash;</td><td class="n">hours</td><td>memory, processors</td><td class="est">to be measured</td></tr>
+</table>
+<ul>
+<li><b>Disk:</b> working space of a few tiles at a time on the fast disk (tens of GB); products on the data disk. Neither disk is backed up, so the finished products are copied off the machine.</li>
+<li><b>Shared machine:</b> run under the job scheduler with a cap of about 48 of the 64 cores and a memory limit, so other users are not starved.</li>
+<li><b>Graphics card:</b> not needed for the plan above. It would matter for a later test of a pretrained image encoder (16 GB is enough for inference).</li>
+<li><b>Why cut deep once:</b> every stage scales with the number of galaxies except the download, which is fixed by the number of tiles. Cutting to S/N 10 in the one pass means the map can go from S/N 100 to 30 and below without fetching anything again.</li>
+</ul>
+
+<h2>4. The explorer for tens of millions of points</h2>
+<p>Today's explorer loads every point (10,500) into the browser. That stops being possible near a million. The design that keeps it smooth at any size is the one map sites use: a pyramid of tiles made once on Koyama and served as plain files.</p>
+<table class="l">
+<tr><th>Layer</th><th>What it holds</th><th>When it loads</th></tr>
+<tr><td>Density tiles</td><td>Counts per cell, and the mean of each colour-by quantity per cell, at each zoom level</td><td>Always; a screen is about 20 small tiles</td></tr>
+<tr><td>Point tiles</td><td>Position, id and a few values of the individual galaxies in a tile</td><td>Only when zoomed in far enough that a tile holds a few thousand points</td></tr>
+<tr><td>Thumbnail sheets</td><td>64 px colour thumbnails, grouped by map position so neighbours share a sheet</td><td>In image mode and on hover</td></tr>
+<tr><td>Subsample table</td><td>All columns for a random 1&ndash;2 million, in a column-per-file layout</td><td>For plots with freely chosen axes; preset plots get their own tile pyramids</td></tr>
+<tr><td>Object pages</td><td>Per-galaxy values, fetched by id from sharded files</td><td>On click</td></tr>
+</table>
+<ul>
+<li>The two linked plots, the side bar and the colour maps stay as they are; only where the data comes from changes. Hover and linked highlighting work on the points loaded for the current view.</li>
+<li>Total size is about 30&ndash;50 GB for the first map (19 million) and about 150&ndash;200 GB at 90 million, mostly thumbnails <span class="est">estimate</span>. That is too large for the current site's hosting, and Koyama cannot serve it.</li>
+</ul>
+
+<h2>5. Order of work</h2>
+<ol>
+<li><b>Access and environment.</b> Confirm the account on Koyama and the route through the jump host; install the project's Python environment in the user directory.</li>
+<li><b>One-tile test.</b> Fetch one DR1 tile whole, cut and measure it; record the download rate, the size of a tile and the time per object. This replaces the estimates in the table.</li>
+<li><b>Hundred-tile test</b> (about 3 million stamps, 200,000 for the map) under the scheduler: resumability, archive behaviour over a day, the map fit at that size, and a first tile pyramid for the explorer.</li>
+<li><b>Full run</b> of the stamps tier; the map on S/N above 100 and its explorer products; then the map on S/N above 30.</li>
+</ol>
+
+<h2>6. Open decisions</h2>
+<ul>
+<li><b>Where the explorer's files live.</b> It needs 30&ndash;200 GB of static file hosting with a public address: an object store with a content network, or web space from the college. Nothing else in the design depends on which.</li>
+<li><b>Stamp size for the faint tier:</b> the same 6.5&Prime; stamp for all (19 TB), or smaller stamps below S/N 30.</li>
+<li><b>Fit sample for the second map:</b> refit on S/N above 30, or keep the first map fixed and place the fainter galaxies into it.</li>
+<li><b>Archive etiquette:</b> downloading about 50 TB over one to three weeks is worth announcing to the archive's help desk first.</li>
+</ul>
+</body>
+</html>
